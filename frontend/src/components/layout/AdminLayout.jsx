@@ -1,0 +1,265 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import {
+
+  LayoutDashboard,
+  Users,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+  Bell,
+  User as UserIcon,
+  Building,
+  Activity,
+  UserCheck,
+  AlertTriangle,
+  TrendingUp,
+} from 'lucide-react';
+import Button from '../common/Button';
+import SearchBar from '../common/SearchBar';
+
+export const AdminLayout = () => {
+  const { user, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Layout Drawer States
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
+
+  // Dropdown States
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+
+  const notifRef = useRef(null);
+  const profileRef = useRef(null);
+
+  const menuItems = [
+    { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
+    { name: 'Users', path: '/admin/users', icon: Users },
+    { name: 'Gym Owners', path: '/admin/gym-owners', icon: Building },
+    { name: 'Gyms', path: '/admin/gyms', icon: Activity },
+    { name: 'Trainers', path: '/admin/trainers', icon: UserCheck },
+    { name: 'Reports', path: '/admin/reports', icon: AlertTriangle },
+    { name: 'Analytics', path: '/admin/analytics', icon: TrendingUp },
+    { name: 'Settings', path: '/admin/settings', icon: Settings },
+  ];
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
+  // Close menus on outside click
+  useEffect(() => {
+    const clickOutside = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setShowNotifications(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setShowProfileDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', clickOutside);
+    return () => document.removeEventListener('mousedown', clickOutside);
+  }, []);
+
+  const handleSearchSubmit = (val) => {
+    console.log('Admin searching platform for:', val);
+  };
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-lift-bg text-lift-dark font-sans select-none">
+      {/* Mobile Sidebar overlay backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-lift-dark/30 backdrop-blur-sm lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar for Desktop & Mobile */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#DADADA] bg-white transition-transform duration-200 lg:static lg:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        {/* Brand Logo Header */}
+        <div className="flex h-16 items-center justify-between border-b border-[#DADADA] px-5">
+          <Link to="/" className="flex items-center space-x-2.5 text-xl font-bold">
+            <div className="flex h-8 w-8 items-center justify-center border border-[#DADADA] bg-lift-accent text-lift-dark rounded-[8px]">
+              <svg className="h-4.5 w-4.5 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+                <path d="M2 17l10 5 10-5" />
+                <path d="M2 12l10 5 10-5" />
+              </svg>
+            </div>
+            <span className="font-heading tracking-widest text-2xl pt-1">
+              LIFT<span className="text-lift-dark">LINK</span>
+            </span>
+          </Link>
+          <button onClick={() => setSidebarOpen(false)} className="lg:hidden border border-lift-dark p-1 hover:bg-gray-100 rounded-[8px]">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Secure Admin Badge Panel */}
+        <div className="border-b border-gray-100 bg-gray-50/50 px-5 py-3 text-left">
+          <p className="text-[10px] font-extrabold uppercase tracking-widest text-red-600">Secure Area</p>
+          <p className="text-xs font-bold text-gray-500 uppercase mt-0.5">Platform Admin Secure</p>
+        </div>
+
+        {/* Navigation list */}
+        <nav className="flex-grow space-y-1.5 px-3 py-6 overflow-y-auto">
+          {menuItems.map((item) => {
+            const isActive = location.pathname === item.path;
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.name}
+                to={item.path}
+                onClick={() => setSidebarOpen(false)}
+                className={`group flex items-center rounded-[8px] border border-transparent px-3 py-2.5 text-sm font-bold uppercase tracking-wider transition-all ${
+                  isActive
+                    ? 'bg-lift-accent border-lift-accent/10 text-lift-dark'
+                    : 'text-lift-dark hover:bg-gray-50'
+                }`}
+              >
+                <Icon className="mr-3 h-5 w-5 flex-shrink-0" />
+                <span>{item.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Sidebar Footer */}
+        <div className="border-t border-gray-100 p-4 bg-gray-50/50">
+          <Button
+            variant="outline"
+            onClick={handleLogout}
+            className="w-full py-2 flex items-center justify-center space-x-2 border-red-500/20 text-red-600 hover:bg-red-50 hover:border-red-500"
+          >
+            <LogOut className="h-4 w-4" />
+            <span>Logout</span>
+          </Button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex flex-1 flex-col overflow-hidden">
+        {/* Top Navbar */}
+        <header className="flex h-16 items-center justify-between border-b border-[#DADADA] bg-white px-6 gap-6">
+          <div className="flex flex-1 items-center space-x-4">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden border border-[#DADADA] p-2 hover:bg-gray-100 focus:outline-none rounded-[8px]"
+            >
+              <Menu className="h-4.5 w-4.5" />
+            </button>
+            
+            {/* Integrated Custom Search Bar (only for screens wider than mobile) */}
+            <div className="hidden max-w-md w-full md:block">
+              <SearchBar
+                value={searchText}
+                onChange={setSearchText}
+                onSubmit={handleSearchSubmit}
+                placeholder="Audit logs, search users, gyms..."
+              />
+            </div>
+          </div>
+
+          {/* Action Tools */}
+          <div className="flex items-center space-x-4">
+            
+            {/* NOTIFICATION CENTER */}
+            <div className="relative" ref={notifRef}>
+              <button
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="relative rounded-[8px] border border-[#DADADA] p-2 hover:bg-gray-50 transition-colors"
+              >
+                <Bell className="h-4.5 w-4.5" />
+                <span className="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-lift-dark" />
+              </button>
+              
+              {showNotifications && (
+                <div className="absolute right-0 mt-3 w-80 border border-[#DADADA] bg-white p-4 shadow-lg rounded-[12px] z-50 animate-in fade-in slide-in-from-top-2">
+                  <h4 className="text-base font-heading tracking-widest text-lift-dark border-b border-gray-100 pb-2 mb-2 uppercase">
+                    Audits & Log
+                  </h4>
+                  <div className="space-y-3.5 text-xs text-lift-dark">
+                    <div className="border-b border-gray-100 pb-2 hover:bg-gray-50/50 p-1">
+                      <p className="font-bold uppercase tracking-wider text-[10px] text-amber-600">Verification Pending</p>
+                      <p className="font-medium mt-0.5">Iron Forge submitted credentials for review.</p>
+                    </div>
+                    <div className="pb-1 hover:bg-gray-50/50 p-1">
+                      <p className="font-bold uppercase tracking-wider text-[10px] text-red-600">Security Warning</p>
+                      <p className="font-medium mt-0.5">Failed login attempt on administrator account from IP 182.x.</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* ADMIN PROFILE */}
+            <div className="relative" ref={profileRef}>
+              <button
+                onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+                className="flex items-center space-x-2 border border-[#DADADA] p-1.5 px-3 hover:bg-gray-50 transition-colors cursor-pointer rounded-[8px]"
+              >
+                <UserIcon className="h-4 w-4" />
+                <span className="hidden text-xs font-bold uppercase tracking-wider sm:inline">
+                  {user?.name || 'Administrator'}
+                </span>
+              </button>
+
+              {showProfileDropdown && (
+                <div className="absolute right-0 mt-3 w-56 border border-[#DADADA] bg-white p-4 shadow-lg rounded-[12px] z-50 animate-in fade-in slide-in-from-top-2">
+                  <div className="border-b border-gray-100 pb-3 mb-3 text-left">
+                    <p className="text-sm font-bold uppercase tracking-wider text-lift-dark">Admin Sec</p>
+                    <p className="text-[10px] font-semibold text-gray-400 mt-0.5">{user?.email || 'admin@liftlink.com'}</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Link to="/admin/profile" onClick={() => setShowProfileDropdown(false)} className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-lift-dark hover:text-gray-500 py-1 transition-colors">
+                      <UserIcon className="h-4 w-4" />
+                      <span>Admin Profile</span>
+                    </Link>
+                    <Link to="/admin/settings" onClick={() => setShowProfileDropdown(false)} className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-lift-dark hover:text-gray-500 py-1 transition-colors">
+                      <Settings className="h-4 w-4" />
+                      <span>Security Settings</span>
+                    </Link>
+                    <button
+                      onClick={() => { handleLogout(); setShowProfileDropdown(false); }}
+                      className="flex w-full items-center space-x-2 text-xs font-bold uppercase tracking-wider text-red-600 hover:text-red-700 py-1 text-left transition-colors border-t border-gray-100 pt-2"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+          </div>
+        </header>
+
+        {/* Content Area */}
+        <main className="flex-grow overflow-y-auto p-6 bg-lift-bg">
+          {/* Mobile search bar visible only on small screens */}
+          <div className="mb-4 md:hidden">
+            <SearchBar
+              value={searchText}
+              onChange={setSearchText}
+              onSubmit={handleSearchSubmit}
+              placeholder="Audit logs, search users..."
+            />
+          </div>
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default AdminLayout;

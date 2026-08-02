@@ -1,0 +1,1 @@
+export default function OwnerMemberships() { return null; }

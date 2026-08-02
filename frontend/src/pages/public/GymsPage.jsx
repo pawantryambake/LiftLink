@@ -1,0 +1,1 @@
+export default function GymsPage() { return null; }
