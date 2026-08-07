@@ -23,7 +23,6 @@ import {
   Building,
   DollarSign,
   Activity,
-  Calendar,
   Download,
   Award,
   Database,
@@ -32,7 +31,6 @@ import {
   Zap,
   Globe,
   Star,
-  CheckCircle,
   FileText,
 } from 'lucide-react';
 
@@ -76,8 +74,8 @@ export const AnalyticsDashboard = () => {
   ];
 
   const userDistributionData = [
-    { name: 'Regular Members', value: 7800, color: '#1F2937' },
-    { name: 'Premium Subscriptions', value: 3150, color: '#C6FF3D' },
+    { name: 'Regular Members', value: 7800, color: '#242428' },
+    { name: 'Premium Subscriptions', value: 3150, color: '#FF6B35' },
     { name: 'Trainers', value: 1200, color: '#9CA3AF' },
     { name: 'Gym Managers', value: 300, color: '#E5E7EB' },
   ];
@@ -121,7 +119,7 @@ export const AnalyticsDashboard = () => {
     <div className="space-y-8 font-sans relative min-h-screen pb-20">
 
       {/* 1. Page Title & Subtitle */}
-      <div className="flex flex-col justify-between border-b border-[#DADADA] pb-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-4xl font-extrabold tracking-wide text-lift-dark font-heading">
             Platform Analytics
@@ -139,7 +137,7 @@ export const AnalyticsDashboard = () => {
               onClick={() => setTimeRange(range)}
               className={`border px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-[8px] transition-all duration-150 ${timeRange === range
                   ? 'border-lift-dark bg-lift-accent text-lift-dark'
-                  : 'border-[#DADADA] bg-white text-lift-dark hover:bg-gray-50'
+                  : 'border-[#E5E5E5] bg-white text-lift-dark hover:bg-gray-50'
                 }`}
             >
               {range}
@@ -160,7 +158,7 @@ export const AnalyticsDashboard = () => {
       {/* 2. KPI Cards (6 cards) */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
         {/* Total Users */}
-        <Card className="border border-[#DADADA] shadow-sm">
+        <Card className="border border-[#E5E5E5] shadow-sm">
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Total Users</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
@@ -171,7 +169,7 @@ export const AnalyticsDashboard = () => {
         </Card>
 
         {/* Active Users */}
-        <Card className="border border-[#DADADA] shadow-sm">
+        <Card className="border border-[#E5E5E5] shadow-sm">
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Active Users</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
@@ -182,7 +180,7 @@ export const AnalyticsDashboard = () => {
         </Card>
 
         {/* Revenue */}
-        <Card className="border border-[#DADADA] shadow-sm">
+        <Card className="border border-[#E5E5E5] shadow-sm">
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Revenue</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
@@ -193,7 +191,7 @@ export const AnalyticsDashboard = () => {
         </Card>
 
         {/* Total Gyms */}
-        <Card className="border border-[#DADADA] shadow-sm">
+        <Card className="border border-[#E5E5E5] shadow-sm">
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Total Gyms</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
@@ -204,7 +202,7 @@ export const AnalyticsDashboard = () => {
         </Card>
 
         {/* Total Trainers */}
-        <Card className="border border-[#DADADA] shadow-sm">
+        <Card className="border border-[#E5E5E5] shadow-sm">
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Total Trainers</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
@@ -215,7 +213,7 @@ export const AnalyticsDashboard = () => {
         </Card>
 
         {/* Platform Growth */}
-        <Card className="border border-[#DADADA] shadow-sm">
+        <Card className="border border-[#E5E5E5] shadow-sm">
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Platform Growth</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
@@ -229,7 +227,7 @@ export const AnalyticsDashboard = () => {
       {/* 3. CHARTS GRID SECTION */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Chart 1: Monthly User Growth (Line Chart) */}
-        <Card className="lg:col-span-2 border border-[#DADADA] shadow-sm bg-white p-5 rounded-[12px]">
+        <Card className="lg:col-span-2 border border-[#E5E5E5] shadow-sm bg-white p-5 rounded-[12px]">
           <div className="flex justify-between items-center border-b border-gray-100 pb-4 mb-4">
             <h4 className="text-lg font-bold tracking-wider text-lift-dark font-heading uppercase flex items-center">
               <TrendingUp className="mr-2 h-4.5 w-4.5 text-gray-400" />
@@ -243,17 +241,17 @@ export const AnalyticsDashboard = () => {
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F1F1" />
                 <XAxis dataKey="name" stroke="#9CA3AF" />
                 <YAxis stroke="#9CA3AF" />
-                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #DADADA' }} />
+                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #E5E5E5' }} />
                 <Legend iconType="circle" />
-                <Line type="monotone" dataKey="Users" stroke="#1F2937" strokeWidth={2.5} activeDot={{ r: 6 }} />
-                <Line type="monotone" dataKey="Partners" stroke="#C6FF3D" strokeWidth={2.5} />
+                <Line type="monotone" dataKey="Users" stroke="#242428" strokeWidth={2.5} activeDot={{ r: 6 }} />
+                <Line type="monotone" dataKey="Partners" stroke="#FF6B35" strokeWidth={2.5} />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </Card>
 
         {/* Chart 4: User Distribution (Pie Chart) */}
-        <Card className="border border-[#DADADA] shadow-sm bg-white p-5 rounded-[12px]">
+        <Card className="border border-[#E5E5E5] shadow-sm bg-white p-5 rounded-[12px]">
           <div className="flex justify-between items-center border-b border-gray-100 pb-4 mb-4">
             <h4 className="text-lg font-bold tracking-wider text-lift-dark font-heading uppercase flex items-center">
               <Users className="mr-2 h-4.5 w-4.5 text-gray-400" />
@@ -296,7 +294,7 @@ export const AnalyticsDashboard = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Chart 2: Gym Registrations (Bar Chart) */}
-        <Card className="border border-[#DADADA] shadow-sm bg-white p-5 rounded-[12px]">
+        <Card className="border border-[#E5E5E5] shadow-sm bg-white p-5 rounded-[12px]">
           <div className="flex justify-between items-center border-b border-gray-100 pb-4 mb-4">
             <h4 className="text-lg font-bold tracking-wider text-lift-dark font-heading uppercase flex items-center">
               <Building className="mr-2 h-4.5 w-4.5 text-gray-400" />
@@ -310,15 +308,15 @@ export const AnalyticsDashboard = () => {
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F1F1" />
                 <XAxis dataKey="name" stroke="#9CA3AF" />
                 <YAxis stroke="#9CA3AF" />
-                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #DADADA' }} />
-                <Bar dataKey="Gyms" fill="#1F2937" radius={[4, 4, 0, 0]} />
+                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #E5E5E5' }} />
+                <Bar dataKey="Gyms" fill="#242428" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </Card>
 
         {/* Chart 3: Membership Revenue (Area Chart) */}
-        <Card className="border border-[#DADADA] shadow-sm bg-white p-5 rounded-[12px]">
+        <Card className="border border-[#E5E5E5] shadow-sm bg-white p-5 rounded-[12px]">
           <div className="flex justify-between items-center border-b border-gray-100 pb-4 mb-4">
             <h4 className="text-lg font-bold tracking-wider text-lift-dark font-heading uppercase flex items-center">
               <DollarSign className="mr-2 h-4.5 w-4.5 text-gray-400" />
@@ -332,15 +330,15 @@ export const AnalyticsDashboard = () => {
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F1F1" />
                 <XAxis dataKey="name" stroke="#9CA3AF" />
                 <YAxis stroke="#9CA3AF" />
-                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #DADADA' }} />
-                <Area type="monotone" dataKey="Revenue" stroke="#1F2937" fill="#C6FF3D" fillOpacity={0.15} strokeWidth={2} />
+                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #E5E5E5' }} />
+                <Area type="monotone" dataKey="Revenue" stroke="#242428" fill="#FF6B35" fillOpacity={0.15} strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </Card>
 
         {/* Chart 5: Workout Activity (Line Chart) */}
-        <Card className="border border-[#DADADA] shadow-sm bg-white p-5 rounded-[12px]">
+        <Card className="border border-[#E5E5E5] shadow-sm bg-white p-5 rounded-[12px]">
           <div className="flex justify-between items-center border-b border-gray-100 pb-4 mb-4">
             <h4 className="text-lg font-bold tracking-wider text-lift-dark font-heading uppercase flex items-center">
               <Activity className="mr-2 h-4.5 w-4.5 text-gray-400" />
@@ -354,8 +352,8 @@ export const AnalyticsDashboard = () => {
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F1F1" />
                 <XAxis dataKey="name" stroke="#9CA3AF" />
                 <YAxis stroke="#9CA3AF" />
-                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #DADADA' }} />
-                <Line type="monotone" dataKey="Workouts" stroke="#C6FF3D" strokeWidth={3} activeDot={{ r: 6 }} />
+                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #E5E5E5' }} />
+                <Line type="monotone" dataKey="Workouts" stroke="#FF6B35" strokeWidth={3} activeDot={{ r: 6 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -365,7 +363,7 @@ export const AnalyticsDashboard = () => {
       {/* 4. TOP PERFORMERS (3 Columns Layout) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Top 5 Gyms */}
-        <div className="border border-[#DADADA] bg-white rounded-[12px] p-5 shadow-sm">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-5 shadow-sm">
           <h4 className="text-xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 mb-4 flex items-center justify-between">
             <span>Top 5 Gym Partners</span>
             <Building className="h-4.5 w-4.5 text-gray-400" />
@@ -393,7 +391,7 @@ export const AnalyticsDashboard = () => {
         </div>
 
         {/* Top 5 Trainers */}
-        <div className="border border-[#DADADA] bg-white rounded-[12px] p-5 shadow-sm">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-5 shadow-sm">
           <h4 className="text-xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 mb-4 flex items-center justify-between">
             <span>Top 5 Fitness Trainers</span>
             <Award className="h-4.5 w-4.5 text-gray-400" />
@@ -421,7 +419,7 @@ export const AnalyticsDashboard = () => {
         </div>
 
         {/* Top 5 Active Users */}
-        <div className="border border-[#DADADA] bg-white rounded-[12px] p-5 shadow-sm">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-5 shadow-sm">
           <h4 className="text-xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 mb-4 flex items-center justify-between">
             <span>Top 5 Active Users</span>
             <Users className="h-4.5 w-4.5 text-gray-400" />
@@ -451,7 +449,7 @@ export const AnalyticsDashboard = () => {
       {/* 5. LIVE PLATFORM STATUS & INSIGHTS (Split 2 Columns) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Live status indicators (1 Col) */}
-        <div className="border border-[#DADADA] bg-white rounded-[12px] p-5 shadow-sm">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-5 shadow-sm">
           <h4 className="text-xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 mb-4 flex items-center justify-between">
             <span>Live Platform Status</span>
             <Globe className="h-4.5 w-4.5 text-gray-400" />
@@ -511,7 +509,7 @@ export const AnalyticsDashboard = () => {
         </div>
 
         {/* Recent Insights & Quick Actions (2 Col) */}
-        <div className="lg:col-span-2 border border-[#DADADA] bg-white rounded-[12px] p-5 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-2 border border-[#E5E5E5] bg-white rounded-[12px] p-5 shadow-sm flex flex-col justify-between">
           <div>
             <h4 className="text-xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 mb-4 flex items-center justify-between">
               <span>Core Business Insights</span>
@@ -543,7 +541,7 @@ export const AnalyticsDashboard = () => {
               <Button
                 variant="outline"
                 size="sm"
-                className="flex items-center space-x-1.5 border border-[#DADADA] text-xs py-1.5 font-bold tracking-wide uppercase px-4 rounded-[8px]"
+                className="flex items-center space-x-1.5 border border-[#E5E5E5] text-xs py-1.5 font-bold tracking-wide uppercase px-4 rounded-[8px]"
                 onClick={() => {
                   alert('CSV generated. Exporting...');
                 }}
@@ -554,7 +552,7 @@ export const AnalyticsDashboard = () => {
               <Button
                 variant="outline"
                 size="sm"
-                className="flex items-center space-x-1.5 border border-[#DADADA] text-xs py-1.5 font-bold tracking-wide uppercase px-4 rounded-[8px]"
+                className="flex items-center space-x-1.5 border border-[#E5E5E5] text-xs py-1.5 font-bold tracking-wide uppercase px-4 rounded-[8px]"
                 onClick={() => {
                   alert('PDF generated. Building vector charts layout...');
                 }}
@@ -584,7 +582,7 @@ export const AnalyticsDashboard = () => {
 
           <div className="text-left font-sans">
             <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-lift-dark">File Layout Format</label>
-            <select className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark font-sans font-semibold uppercase tracking-wider">
+            <select className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark font-sans font-semibold uppercase tracking-wider">
               <option value="csv">Comma Separated Values (.CSV)</option>
               <option value="pdf">Document Layout (.PDF)</option>
               <option value="json">Raw Data JSON (.JSON)</option>

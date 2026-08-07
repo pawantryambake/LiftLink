@@ -4,11 +4,9 @@ import {
   Building,
   ShieldCheck,
   ShieldAlert,
-  Users,
   MoreVertical,
   Plus,
   Eye,
-  Check,
   X,
   Trash2,
   AlertTriangle,
@@ -16,9 +14,7 @@ import {
   ChevronRight,
   MapPin,
   Clock,
-  Dumbbell,
   Star,
-  Map,
   FileText,
   Mail,
   Smartphone,
@@ -175,7 +171,7 @@ export const GymManagement = () => {
     <div className="space-y-8 font-sans relative min-h-screen pb-20">
       
       {/* 1. Page Title & Subtitle */}
-      <div className="flex flex-col justify-between border-b border-[#DADADA] pb-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-4xl font-extrabold tracking-wide text-lift-dark font-heading">
             Gym Management
@@ -201,7 +197,7 @@ export const GymManagement = () => {
               <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Total Gyms</p>
               <h3 className="text-3xl font-extrabold tracking-wider text-lift-dark font-heading mt-1">{totalGyms}</h3>
             </div>
-            <div className="border border-[#DADADA] p-2 bg-gray-50 text-lift-dark rounded-[8px]">
+            <div className="border border-[#E5E5E5] p-2 bg-gray-50 text-lift-dark rounded-[8px]">
               <Building className="h-4.5 w-4.5" />
             </div>
           </Card.Body>
@@ -248,14 +244,14 @@ export const GymManagement = () => {
       </div>
 
       {/* 3. Top Toolbar Filters */}
-      <div className="flex flex-col gap-4 border border-[#DADADA] bg-white p-4 rounded-[12px] shadow-sm md:flex-row md:items-center">
+      <div className="flex flex-col gap-4 border border-[#E5E5E5] bg-white p-4 rounded-[12px] shadow-sm md:flex-row md:items-center">
         {/* Search */}
         <div className="flex-grow">
           <SearchBar
             value={searchQuery}
             onChange={setSearchQuery}
             placeholder="Search gym by title, owner or city name..."
-            className="shadow-none border border-[#DADADA]"
+            className="shadow-none border border-[#E5E5E5]"
           />
         </div>
         
@@ -265,7 +261,7 @@ export const GymManagement = () => {
           <select
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}
-            className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
+            className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
           >
             {uniqueCities.map(city => (
               <option key={city} value={city}>{city === 'All' ? 'All Cities' : city}</option>
@@ -279,7 +275,7 @@ export const GymManagement = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
+            className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
           >
             <option value="All">All Statuses</option>
             <option value="Active">Active</option>
@@ -294,7 +290,7 @@ export const GymManagement = () => {
           <select
             value={ratingFilter}
             onChange={(e) => setRatingFilter(e.target.value)}
-            className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
+            className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
           >
             <option value="All">All Ratings</option>
             <option value="5">5 Stars only</option>
@@ -309,7 +305,7 @@ export const GymManagement = () => {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
+            className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
           >
             <option value="Newest">Newest</option>
             <option value="Rating">Rating</option>
@@ -320,7 +316,7 @@ export const GymManagement = () => {
 
       {/* 4. Main Listing Table */}
       {filteredGyms.length > 0 ? (
-        <div className="border border-[#DADADA] bg-white rounded-[12px] shadow-sm overflow-hidden">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] shadow-sm overflow-hidden">
           <Table>
             <Table.Header>
               <Table.Row>
@@ -374,7 +370,7 @@ export const GymManagement = () => {
                   <Table.Cell align="right" className="relative">
                     <button
                       onClick={() => setActiveActionMenuId(activeActionMenuId === gym.id ? null : gym.id)}
-                      className="border border-[#DADADA] p-1.5 hover:bg-gray-50 rounded-[8px]"
+                      className="border border-[#E5E5E5] p-1.5 hover:bg-gray-50 rounded-[8px]"
                     >
                       <MoreVertical className="h-4 w-4 text-gray-500" />
                     </button>
@@ -383,7 +379,7 @@ export const GymManagement = () => {
                     {activeActionMenuId === gym.id && (
                       <div
                         ref={actionMenuRef}
-                        className="absolute right-6 mt-1 w-40 border border-[#DADADA] bg-white py-1.5 shadow-xl rounded-[12px] z-20 text-left animate-in fade-in slide-in-from-top-1"
+                        className="absolute right-6 mt-1 w-40 border border-[#E5E5E5] bg-white py-1.5 shadow-xl rounded-[12px] z-20 text-left animate-in fade-in slide-in-from-top-1"
                       >
                         {/* View */}
                         <button
@@ -445,7 +441,7 @@ export const GymManagement = () => {
           </Table>
 
           {/* Pagination */}
-          <div className="flex items-center justify-between border-t border-[#DADADA] px-6 py-4 bg-gray-50/20">
+          <div className="flex items-center justify-between border-t border-[#E5E5E5] px-6 py-4 bg-gray-50/20">
             <span className="text-xs font-medium text-gray-500">
               Showing <strong className="text-lift-dark">{filteredGyms.length}</strong> of {totalGyms} gyms
             </span>
@@ -455,8 +451,8 @@ export const GymManagement = () => {
                 <span>Prev</span>
               </Button>
               <span className="text-xs font-bold px-3 py-1 border border-lift-dark bg-lift-accent text-lift-dark rounded-[6px]">1</span>
-              <span className="text-xs font-bold px-3 py-1 border border-[#DADADA] hover:bg-gray-50 text-lift-dark rounded-[6px] cursor-pointer">2</span>
-              <span className="text-xs font-bold px-3 py-1 border border-[#DADADA] hover:bg-gray-50 text-lift-dark rounded-[6px] cursor-pointer">3</span>
+              <span className="text-xs font-bold px-3 py-1 border border-[#E5E5E5] hover:bg-gray-50 text-lift-dark rounded-[6px] cursor-pointer">2</span>
+              <span className="text-xs font-bold px-3 py-1 border border-[#E5E5E5] hover:bg-gray-50 text-lift-dark rounded-[6px] cursor-pointer">3</span>
               <Button variant="outline" size="sm" className="px-3.5 py-1.5 text-xs flex items-center space-x-1">
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -488,16 +484,16 @@ export const GymManagement = () => {
             onClick={() => setSelectedGymDetails(null)}
           />
           {/* Drawer Panel */}
-          <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-sm border-l border-[#DADADA] bg-white p-6 shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-200">
+          <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-sm border-l border-[#E5E5E5] bg-white p-6 shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-200">
             
             {/* Header close trigger */}
-            <div className="flex items-center justify-between border-b border-[#DADADA] pb-4 mb-6">
+            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4 mb-6">
               <h3 className="text-2xl font-heading tracking-widest text-lift-dark uppercase">
                 Gym Registry Details
               </h3>
               <button
                 onClick={() => setSelectedGymDetails(null)}
-                className="border border-[#DADADA] p-1.5 rounded-[8px] text-lift-dark/50 hover:text-lift-dark hover:bg-gray-50"
+                className="border border-[#E5E5E5] p-1.5 rounded-[8px] text-lift-dark/50 hover:text-lift-dark hover:bg-gray-50"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -524,7 +520,7 @@ export const GymManagement = () => {
                 }>
                   {selectedGymDetails.status}
                 </Badge>
-                <div className="flex items-center space-x-1 font-bold text-xs bg-gray-50 border border-[#DADADA] px-2.5 py-0.5 rounded-[6px]">
+                <div className="flex items-center space-x-1 font-bold text-xs bg-gray-50 border border-[#E5E5E5] px-2.5 py-0.5 rounded-[6px]">
                   <Star className="h-3.5 w-3.5 fill-amber-400 stroke-amber-400" />
                   <span>{selectedGymDetails.rating.toFixed(1)} Stars</span>
                 </div>
@@ -595,7 +591,7 @@ export const GymManagement = () => {
               {/* 6. MAP PREVIEW (Custom CSS map preview card) */}
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">Location Map Preview</p>
-                <div className="border border-[#DADADA] rounded-[8px] bg-gray-50 p-3 h-28 relative overflow-hidden flex flex-col justify-between shadow-sm">
+                <div className="border border-[#E5E5E5] rounded-[8px] bg-gray-50 p-3 h-28 relative overflow-hidden flex flex-col justify-between shadow-sm">
                   {/* CSS-based streets vector mesh */}
                   <div className="absolute inset-0 opacity-15">
                     <div className="absolute top-4 left-0 right-0 h-[2px] bg-lift-dark" />

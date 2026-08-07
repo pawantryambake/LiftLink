@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button, Card, Table, Badge, SearchBar, EmptyState, Modal, Input } from '../../components/common';
 import {
-  Building,
   ShieldCheck,
   ShieldAlert,
   Users,
@@ -178,7 +177,7 @@ export const GymOwnerManagement = () => {
     <div className="space-y-8 font-sans relative min-h-screen pb-20">
       
       {/* 1. Page Title & Subtitle */}
-      <div className="flex flex-col justify-between border-b border-[#DADADA] pb-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-4xl font-extrabold tracking-wide text-lift-dark font-heading">
             Gym Owner Management
@@ -204,7 +203,7 @@ export const GymOwnerManagement = () => {
               <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Total Gym Owners</p>
               <h3 className="text-3xl font-extrabold tracking-wider text-lift-dark font-heading mt-1">{totalOwners}</h3>
             </div>
-            <div className="border border-[#DADADA] p-2 bg-gray-50 text-lift-dark rounded-[8px]">
+            <div className="border border-[#E5E5E5] p-2 bg-gray-50 text-lift-dark rounded-[8px]">
               <Users className="h-4.5 w-4.5" />
             </div>
           </Card.Body>
@@ -309,14 +308,14 @@ export const GymOwnerManagement = () => {
       )}
 
       {/* 4. Top Toolbar */}
-      <div className="flex flex-col gap-4 border border-[#DADADA] bg-white p-4 rounded-[12px] shadow-sm md:flex-row md:items-center">
+      <div className="flex flex-col gap-4 border border-[#E5E5E5] bg-white p-4 rounded-[12px] shadow-sm md:flex-row md:items-center">
         {/* Search */}
         <div className="flex-grow">
           <SearchBar
             value={searchQuery}
             onChange={setSearchQuery}
             placeholder="Search gym owners by name, email, or gym name..."
-            className="shadow-none border border-[#DADADA]"
+            className="shadow-none border border-[#E5E5E5]"
           />
         </div>
         {/* Filter by Status */}
@@ -325,7 +324,7 @@ export const GymOwnerManagement = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
+            className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
           >
             <option value="All">All Statuses</option>
             <option value="Pending">Pending</option>
@@ -340,7 +339,7 @@ export const GymOwnerManagement = () => {
           <select
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}
-            className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
+            className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
           >
             {uniqueCities.map(city => (
               <option key={city} value={city}>{city === 'All' ? 'All Cities' : city}</option>
@@ -353,7 +352,7 @@ export const GymOwnerManagement = () => {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
+            className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
           >
             <option value="Newest">Newest</option>
             <option value="Name">Name</option>
@@ -389,7 +388,7 @@ export const GymOwnerManagement = () => {
 
       {/* 5. Main Table list */}
       {filteredOwners.length > 0 ? (
-        <div className="border border-[#DADADA] bg-white rounded-[12px] shadow-sm overflow-hidden">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] shadow-sm overflow-hidden">
           <Table>
             <Table.Header>
               <Table.Row>
@@ -398,7 +397,7 @@ export const GymOwnerManagement = () => {
                     type="checkbox"
                     checked={selectedOwnerIds.length === filteredOwners.length && filteredOwners.length > 0}
                     onChange={handleToggleSelectAll}
-                    className="h-4 w-4 border border-[#DADADA] rounded-[4px] accent-lift-dark cursor-pointer"
+                    className="h-4 w-4 border border-[#E5E5E5] rounded-[4px] accent-lift-dark cursor-pointer"
                   />
                 </Table.HeaderCell>
                 <Table.HeaderCell>Gym Info</Table.HeaderCell>
@@ -422,7 +421,7 @@ export const GymOwnerManagement = () => {
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => handleToggleSelectOwner(owner.id)}
-                        className="h-4 w-4 border border-[#DADADA] rounded-[4px] accent-lift-dark cursor-pointer"
+                        className="h-4 w-4 border border-[#E5E5E5] rounded-[4px] accent-lift-dark cursor-pointer"
                       />
                     </Table.Cell>
                     {/* Gym Logo & Name */}
@@ -456,7 +455,7 @@ export const GymOwnerManagement = () => {
                     <Table.Cell align="right" className="relative">
                       <button
                         onClick={() => setActiveActionMenuId(activeActionMenuId === owner.id ? null : owner.id)}
-                        className="border border-[#DADADA] p-1.5 hover:bg-gray-50 rounded-[8px]"
+                        className="border border-[#E5E5E5] p-1.5 hover:bg-gray-50 rounded-[8px]"
                       >
                         <MoreVertical className="h-4 w-4 text-gray-500" />
                       </button>
@@ -465,7 +464,7 @@ export const GymOwnerManagement = () => {
                       {activeActionMenuId === owner.id && (
                         <div
                           ref={actionMenuRef}
-                          className="absolute right-6 mt-1 w-44 border border-[#DADADA] bg-white py-1.5 shadow-xl rounded-[12px] z-20 text-left animate-in fade-in slide-in-from-top-1"
+                          className="absolute right-6 mt-1 w-44 border border-[#E5E5E5] bg-white py-1.5 shadow-xl rounded-[12px] z-20 text-left animate-in fade-in slide-in-from-top-1"
                         >
                           {/* View details */}
                           <button
@@ -540,7 +539,7 @@ export const GymOwnerManagement = () => {
           </Table>
 
           {/* Pagination */}
-          <div className="flex items-center justify-between border-t border-[#DADADA] px-6 py-4 bg-gray-50/20">
+          <div className="flex items-center justify-between border-t border-[#E5E5E5] px-6 py-4 bg-gray-50/20">
             <span className="text-xs font-medium text-gray-500">
               Showing <strong className="text-lift-dark">{filteredOwners.length}</strong> of {totalOwners} gym owners
             </span>
@@ -580,16 +579,16 @@ export const GymOwnerManagement = () => {
             onClick={() => setSelectedOwnerDetails(null)}
           />
           {/* Drawer Wrapper */}
-          <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-sm border-l border-[#DADADA] bg-white p-6 shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-200">
+          <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-sm border-l border-[#E5E5E5] bg-white p-6 shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-200">
             
             {/* Header close trigger */}
-            <div className="flex items-center justify-between border-b border-[#DADADA] pb-4 mb-6">
+            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4 mb-6">
               <h3 className="text-2xl font-heading tracking-widest text-lift-dark uppercase">
                 Owner Credentials Details
               </h3>
               <button
                 onClick={() => setSelectedOwnerDetails(null)}
-                className="border border-[#DADADA] p-1.5 rounded-[8px] text-lift-dark/50 hover:text-lift-dark hover:bg-gray-50"
+                className="border border-[#E5E5E5] p-1.5 rounded-[8px] text-lift-dark/50 hover:text-lift-dark hover:bg-gray-50"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -646,7 +645,7 @@ export const GymOwnerManagement = () => {
 
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Verification Document</p>
-                <div className="mt-1.5 border border-[#DADADA] bg-gray-50 p-3.5 flex items-center justify-between rounded-[8px]">
+                <div className="mt-1.5 border border-[#E5E5E5] bg-gray-50 p-3.5 flex items-center justify-between rounded-[8px]">
                   <div className="flex items-center space-x-2">
                     <FileText className="h-5 w-5 text-gray-500" />
                     <div>

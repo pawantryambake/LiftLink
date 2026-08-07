@@ -36,15 +36,18 @@ export const AdminLayout = () => {
   const notifRef = useRef(null);
   const profileRef = useRef(null);
 
+  const isPreview = location.pathname.startsWith('/admin-preview');
+  const base = isPreview ? '/admin-preview' : '/admin';
+
   const menuItems = [
-    { name: 'Dashboard', path: '/admin', icon: LayoutDashboard },
-    { name: 'Users', path: '/admin/users', icon: Users },
-    { name: 'Gym Owners', path: '/admin/gym-owners', icon: Building },
-    { name: 'Gyms', path: '/admin/gyms', icon: Activity },
-    { name: 'Trainers', path: '/admin/trainers', icon: UserCheck },
-    { name: 'Reports', path: '/admin/reports', icon: AlertTriangle },
-    { name: 'Analytics', path: '/admin/analytics', icon: TrendingUp },
-    { name: 'Settings', path: '/admin/settings', icon: Settings },
+    { name: 'Dashboard', path: isPreview ? `${base}/dashboard` : base, icon: LayoutDashboard },
+    { name: 'Users', path: `${base}/users`, icon: Users },
+    { name: 'Gym Owners', path: `${base}/gym-owners`, icon: Building },
+    { name: 'Gyms', path: `${base}/gyms`, icon: Activity },
+    { name: 'Trainers', path: `${base}/trainers`, icon: UserCheck },
+    { name: 'Reports', path: `${base}/reports`, icon: AlertTriangle },
+    { name: 'Analytics', path: `${base}/analytics`, icon: TrendingUp },
+    { name: 'Settings', path: `${base}/settings`, icon: Settings },
   ];
 
   const handleLogout = () => {
@@ -82,14 +85,14 @@ export const AdminLayout = () => {
 
       {/* Sidebar for Desktop & Mobile */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#DADADA] bg-white transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#E5E5E5] bg-white transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand Logo Header */}
-        <div className="flex h-16 items-center justify-between border-b border-[#DADADA] px-5">
+        <div className="flex h-16 items-center justify-between border-b border-[#E5E5E5] px-5">
           <Link to="/" className="flex items-center space-x-2.5 text-xl font-bold">
-            <div className="flex h-8 w-8 items-center justify-center border border-[#DADADA] bg-lift-accent text-lift-dark rounded-[8px]">
+            <div className="flex h-8 w-8 items-center justify-center border border-[#E5E5E5] bg-lift-accent text-lift-dark rounded-[8px]">
               <svg className="h-4.5 w-4.5 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2L2 7l10 5 10-5-10-5Z" />
                 <path d="M2 17l10 5 10-5" />
@@ -121,10 +124,10 @@ export const AdminLayout = () => {
                 key={item.name}
                 to={item.path}
                 onClick={() => setSidebarOpen(false)}
-                className={`group flex items-center rounded-[8px] border border-transparent px-3 py-2.5 text-sm font-bold uppercase tracking-wider transition-all ${
+                className={`group flex items-center rounded-[8px] transition-all py-2.5 text-xs font-extrabold uppercase tracking-wider ${
                   isActive
-                    ? 'bg-lift-accent border-lift-accent/10 text-lift-dark'
-                    : 'text-lift-dark hover:bg-gray-50'
+                    ? 'bg-[#FF6B35]/8 text-[#FF6B35] border-l-2 border-l-[#FF6B35] pl-2.5 pr-3 font-extrabold'
+                    : 'text-lift-dark hover:text-[#FF6B35] hover:bg-[#FF6B35]/4 pl-3 pr-3 border-l-2 border-l-transparent cursor-pointer'
                 }`}
               >
                 <Icon className="mr-3 h-5 w-5 flex-shrink-0" />
@@ -150,11 +153,11 @@ export const AdminLayout = () => {
       {/* Main Content Area */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Navbar */}
-        <header className="flex h-16 items-center justify-between border-b border-[#DADADA] bg-white px-6 gap-6">
+        <header className="flex h-16 items-center justify-between border-b border-[#E5E5E5] bg-white px-6 gap-6">
           <div className="flex flex-1 items-center space-x-4">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden border border-[#DADADA] p-2 hover:bg-gray-100 focus:outline-none rounded-[8px]"
+              className="lg:hidden border border-[#E5E5E5] p-2 hover:bg-gray-100 focus:outline-none rounded-[8px]"
             >
               <Menu className="h-4.5 w-4.5" />
             </button>
@@ -177,14 +180,14 @@ export const AdminLayout = () => {
             <div className="relative" ref={notifRef}>
               <button
                 onClick={() => setShowNotifications(!showNotifications)}
-                className="relative rounded-[8px] border border-[#DADADA] p-2 hover:bg-gray-50 transition-colors"
+                className="relative rounded-[8px] border border-[#E5E5E5] p-2 hover:bg-gray-50 transition-colors"
               >
                 <Bell className="h-4.5 w-4.5" />
                 <span className="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-lift-dark" />
               </button>
               
               {showNotifications && (
-                <div className="absolute right-0 mt-3 w-80 border border-[#DADADA] bg-white p-4 shadow-lg rounded-[12px] z-50 animate-in fade-in slide-in-from-top-2">
+                <div className="absolute right-0 mt-3 w-80 border border-[#E5E5E5] bg-white p-4 shadow-lg rounded-[12px] z-50 animate-in fade-in slide-in-from-top-2">
                   <h4 className="text-base font-heading tracking-widest text-lift-dark border-b border-gray-100 pb-2 mb-2 uppercase">
                     Audits & Log
                   </h4>
@@ -206,7 +209,7 @@ export const AdminLayout = () => {
             <div className="relative" ref={profileRef}>
               <button
                 onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-                className="flex items-center space-x-2 border border-[#DADADA] p-1.5 px-3 hover:bg-gray-50 transition-colors cursor-pointer rounded-[8px]"
+                className="flex items-center space-x-2 border border-[#E5E5E5] p-1.5 px-3 hover:bg-gray-50 transition-colors cursor-pointer rounded-[8px]"
               >
                 <UserIcon className="h-4 w-4" />
                 <span className="hidden text-xs font-bold uppercase tracking-wider sm:inline">
@@ -215,17 +218,17 @@ export const AdminLayout = () => {
               </button>
 
               {showProfileDropdown && (
-                <div className="absolute right-0 mt-3 w-56 border border-[#DADADA] bg-white p-4 shadow-lg rounded-[12px] z-50 animate-in fade-in slide-in-from-top-2">
+                <div className="absolute right-0 mt-3 w-56 border border-[#E5E5E5] bg-white p-4 shadow-lg rounded-[12px] z-50 animate-in fade-in slide-in-from-top-2">
                   <div className="border-b border-gray-100 pb-3 mb-3 text-left">
                     <p className="text-sm font-bold uppercase tracking-wider text-lift-dark">Admin Sec</p>
                     <p className="text-[10px] font-semibold text-gray-400 mt-0.5">{user?.email || 'admin@liftlink.com'}</p>
                   </div>
                   <div className="space-y-2">
-                    <Link to="/admin/profile" onClick={() => setShowProfileDropdown(false)} className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-lift-dark hover:text-gray-500 py-1 transition-colors">
+                    <Link to={`${base}/profile`} onClick={() => setShowProfileDropdown(false)} className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-lift-dark hover:text-gray-500 py-1 transition-colors">
                       <UserIcon className="h-4 w-4" />
                       <span>Admin Profile</span>
                     </Link>
-                    <Link to="/admin/settings" onClick={() => setShowProfileDropdown(false)} className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-lift-dark hover:text-gray-500 py-1 transition-colors">
+                    <Link to={`${base}/settings`} onClick={() => setShowProfileDropdown(false)} className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-lift-dark hover:text-gray-500 py-1 transition-colors">
                       <Settings className="h-4 w-4" />
                       <span>Security Settings</span>
                     </Link>

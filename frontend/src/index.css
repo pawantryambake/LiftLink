@@ -1,17 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/* Hide Antigravity IDE portal widget in dev browser */
+[data-antigravity-portal], 
+[id*="antigravity"], 
+[class*="antigravity"],
+[id*="portals-widget"],
+[class*="portals-widget"] {
+  display: none !important;
+}
+
 @theme {
-  --font-heading: 'Bebas Neue', sans-serif;
+  --font-heading: 'Satoshi', sans-serif;
   --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'Space Grotesk', sans-serif;
+  --font-special: 'Bebas Neue', sans-serif;
   
-  /* LiftLink Editorial Minimalism Palette */
-  --color-lift-bg: #F9F9F9;        /* Light mode backdrop */
-  --color-lift-dark: #1F2937;      /* Dark slate neutral */
-  --color-lift-accent: #C6FF3D;    /* Neon lime/yellow high contrast */
-  --color-lift-accent-hover: #b5eb2a;
+  /* LiftLink Strava-Inspired Premium Fitness Startup Palette */
+  --color-lift-bg: #FFFFFF;        /* Primary background */
+  --color-lift-secondary-bg: #F7F7FA; /* Secondary background */
+  --color-lift-dark: #242428;      /* Primary text color */
+  --color-lift-secondary-text: #6D6D78; /* Secondary text color */
+  --color-lift-accent: #FF6B35;    /* Brand Orange accent */
+  --color-lift-accent-hover: #E85C27; /* Brand Orange hover state */
   
-  --color-gym-border: #DADADA;     /* Thin gray borders for aesthetic SaaS look */
+  --color-gym-border: #E5E5E5;     /* Soft gray borders */
   --color-gym-card: #FFFFFF;
 }
 
@@ -21,10 +35,15 @@
   color: var(--color-lift-dark);
 }
 
-/* Base styles for editorial typography */
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  letter-spacing: 0.05em;
+/* Base styles for editorial typography — scoped to app shell only */
+h1:not(.font-special):not(.hero-heading):not(.editorial-h1):not(.editorial-h2):not(.editorial-h3),
+h2:not(.font-special):not(.editorial-h2):not(.editorial-h3),
+h3:not(.font-special):not(.editorial-h3),
+h4:not(.font-special), h5:not(.font-special), h6:not(.font-special) {
+  font-family: var(--font-heading) !important;
+  text-transform: none !important;
+  letter-spacing: -0.02em !important;
+  font-weight: 800 !important;
 }
 
 body {
@@ -44,7 +63,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-lift-bg);
+  background: var(--color-lift-secondary-bg);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -55,3 +74,61 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #D1D5DB;
 }
+
+/* --- DESIGN SYSTEM GLOBAL OVERRIDES --- */
+
+/* Uniform Card Aesthetics (16-20px radius, soft shadow, light border) */
+.card, 
+div.border.bg-white,
+div.border.bg-lift-card {
+  border-radius: 18px !important;
+  border-color: #E5E5E5 !important;
+  background-color: #FFFFFF !important;
+  box-shadow: 0 4px 20px -2px rgba(36, 36, 40, 0.02), 0 2px 8px -1px rgba(36, 36, 40, 0.02) !important;
+}
+
+/* Uniform Button Aesthetics — exclude landing hero buttons */
+button:not(.font-special):not(.hero-btn), 
+.btn {
+  border-radius: 8px !important;
+  font-family: var(--font-sans) !important;
+  transition: all 0.2s ease-in-out !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+button:focus:not(:focus-visible),
+.btn:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+button:focus-visible,
+.btn:focus-visible,
+a:focus-visible {
+  outline: 2px solid #FF6B35 !important;
+  outline-offset: 2px !important;
+}
+
+/* Uniform Input Fields (12px radius, 1px border) */
+input[type="text"], 
+input[type="email"], 
+input[type="password"], 
+select, 
+textarea {
+  border-radius: 12px !important;
+  border-color: #E5E5E5 !important;
+  font-family: var(--font-sans) !important;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out !important;
+}
+
+input[type="text"]:focus, 
+input[type="email"]:focus, 
+input[type="password"]:focus, 
+select:focus, 
+textarea:focus {
+  border-color: #FF6B35 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.15) !important;
+}
+

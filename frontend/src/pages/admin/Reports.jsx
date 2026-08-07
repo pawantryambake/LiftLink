@@ -1,12 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Button, Card, Table, Badge, SearchBar, EmptyState, Modal, Input } from '../../components/common';
+import { Button, Card, Table, Badge, SearchBar, EmptyState, Modal } from '../../components/common';
 import {
-  AlertTriangle,
   CheckCircle,
   XCircle,
   Eye,
   MoreVertical,
-  Plus,
   Trash2,
   ChevronLeft,
   ChevronRight,
@@ -18,7 +16,6 @@ import {
   User,
   Clock,
   Check,
-  FileText,
   X,
 } from 'lucide-react';
 
@@ -155,7 +152,7 @@ export const ReportsManagement = () => {
     <div className="space-y-8 font-sans relative min-h-screen pb-20">
       
       {/* 1. Page Title & Subtitle */}
-      <div className="flex flex-col justify-between border-b border-[#DADADA] pb-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-4xl font-extrabold tracking-wide text-lift-dark font-heading">
             Reports & Moderation
@@ -175,7 +172,7 @@ export const ReportsManagement = () => {
               <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Total Reports</p>
               <h3 className="text-3xl font-extrabold tracking-wider text-lift-dark font-heading mt-1">{totalReports}</h3>
             </div>
-            <div className="border border-[#DADADA] p-2 bg-gray-50 text-lift-dark rounded-[8px]">
+            <div className="border border-[#E5E5E5] p-2 bg-gray-50 text-lift-dark rounded-[8px]">
               <Flag className="h-4.5 w-4.5" />
             </div>
           </Card.Body>
@@ -232,7 +229,7 @@ export const ReportsManagement = () => {
             {urgentReports.map(rep => (
               <div
                 key={rep.id}
-                className="border border-[#DADADA] border-l-4 border-l-red-500 bg-white p-5 rounded-[12px] shadow-sm flex flex-col justify-between"
+                className="border border-[#E5E5E5] border-l-4 border-l-red-500 bg-white p-5 rounded-[12px] shadow-sm flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3.5">
@@ -275,14 +272,14 @@ export const ReportsManagement = () => {
       )}
 
       {/* 4. Top Toolbar Filters */}
-      <div className="flex flex-col gap-4 border border-[#DADADA] bg-white p-4 rounded-[12px] shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border border-[#E5E5E5] bg-white p-4 rounded-[12px] shadow-sm lg:flex-row lg:items-center lg:justify-between">
         {/* Search */}
         <div className="flex-1 min-w-[280px]">
           <SearchBar
             value={searchQuery}
             onChange={setSearchQuery}
             placeholder="Search reports by ID, reported user, or category..."
-            className="shadow-none border border-[#DADADA]"
+            className="shadow-none border border-[#E5E5E5]"
           />
         </div>
 
@@ -294,7 +291,7 @@ export const ReportsManagement = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark font-sans"
+              className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark font-sans"
             >
               <option value="All">All Statuses</option>
               <option value="Pending">Pending</option>
@@ -310,7 +307,7 @@ export const ReportsManagement = () => {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark font-sans"
+              className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark font-sans"
             >
               {categories.map(c => (
                 <option key={c} value={c}>{c === 'All' ? 'All Categories' : c}</option>
@@ -324,7 +321,7 @@ export const ReportsManagement = () => {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark font-sans"
+              className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark font-sans"
             >
               <option value="Newest">Newest</option>
               <option value="Oldest">Oldest</option>
@@ -336,7 +333,7 @@ export const ReportsManagement = () => {
 
       {/* 5. Main Report Table */}
       {filteredReports.length > 0 ? (
-        <div className="border border-[#DADADA] bg-white rounded-[12px] shadow-sm overflow-hidden">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] shadow-sm overflow-hidden">
           <Table>
             <Table.Header>
               <Table.Row>
@@ -391,7 +388,7 @@ export const ReportsManagement = () => {
                   <Table.Cell align="right" className="relative">
                     <button
                       onClick={() => setActiveActionMenuId(activeActionMenuId === rep.id ? null : rep.id)}
-                      className="border border-[#DADADA] p-1.5 hover:bg-gray-50 rounded-[8px]"
+                      className="border border-[#E5E5E5] p-1.5 hover:bg-gray-50 rounded-[8px]"
                     >
                       <MoreVertical className="h-4 w-4 text-gray-500" />
                     </button>
@@ -400,7 +397,7 @@ export const ReportsManagement = () => {
                     {activeActionMenuId === rep.id && (
                       <div
                         ref={actionMenuRef}
-                        className="absolute right-6 mt-1 w-44 border border-[#DADADA] bg-white py-1.5 shadow-xl rounded-[12px] z-20 text-left animate-in fade-in slide-in-from-top-1"
+                        className="absolute right-6 mt-1 w-44 border border-[#E5E5E5] bg-white py-1.5 shadow-xl rounded-[12px] z-20 text-left animate-in fade-in slide-in-from-top-1"
                       >
                         {/* View Details */}
                         <button
@@ -462,7 +459,7 @@ export const ReportsManagement = () => {
           </Table>
 
           {/* Pagination */}
-          <div className="flex items-center justify-between border-t border-[#DADADA] px-6 py-4 bg-gray-50/20">
+          <div className="flex items-center justify-between border-t border-[#E5E5E5] px-6 py-4 bg-gray-50/20">
             <span className="text-xs font-medium text-gray-500">
               Showing <strong className="text-lift-dark">{filteredReports.length}</strong> of {totalReports} reports
             </span>
@@ -494,7 +491,7 @@ export const ReportsManagement = () => {
       )}
 
       {/* Bottom Layout block: Recent Moderation Timeline */}
-      <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm">
+      <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm">
         <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-4 mb-6">
           Recent Moderation Chronology Logs
         </h3>
@@ -502,7 +499,7 @@ export const ReportsManagement = () => {
           {recentTimeline.map((item) => (
             <div key={item.id} className="relative">
               {/* node node */}
-              <div className="absolute left-[-32px] top-0.5 bg-white border border-[#DADADA] p-1 rounded-full z-10">
+              <div className="absolute left-[-32px] top-0.5 bg-white border border-[#E5E5E5] p-1 rounded-full z-10">
                 <div className="h-2 w-2 rounded-full bg-lift-accent" />
               </div>
               <div>
@@ -526,16 +523,16 @@ export const ReportsManagement = () => {
             onClick={() => setSelectedReportDetails(null)}
           />
           {/* Drawer Wrapper */}
-          <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-sm border-l border-[#DADADA] bg-white p-6 shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-200">
+          <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-sm border-l border-[#E5E5E5] bg-white p-6 shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-200">
             
             {/* Header close trigger */}
-            <div className="flex items-center justify-between border-b border-[#DADADA] pb-4 mb-6">
+            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4 mb-6">
               <h3 className="text-2xl font-heading tracking-widest text-lift-dark uppercase">
                 Moderation Audit Ticket
               </h3>
               <button
                 onClick={() => setSelectedReportDetails(null)}
-                className="border border-[#DADADA] p-1.5 rounded-[8px] text-lift-dark/50 hover:text-lift-dark hover:bg-gray-50"
+                className="border border-[#E5E5E5] p-1.5 rounded-[8px] text-lift-dark/50 hover:text-lift-dark hover:bg-gray-50"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -581,7 +578,7 @@ export const ReportsManagement = () => {
               {/* Conversation Log Preview Screenshot */}
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">Conversation / Activity Preview Log</p>
-                <div className="border border-[#DADADA] bg-gray-50 p-4 rounded-[8px] font-mono text-[10px] leading-relaxed text-gray-600 whitespace-pre-wrap max-h-32 overflow-y-auto">
+                <div className="border border-[#E5E5E5] bg-gray-50 p-4 rounded-[8px] font-mono text-[10px] leading-relaxed text-gray-600 whitespace-pre-wrap max-h-32 overflow-y-auto">
                   {selectedReportDetails.evidence}
                 </div>
               </div>
@@ -609,7 +606,7 @@ export const ReportsManagement = () => {
                   value={selectedReportDetails.notes}
                   onChange={(e) => handleSaveNotes(selectedReportDetails.id, e.target.value)}
                   placeholder="Insert notes, updates, or assigning guidelines..."
-                  className="w-full border border-[#DADADA] bg-white p-3 rounded-[8px] text-xs font-sans text-lift-dark focus:outline-none focus:border-lift-dark min-h-[72px]"
+                  className="w-full border border-[#E5E5E5] bg-white p-3 rounded-[8px] text-xs font-sans text-lift-dark focus:outline-none focus:border-lift-dark min-h-[72px]"
                 />
               </div>
 
@@ -628,7 +625,7 @@ export const ReportsManagement = () => {
                     </Button>
                     <Button
                       variant="outline"
-                      className="w-full text-amber-600 border-[#DADADA] hover:bg-amber-50"
+                      className="w-full text-amber-600 border-[#E5E5E5] hover:bg-amber-50"
                       onClick={() => handleUpdateStatus(selectedReportDetails.id, 'Rejected')}
                     >
                       Reject Ticket
@@ -690,7 +687,7 @@ export const ReportsManagement = () => {
               <select
                 value={selectedModerator}
                 onChange={(e) => setSelectedModerator(e.target.value)}
-                className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark font-sans font-semibold uppercase tracking-wider"
+                className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark font-sans font-semibold uppercase tracking-wider"
               >
                 <option value="Mod Alice">Mod Officer Alice</option>
                 <option value="Mod Bob">Mod Officer Bob</option>

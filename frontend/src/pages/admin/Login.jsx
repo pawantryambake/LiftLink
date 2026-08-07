@@ -67,17 +67,17 @@ export const AdminLogin = () => {
         <div className="w-full h-40 border border-white/10 bg-gray-900/30 flex items-center justify-center relative p-6">
           <svg className="w-full h-full text-lift-accent/30" viewBox="0 0 200 100" fill="none">
             {/* Minimalist Grid Nodes */}
-            <circle cx="30" cy="50" r="3" fill="#C6FF3D" />
-            <circle cx="100" cy="20" r="3" fill="#C6FF3D" />
-            <circle cx="100" cy="80" r="3" fill="#C6FF3D" />
-            <circle cx="170" cy="50" r="3" fill="#C6FF3D" />
+            <circle cx="30" cy="50" r="3" fill="#FF6B35" />
+            <circle cx="100" cy="20" r="3" fill="#FF6B35" />
+            <circle cx="100" cy="80" r="3" fill="#FF6B35" />
+            <circle cx="170" cy="50" r="3" fill="#FF6B35" />
             
             {/* Connecting architectural lines */}
             <path d="M30 50 L100 20 M30 50 L100 80 M100 20 L170 50 M100 80 L170 50" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
             
             {/* Center Status Ring */}
-            <circle cx="100" cy="50" r="12" stroke="#C6FF3D" strokeWidth="1.5" strokeDasharray="3 3" />
-            <circle cx="100" cy="50" r="6" fill="#C6FF3D" />
+            <circle cx="100" cy="50" r="12" stroke="#FF6B35" strokeWidth="1.5" strokeDasharray="3 3" />
+            <circle cx="100" cy="50" r="6" fill="#FF6B35" />
           </svg>
           <div className="absolute bottom-3 left-4 text-[9px] font-bold uppercase tracking-widest text-gray-500">
             SYSTEM NODE ARCHITECTURE
@@ -104,7 +104,7 @@ export const AdminLogin = () => {
         </div>
 
         {/* Credentials Card */}
-        <div className="w-full max-w-[480px] bg-white border border-[#DADADA] rounded-[12px] p-8 shadow-md text-left">
+        <div className="w-full max-w-[480px] bg-white border border-[#E5E5E5] rounded-[12px] p-8 shadow-md text-left">
           
           {/* Card Title & Subtitle */}
           <div className="mb-6">

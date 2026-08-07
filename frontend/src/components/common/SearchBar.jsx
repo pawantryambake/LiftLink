@@ -16,7 +16,7 @@ export const SearchBar = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className={`flex w-full rounded-[12px] border border-[#DADADA] bg-white shadow-sm overflow-hidden focus-within:border-lift-dark transition-colors ${className}`}>
+    <form onSubmit={handleSubmit} className={`flex w-full rounded-[12px] border border-[#E5E5E5] bg-white shadow-sm overflow-hidden focus-within:border-lift-dark transition-colors ${className}`}>
       <div className="relative flex-grow">
         <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-lift-dark/30">
           <Search className="h-4.5 w-4.5" />

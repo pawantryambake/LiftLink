@@ -6,7 +6,7 @@ export const Card = ({ children, className = '', hoverEffect = false }) => {
     : '';
 
   return (
-    <div className={`rounded-[12px] border border-[#DADADA] bg-white shadow-sm overflow-hidden ${hoverClasses} ${className}`}>
+    <div className={`rounded-[16px] border border-[#E5E5E5] bg-white shadow-sm overflow-hidden ${hoverClasses} ${className}`}>
       {children}
     </div>
   );
@@ -14,7 +14,7 @@ export const Card = ({ children, className = '', hoverEffect = false }) => {
 
 const CardHeader = ({ children, className = '' }) => {
   return (
-    <div className={`border-b border-[#DADADA] px-6 py-4.5 bg-gray-50/20 ${className}`}>
+    <div className={`border-b border-[#E5E5E5] px-6 py-4.5 bg-gray-50/20 ${className}`}>
       {children}
     </div>
   );
@@ -30,7 +30,7 @@ const CardBody = ({ children, className = '' }) => {
 
 const CardFooter = ({ children, className = '' }) => {
   return (
-    <div className={`border-t border-[#DADADA] bg-gray-50/10 px-6 py-4 ${className}`}>
+    <div className={`border-t border-[#E5E5E5] bg-gray-50/10 px-6 py-4 ${className}`}>
       {children}
     </div>
   );

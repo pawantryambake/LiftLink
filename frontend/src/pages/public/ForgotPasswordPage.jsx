@@ -1,1 +1,81 @@
-export default function ForgotPasswordPage() { return null; }
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { ArrowLeft, Mail, Sparkles } from 'lucide-react';
+import { Button, Input } from '../../components/common';
+
+export default function ForgotPasswordPage() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!email) {
+      alert("Please enter your email address.");
+      return;
+    }
+    setSubmitted(true);
+  };
+
+  return (
+    <div className="flex h-screen w-screen bg-[#FFFFFF] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] overflow-hidden justify-center items-center">
+      
+      <div className="w-full max-w-md p-8 bg-white border border-[#E5E5E5] rounded-[24px] shadow-lg text-left space-y-6">
+        
+        {/* Header */}
+        <div className="space-y-2">
+          <Link 
+            to="/login"
+            className="inline-flex items-center space-x-1.5 text-[10px] font-extrabold uppercase tracking-widest text-gray-400 hover:text-black transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Login</span>
+          </Link>
+          
+          <h2 className="text-4xl font-black uppercase font-heading text-[#242428] tracking-tight leading-none mt-2">
+            Recover Password<span className="text-[#FF6B35]">.</span>
+          </h2>
+          <p className="text-xs text-gray-500 font-medium leading-relaxed">
+            Enter your registered email below, and we'll transmit a secure reset code key directly to your inbox.
+          </p>
+        </div>
+
+        {submitted ? (
+          <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-[12px] text-emerald-800 text-xs space-y-2">
+            <div className="font-bold flex items-center space-x-1">
+              <span>📧 Password Reset Transmitted</span>
+            </div>
+            <p className="leading-relaxed">
+              If an account is active under <strong>{email}</strong>, you will receive a secure password recovery payload link momentarily.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-extrabold uppercase tracking-widest text-[#242428] font-mono block">
+                Email Address
+              </label>
+              <Input
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="w-full bg-[#FFFFFF] border-[#E5E5E5] focus:border-black h-11 text-xs"
+              />
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] font-heading text-xs font-bold uppercase tracking-widest h-11 rounded-[8px] transition-all duration-300"
+            >
+              Send Reset Link
+            </Button>
+          </form>
+        )}
+        
+      </div>
+
+    </div>
+  );
+}

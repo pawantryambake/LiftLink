@@ -2,7 +2,7 @@ import React from 'react';
 
 export const Table = ({ children, className = '' }) => {
   return (
-    <div className="w-full overflow-x-auto rounded-[12px] border border-[#DADADA] bg-white shadow-sm">
+    <div className="w-full overflow-x-auto rounded-[12px] border border-[#E5E5E5] bg-white shadow-sm">
       <table className={`w-full border-collapse text-left text-sm text-lift-dark ${className}`}>
         {children}
       </table>
@@ -12,7 +12,7 @@ export const Table = ({ children, className = '' }) => {
 
 const Header = ({ children, className = '' }) => {
   return (
-    <thead className={`border-b border-[#DADADA] bg-gray-50/60 text-[10px] font-bold uppercase tracking-widest text-gray-500 ${className}`}>
+    <thead className={`border-b border-[#E5E5E5] bg-gray-50/60 text-[10px] font-bold uppercase tracking-widest text-gray-500 ${className}`}>
       {children}
     </thead>
   );
@@ -20,7 +20,7 @@ const Header = ({ children, className = '' }) => {
 
 const Body = ({ children, className = '' }) => {
   return (
-    <tbody className={`divide-y divide-[#DADADA]/50 bg-transparent ${className}`}>
+    <tbody className={`divide-y divide-[#E5E5E5]/50 bg-transparent ${className}`}>
       {children}
     </tbody>
   );

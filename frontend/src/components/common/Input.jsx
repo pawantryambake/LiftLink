@@ -9,7 +9,7 @@ export const Input = forwardRef(
         {label && (
           <label 
             htmlFor={inputId} 
-            className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-lift-dark"
+            className="mb-1.5 block text-xs font-semibold text-lift-dark/90"
           >
             {label}
           </label>
@@ -23,12 +23,12 @@ export const Input = forwardRef(
           <input
             id={inputId}
             ref={ref}
-            className={`w-full rounded-[12px] border bg-white py-3 pr-4 text-sm text-lift-dark placeholder-gray-400 transition-all duration-200 focus:outline-none focus:border-lift-dark focus:ring-1 focus:ring-lift-dark ${
+            className={`w-full rounded-[8px] border bg-white py-3 pr-4 text-sm text-lift-dark placeholder-gray-400 transition-all duration-200 focus:outline-none focus:border-lift-dark focus:ring-1 focus:ring-lift-dark ${
               icon ? 'pl-11' : 'pl-4'
             } ${
               error
                 ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
-                : 'border-[#DADADA] focus:ring-lift-dark/10'
+                : 'border-[#E5E5E5] focus:ring-lift-dark/10'
             } ${className}`}
             {...props}
           />

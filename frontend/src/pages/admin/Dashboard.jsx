@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card, Table, Badge } from '../../components/common';
+import { Button, Table, Badge } from '../../components/common';
 import {
   Users,
   Building,
@@ -11,8 +11,6 @@ import {
   ArrowDownRight,
   UserCheck,
   CheckCircle,
-  AlertCircle,
-  TrendingUp,
   ExternalLink,
   Cpu,
   Clock,
@@ -31,7 +29,7 @@ export const AdminDashboard = () => {
   });
 
   // Reusable card shadow and border style matching design system
-  const cardStyle = "bg-white border border-[#DADADA] rounded-[12px] p-6 shadow-sm";
+  const cardStyle = "bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm";
 
   // Statistics Mock Data
   const stats = [
@@ -135,7 +133,7 @@ export const AdminDashboard = () => {
     <div className="space-y-8 font-sans">
       
       {/* 1. Header (Welcome back, Admin & Date) */}
-      <div className="flex flex-col justify-between border-b border-[#DADADA] pb-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-4xl font-extrabold tracking-wide text-lift-dark font-heading">
             Welcome Back, Admin
@@ -179,7 +177,7 @@ export const AdminDashboard = () => {
       </div>
 
       {/* 3. Platform Analytics Chart */}
-      <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm">
+      <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm">
         <div className="flex flex-col justify-between border-b border-gray-100 pb-4 mb-6 sm:flex-row sm:items-center">
           <div>
             <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase">
@@ -213,18 +211,18 @@ export const AdminDashboard = () => {
 
           {/* SVG Vector Drawing Lines */}
           <svg className="absolute inset-0 h-full w-full" viewBox="0 0 600 200" preserveAspectRatio="none">
-            {/* User Growth Line (Dark #1F2937) */}
+            {/* User Growth Line (Dark #242428) */}
             <path
               d="M0,180 L80,165 L160,150 L240,110 L320,105 L400,70 L480,50 L600,10"
               fill="none"
-              stroke="#1F2937"
+              stroke="#242428"
               strokeWidth="2.5"
             />
-            {/* Gym Growth Line (Accent #C6FF3D) */}
+            {/* Gym Growth Line (Accent #FF6B35) */}
             <path
               d="M0,195 L80,185 L160,180 L240,160 L320,150 L400,120 L480,100 L600,70"
               fill="none"
-              stroke="#C6FF3D"
+              stroke="#FF6B35"
               strokeWidth="2.5"
             />
           </svg>
@@ -247,7 +245,7 @@ export const AdminDashboard = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         
         {/* 4. Pending Approvals Table */}
-        <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm flex flex-col justify-between">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
               <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase">
@@ -293,7 +291,7 @@ export const AdminDashboard = () => {
         </div>
 
         {/* 5. Recent Reports Table */}
-        <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm flex flex-col justify-between">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
               <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase">
@@ -340,32 +338,32 @@ export const AdminDashboard = () => {
       </div>
 
       {/* 6. Quick Actions Grid */}
-      <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm">
+      <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm">
         <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-4 mb-6">
           Administrator Quick Operations
         </h3>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          <Link to="/admin/users" className="border border-[#DADADA] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
+          <Link to="/admin/users" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
             <Users className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Manage Users</span>
           </Link>
-          <Link to="/admin/gym-owners" className="border border-[#DADADA] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
+          <Link to="/admin/gym-owners" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
             <Building className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Gym Owners</span>
           </Link>
-          <Link to="/admin/gyms" className="border border-[#DADADA] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
+          <Link to="/admin/gyms" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
             <Activity className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Manage Gyms</span>
           </Link>
-          <Link to="/admin/trainers" className="border border-[#DADADA] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
+          <Link to="/admin/trainers" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
             <UserCheck className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Trainers</span>
           </Link>
-          <Link to="/admin/reports" className="border border-[#DADADA] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
+          <Link to="/admin/reports" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
             <AlertTriangle className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Reports Log</span>
           </Link>
-          <Link to="/admin/settings" className="border border-[#DADADA] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
+          <Link to="/admin/settings" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
             <Settings className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Platform Config</span>
           </Link>
@@ -376,7 +374,7 @@ export const AdminDashboard = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         
         {/* 7. Platform Health (Grid of small telemetry cards) */}
-        <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm lg:col-span-1 space-y-5">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm lg:col-span-1 space-y-5">
           <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3">
             System Live Telemetry
           </h3>
@@ -422,7 +420,7 @@ export const AdminDashboard = () => {
         </div>
 
         {/* 8. Recent Activity Timeline */}
-        <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm lg:col-span-2 space-y-5">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm lg:col-span-2 space-y-5">
           <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3">
             System Operations Log
           </h3>
@@ -430,7 +428,7 @@ export const AdminDashboard = () => {
             {activities.map((a) => (
               <div key={a.id} className="relative group text-left">
                 {/* Timeline node icon */}
-                <div className="absolute left-[-32px] top-0 bg-white border border-[#DADADA] p-1.5 rounded-none z-10">
+                <div className="absolute left-[-32px] top-0 bg-white border border-[#E5E5E5] p-1.5 rounded-none z-10">
                   {a.icon}
                 </div>
                 <div>

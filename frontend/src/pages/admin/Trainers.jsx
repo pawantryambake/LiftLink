@@ -204,7 +204,7 @@ export const TrainerManagement = () => {
     <div className="space-y-8 font-sans relative min-h-screen pb-20">
       
       {/* 1. Page Title & Subtitle */}
-      <div className="flex flex-col justify-between border-b border-[#DADADA] pb-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-4xl font-extrabold tracking-wide text-lift-dark font-heading">
             Trainer Management
@@ -230,7 +230,7 @@ export const TrainerManagement = () => {
               <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Total Trainers</p>
               <h3 className="text-3xl font-extrabold tracking-wider text-lift-dark font-heading mt-1">{totalTrainers}</h3>
             </div>
-            <div className="border border-[#DADADA] p-2 bg-gray-50 text-lift-dark rounded-[8px]">
+            <div className="border border-[#E5E5E5] p-2 bg-gray-50 text-lift-dark rounded-[8px]">
               <Users className="h-4.5 w-4.5" />
             </div>
           </Card.Body>
@@ -335,14 +335,14 @@ export const TrainerManagement = () => {
       )}
 
       {/* 4. Top Toolbar Filters */}
-      <div className="flex flex-col gap-4 border border-[#DADADA] bg-white p-4 rounded-[12px] shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border border-[#E5E5E5] bg-white p-4 rounded-[12px] shadow-sm lg:flex-row lg:items-center lg:justify-between">
         {/* Search */}
         <div className="flex-1 min-w-[280px]">
           <SearchBar
             value={searchQuery}
             onChange={setSearchQuery}
             placeholder="Search trainers by name, gym, or expertise..."
-            className="shadow-none border border-[#DADADA]"
+            className="shadow-none border border-[#E5E5E5]"
           />
         </div>
 
@@ -354,7 +354,7 @@ export const TrainerManagement = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
+              className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
             >
               <option value="All">All Statuses</option>
               <option value="Verified">Verified</option>
@@ -369,7 +369,7 @@ export const TrainerManagement = () => {
             <select
               value={gymFilter}
               onChange={(e) => setGymFilter(e.target.value)}
-              className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark font-sans"
+              className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark font-sans"
             >
               {uniqueGyms.map(gym => (
                 <option key={gym} value={gym}>{gym === 'All' ? 'All Gyms' : gym}</option>
@@ -383,7 +383,7 @@ export const TrainerManagement = () => {
             <select
               value={specFilter}
               onChange={(e) => setSpecFilter(e.target.value)}
-              className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
+              className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
             >
               {uniqueSpecs.map(spec => (
                 <option key={spec} value={spec}>{spec === 'All' ? 'All Specialties' : spec}</option>
@@ -397,7 +397,7 @@ export const TrainerManagement = () => {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="border border-[#DADADA] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
+              className="border border-[#E5E5E5] rounded-[8px] bg-white px-3 py-2 text-xs font-bold uppercase tracking-wider text-lift-dark focus:outline-none focus:border-lift-dark"
             >
               <option value="Newest">Newest</option>
               <option value="Experience">Experience</option>
@@ -432,7 +432,7 @@ export const TrainerManagement = () => {
 
       {/* 5. Main Listing Table */}
       {filteredTrainers.length > 0 ? (
-        <div className="border border-[#DADADA] bg-white rounded-[12px] shadow-sm overflow-hidden">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] shadow-sm overflow-hidden">
           <Table>
             <Table.Header>
               <Table.Row>
@@ -441,7 +441,7 @@ export const TrainerManagement = () => {
                     type="checkbox"
                     checked={selectedTrainerIds.length === filteredTrainers.length && filteredTrainers.length > 0}
                     onChange={handleToggleSelectAll}
-                    className="h-4 w-4 border border-[#DADADA] rounded-[4px] accent-lift-dark cursor-pointer"
+                    className="h-4 w-4 border border-[#E5E5E5] rounded-[4px] accent-lift-dark cursor-pointer"
                   />
                 </Table.HeaderCell>
                 <Table.HeaderCell>Trainer Info</Table.HeaderCell>
@@ -464,7 +464,7 @@ export const TrainerManagement = () => {
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => handleToggleSelectTrainer(trainer.id)}
-                        className="h-4 w-4 border border-[#DADADA] rounded-[4px] accent-lift-dark cursor-pointer"
+                        className="h-4 w-4 border border-[#E5E5E5] rounded-[4px] accent-lift-dark cursor-pointer"
                       />
                     </Table.Cell>
                     {/* Profile Initials + Email Info */}
@@ -503,7 +503,7 @@ export const TrainerManagement = () => {
                     <Table.Cell align="right" className="relative">
                       <button
                         onClick={() => setActiveActionMenuId(activeActionMenuId === trainer.id ? null : trainer.id)}
-                        className="border border-[#DADADA] p-1.5 hover:bg-gray-50 rounded-[8px]"
+                        className="border border-[#E5E5E5] p-1.5 hover:bg-gray-50 rounded-[8px]"
                       >
                         <MoreVertical className="h-4 w-4 text-gray-500" />
                       </button>
@@ -512,7 +512,7 @@ export const TrainerManagement = () => {
                       {activeActionMenuId === trainer.id && (
                         <div
                           ref={actionMenuRef}
-                          className="absolute right-6 mt-1 w-44 border border-[#DADADA] bg-white py-1.5 shadow-xl rounded-[12px] z-20 text-left animate-in fade-in slide-in-from-top-1"
+                          className="absolute right-6 mt-1 w-44 border border-[#E5E5E5] bg-white py-1.5 shadow-xl rounded-[12px] z-20 text-left animate-in fade-in slide-in-from-top-1"
                         >
                           {/* View Profile */}
                           <button
@@ -585,7 +585,7 @@ export const TrainerManagement = () => {
           </Table>
 
           {/* Pagination */}
-          <div className="flex items-center justify-between border-t border-[#DADADA] px-6 py-4 bg-gray-50/20">
+          <div className="flex items-center justify-between border-t border-[#E5E5E5] px-6 py-4 bg-gray-50/20">
             <span className="text-xs font-medium text-gray-500">
               Showing <strong className="text-lift-dark">{filteredTrainers.length}</strong> of {totalTrainers} trainers
             </span>
@@ -595,8 +595,8 @@ export const TrainerManagement = () => {
                 <span>Prev</span>
               </Button>
               <span className="text-xs font-bold px-3 py-1 border border-lift-dark bg-lift-accent text-lift-dark rounded-[6px]">1</span>
-              <span className="text-xs font-bold px-3 py-1 border border-[#DADADA] hover:bg-gray-50 text-lift-dark rounded-[6px] cursor-pointer">2</span>
-              <span className="text-xs font-bold px-3 py-1 border border-[#DADADA] hover:bg-gray-50 text-lift-dark rounded-[6px] cursor-pointer">3</span>
+              <span className="text-xs font-bold px-3 py-1 border border-[#E5E5E5] hover:bg-gray-50 text-lift-dark rounded-[6px] cursor-pointer">2</span>
+              <span className="text-xs font-bold px-3 py-1 border border-[#E5E5E5] hover:bg-gray-50 text-lift-dark rounded-[6px] cursor-pointer">3</span>
               <Button variant="outline" size="sm" className="px-3.5 py-1.5 text-xs flex items-center space-x-1">
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -628,16 +628,16 @@ export const TrainerManagement = () => {
             onClick={() => setSelectedTrainerDetails(null)}
           />
           {/* Drawer Panel */}
-          <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-sm border-l border-[#DADADA] bg-white p-6 shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-200">
+          <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-sm border-l border-[#E5E5E5] bg-white p-6 shadow-2xl overflow-y-auto animate-in slide-in-from-right duration-200">
             
             {/* Header close trigger */}
-            <div className="flex items-center justify-between border-b border-[#DADADA] pb-4 mb-6">
+            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4 mb-6">
               <h3 className="text-2xl font-heading tracking-widest text-lift-dark uppercase">
                 Trainer Credentials Profile
               </h3>
               <button
                 onClick={() => setSelectedTrainerDetails(null)}
-                className="border border-[#DADADA] p-1.5 rounded-[8px] text-lift-dark/50 hover:text-lift-dark hover:bg-gray-50"
+                className="border border-[#E5E5E5] p-1.5 rounded-[8px] text-lift-dark/50 hover:text-lift-dark hover:bg-gray-50"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -658,7 +658,7 @@ export const TrainerManagement = () => {
                 }>
                   {selectedTrainerDetails.status}
                 </Badge>
-                <div className="flex items-center space-x-1 font-bold text-xs bg-gray-50 border border-[#DADADA] px-2.5 py-0.5 rounded-[6px]">
+                <div className="flex items-center space-x-1 font-bold text-xs bg-gray-50 border border-[#E5E5E5] px-2.5 py-0.5 rounded-[6px]">
                   <Star className="h-3.5 w-3.5 fill-amber-400 stroke-amber-400" />
                   <span>{selectedTrainerDetails.rating.toFixed(1)} Rating</span>
                 </div>
@@ -691,7 +691,7 @@ export const TrainerManagement = () => {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Certifications & Licenses</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {selectedTrainerDetails.certs.map((c, i) => (
-                    <span key={i} className="bg-gray-100 text-lift-dark border border-[#DADADA] px-2.5 py-1 text-[10px] font-semibold rounded-[6px] tracking-wide">
+                    <span key={i} className="bg-gray-100 text-lift-dark border border-[#E5E5E5] px-2.5 py-1 text-[10px] font-semibold rounded-[6px] tracking-wide">
                       {c}
                     </span>
                   ))}
@@ -702,7 +702,7 @@ export const TrainerManagement = () => {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Areas of Expertise</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {selectedTrainerDetails.expertise.map((e, i) => (
-                    <span key={i} className="bg-gray-100 text-lift-dark border border-[#DADADA] px-2.5 py-1 text-[10px] font-semibold rounded-[6px] tracking-wide">
+                    <span key={i} className="bg-gray-100 text-lift-dark border border-[#E5E5E5] px-2.5 py-1 text-[10px] font-semibold rounded-[6px] tracking-wide">
                       {e}
                     </span>
                   ))}

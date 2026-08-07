@@ -162,7 +162,7 @@ export const AdminSettings = () => {
     <div className="space-y-8 font-sans text-left max-w-7xl mx-auto pb-24 relative">
 
       {/* 1. Page Title & Subtitle */}
-      <div className="flex flex-col justify-between border-b border-[#DADADA] pb-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-4xl font-extrabold tracking-wide text-lift-dark font-heading">
             Platform Settings
@@ -176,7 +176,7 @@ export const AdminSettings = () => {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="flex sm:hidden mt-4 items-center space-x-2 border border-[#DADADA] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-[8px]"
+          className="flex sm:hidden mt-4 items-center space-x-2 border border-[#E5E5E5] bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider rounded-[8px]"
         >
           <Menu className="h-4 w-4" />
           <span>Menu: {activeTab}</span>
@@ -196,7 +196,7 @@ export const AdminSettings = () => {
         
         {/* LEFT SETTINGS MENU - Sidebar */}
         <div className={`md:block ${mobileMenuOpen ? 'block' : 'hidden md:block'} md:col-span-1`}>
-          <div className="border border-[#DADADA] bg-white rounded-[12px] p-3 shadow-sm space-y-1">
+          <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-3 shadow-sm space-y-1">
             <div className="px-3 py-2 border-b border-gray-100 mb-2">
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400">Settings Panels</span>
             </div>
@@ -235,7 +235,7 @@ export const AdminSettings = () => {
             
             {/* GENERAL TAB */}
             {activeTab === 'General' && (
-              <Card className="border border-[#DADADA] p-6 shadow-sm">
+              <Card className="border border-[#E5E5E5] p-6 shadow-sm">
                 <Card.Body className="p-0 text-left space-y-6">
                   <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 flex items-center">
                     <Settings className="h-5 w-5 mr-2 text-gray-400" />
@@ -274,7 +274,7 @@ export const AdminSettings = () => {
                       <select
                         value={general.timezone}
                         onChange={(e) => setGeneral({ ...general, timezone: e.target.value })}
-                        className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                        className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                       >
                         <option value="UTC +2 (Central European Time)">UTC +2 (Central European Time)</option>
                         <option value="UTC +0 (Greenwich Mean Time)">UTC +0 (Greenwich Mean Time)</option>
@@ -288,7 +288,7 @@ export const AdminSettings = () => {
                       <select
                         value={general.language}
                         onChange={(e) => setGeneral({ ...general, language: e.target.value })}
-                        className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                        className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                       >
                         <option value="English (US)">English (US)</option>
                         <option value="Italiano (IT)">Italiano (IT)</option>
@@ -325,7 +325,7 @@ export const AdminSettings = () => {
 
             {/* SECURITY TAB */}
             {activeTab === 'Security' && (
-              <Card className="border border-[#DADADA] p-6 shadow-sm">
+              <Card className="border border-[#E5E5E5] p-6 shadow-sm">
                 <Card.Body className="p-0 text-left space-y-6">
                   <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 flex items-center">
                     <Shield className="h-5 w-5 mr-2 text-gray-400" />
@@ -338,7 +338,7 @@ export const AdminSettings = () => {
                       <select
                         value={security.passwordPolicy}
                         onChange={(e) => setSecurity({ ...security, passwordPolicy: e.target.value })}
-                        className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                        className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                       >
                         <option value="Strong (Min 10 chars, mixed case, number, symbol)">Strong (Min 10 chars, mixed case, number, symbol)</option>
                         <option value="Medium (Min 8 chars, alphanumeric)">Medium (Min 8 chars, alphanumeric)</option>
@@ -351,7 +351,7 @@ export const AdminSettings = () => {
                       <select
                         value={security.twoFactorRequirement}
                         onChange={(e) => setSecurity({ ...security, twoFactorRequirement: e.target.value })}
-                        className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                        className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                       >
                         <option value="For Admins and Gym Owners">For Admins and Gym Owners (Strongly Recommended)</option>
                         <option value="Required for All Users">Required for All Users (Enterprise Access)</option>
@@ -365,7 +365,7 @@ export const AdminSettings = () => {
                         <select
                           value={security.sessionTimeout}
                           onChange={(e) => setSecurity({ ...security, sessionTimeout: e.target.value })}
-                          className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                          className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                         >
                           <option value="60 minutes">60 minutes</option>
                           <option value="15 minutes">15 minutes</option>
@@ -413,7 +413,7 @@ export const AdminSettings = () => {
 
             {/* NOTIFICATIONS TAB */}
             {activeTab === 'Notifications' && (
-              <Card className="border border-[#DADADA] p-6 shadow-sm">
+              <Card className="border border-[#E5E5E5] p-6 shadow-sm">
                 <Card.Body className="p-0 text-left space-y-6">
                   <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 flex items-center">
                     <Bell className="h-5 w-5 mr-2 text-gray-400" />
@@ -431,7 +431,7 @@ export const AdminSettings = () => {
                       { key: 'gymApprovalAlerts', title: 'Gym Partner Registration Alerts', desc: 'Triggers notification upon new gym document submissions.' },
                       { key: 'trainerVerificationAlerts', title: 'Trainer Credentials Verification Alerts', desc: 'Triggers review task when a fitness coach requests authentication.' },
                     ].map((notif) => (
-                      <label key={notif.key} className="flex items-center justify-between p-4 border border-[#DADADA] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
+                      <label key={notif.key} className="flex items-center justify-between p-4 border border-[#E5E5E5] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
                         <div className="pr-4">
                           <span className="font-bold text-lift-dark block uppercase tracking-wider text-[11px]">{notif.title}</span>
                           <span className="text-[10px] text-gray-400 font-light font-sans block mt-0.5">{notif.desc}</span>
@@ -451,7 +451,7 @@ export const AdminSettings = () => {
 
             {/* USER MANAGEMENT TAB */}
             {activeTab === 'User Management' && (
-              <Card className="border border-[#DADADA] p-6 shadow-sm">
+              <Card className="border border-[#E5E5E5] p-6 shadow-sm">
                 <Card.Body className="p-0 text-left space-y-6">
                   <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 flex items-center">
                     <Users className="h-5 w-5 mr-2 text-gray-400" />
@@ -464,7 +464,7 @@ export const AdminSettings = () => {
                       <select
                         value={userSettings.defaultMembership}
                         onChange={(e) => setUserSettings({ ...userSettings, defaultMembership: e.target.value })}
-                        className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                        className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                       >
                         <option value="Free Standard">Free Standard Tier</option>
                         <option value="Premium Matchmaker Trial">Premium Matchmaker Trial (7 Days)</option>
@@ -477,7 +477,7 @@ export const AdminSettings = () => {
                       <select
                         value={userSettings.defaultPrivacy}
                         onChange={(e) => setUserSettings({ ...userSettings, defaultPrivacy: e.target.value })}
-                        className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                        className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                       >
                         <option value="Matching Active">Matching Active (Searchable & Connectable)</option>
                         <option value="Private Only">Private Only (Hidden from matchmaking)</option>
@@ -487,7 +487,7 @@ export const AdminSettings = () => {
                   </div>
 
                   <div className="space-y-4 pt-4 border-t border-gray-100">
-                    <label className="flex items-center justify-between p-4 border border-[#DADADA] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
+                    <label className="flex items-center justify-between p-4 border border-[#E5E5E5] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
                       <div>
                         <span className="font-bold text-lift-dark block uppercase tracking-wider text-[11px]">Enforce Account Email Verification</span>
                         <span className="text-[10px] text-gray-400 font-light font-sans block mt-0.5">Disallows workout scheduling or community chat access before address confirmation.</span>
@@ -500,7 +500,7 @@ export const AdminSettings = () => {
                       />
                     </label>
 
-                    <label className="flex items-center justify-between p-4 border border-[#DADADA] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
+                    <label className="flex items-center justify-between p-4 border border-[#E5E5E5] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
                       <div>
                         <span className="font-bold text-lift-dark block uppercase tracking-wider text-[11px]">Auto Suspend Flagged Spam Profiles</span>
                         <span className="text-[10px] text-gray-400 font-light font-sans block mt-0.5">Automatically isolates user access when AI flags community thread posts as fraudulent.</span>
@@ -519,7 +519,7 @@ export const AdminSettings = () => {
 
             {/* GYM SETTINGS TAB */}
             {activeTab === 'Gym Settings' && (
-              <Card className="border border-[#DADADA] p-6 shadow-sm">
+              <Card className="border border-[#E5E5E5] p-6 shadow-sm">
                 <Card.Body className="p-0 text-left space-y-6">
                   <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 flex items-center">
                     <Activity className="h-5 w-5 mr-2 text-gray-400" />
@@ -539,7 +539,7 @@ export const AdminSettings = () => {
                       <select
                         value={gymSettings.membershipVerification}
                         onChange={(e) => setGymSettings({ ...gymSettings, membershipVerification: e.target.value })}
-                        className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                        className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                       >
                         <option value="QR Token Validation">QR Token Validation (Instant Scan)</option>
                         <option value="Manual List Audit">Manual List Audit (Register Check)</option>
@@ -549,7 +549,7 @@ export const AdminSettings = () => {
                   </div>
 
                   <div className="space-y-4 pt-4 border-t border-gray-100">
-                    <label className="flex items-center justify-between p-4 border border-[#DADADA] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
+                    <label className="flex items-center justify-between p-4 border border-[#E5E5E5] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
                       <div>
                         <span className="font-bold text-lift-dark block uppercase tracking-wider text-[11px]">Enforce Administrative Gym Document Review</span>
                         <span className="text-[10px] text-gray-400 font-light font-sans block mt-0.5">Gym business listings remain private until certificates and credentials are audited by admins.</span>
@@ -562,7 +562,7 @@ export const AdminSettings = () => {
                       />
                     </label>
 
-                    <label className="flex items-center justify-between p-4 border border-[#DADADA] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
+                    <label className="flex items-center justify-between p-4 border border-[#E5E5E5] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
                       <div>
                         <span className="font-bold text-lift-dark block uppercase tracking-wider text-[11px]">Auto Verification of Franchise Terminals</span>
                         <span className="text-[10px] text-gray-400 font-light font-sans block mt-0.5">Bypasses verification steps for global gyms (Gold's, Anytime Fitness, McFit).</span>
@@ -581,7 +581,7 @@ export const AdminSettings = () => {
 
             {/* TRAINER SETTINGS TAB */}
             {activeTab === 'Trainer Settings' && (
-              <Card className="border border-[#DADADA] p-6 shadow-sm">
+              <Card className="border border-[#E5E5E5] p-6 shadow-sm">
                 <Card.Body className="p-0 text-left space-y-6">
                   <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 flex items-center">
                     <Award className="h-5 w-5 mr-2 text-gray-400" />
@@ -594,7 +594,7 @@ export const AdminSettings = () => {
                       <select
                         value={trainerSettings.trainerVerification}
                         onChange={(e) => setTrainerSettings({ ...trainerSettings, trainerVerification: e.target.value })}
-                        className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                        className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                       >
                         <option value="Manual Document Audit">Manual Document Audit</option>
                         <option value="Verified Gym Affiliate Only">Verified Gym Affiliate Only (Auto Check)</option>
@@ -607,7 +607,7 @@ export const AdminSettings = () => {
                       <select
                         value={trainerSettings.minExperience}
                         onChange={(e) => setTrainerSettings({ ...trainerSettings, minExperience: e.target.value })}
-                        className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                        className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                       >
                         <option value="2 Years">2 Years</option>
                         <option value="5 Years">5 Years (Senior Level)</option>
@@ -617,7 +617,7 @@ export const AdminSettings = () => {
                   </div>
 
                   <div className="space-y-4 pt-4 border-t border-gray-100">
-                    <label className="flex items-center justify-between p-4 border border-[#DADADA] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
+                    <label className="flex items-center justify-between p-4 border border-[#E5E5E5] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
                       <div>
                         <span className="font-bold text-lift-dark block uppercase tracking-wider text-[11px]">Enforce Fitness Certification Upload</span>
                         <span className="text-[10px] text-gray-400 font-light font-sans block mt-0.5">Trainers must upload a valid personal training cert (CONI, NASM, REPs) to clear registration.</span>
@@ -630,7 +630,7 @@ export const AdminSettings = () => {
                       />
                     </label>
 
-                    <label className="flex items-center justify-between p-4 border border-[#DADADA] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
+                    <label className="flex items-center justify-between p-4 border border-[#E5E5E5] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
                       <div>
                         <span className="font-bold text-lift-dark block uppercase tracking-wider text-[11px]">Auto Verify Gym-Endorsed Coaches</span>
                         <span className="text-[10px] text-gray-400 font-light font-sans block mt-0.5">Automatically clear coach profile reviews when verified partner gym managers endorse the trainer.</span>
@@ -649,7 +649,7 @@ export const AdminSettings = () => {
 
             {/* COMMUNITY TAB */}
             {activeTab === 'Community' && (
-              <Card className="border border-[#DADADA] p-6 shadow-sm">
+              <Card className="border border-[#E5E5E5] p-6 shadow-sm">
                 <Card.Body className="p-0 text-left space-y-6">
                   <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 flex items-center">
                     <MessageSquare className="h-5 w-5 mr-2 text-gray-400" />
@@ -657,7 +657,7 @@ export const AdminSettings = () => {
                   </h4>
 
                   <div className="space-y-4">
-                    <label className="flex items-center justify-between p-4 border border-[#DADADA] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
+                    <label className="flex items-center justify-between p-4 border border-[#E5E5E5] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
                       <div>
                         <span className="font-bold text-lift-dark block uppercase tracking-wider text-[11px]">Allow User Posts in Community Feed</span>
                         <span className="text-[10px] text-gray-400 font-light font-sans block mt-0.5">Allows general members to publish matching logs and text threads.</span>
@@ -670,7 +670,7 @@ export const AdminSettings = () => {
                       />
                     </label>
 
-                    <label className="flex items-center justify-between p-4 border border-[#DADADA] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
+                    <label className="flex items-center justify-between p-4 border border-[#E5E5E5] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
                       <div>
                         <span className="font-bold text-lift-dark block uppercase tracking-wider text-[11px]">Allow Community Comments and Replies</span>
                         <span className="text-[10px] text-gray-400 font-light font-sans block mt-0.5">Enables general thread conversation feeds.</span>
@@ -688,7 +688,7 @@ export const AdminSettings = () => {
                       <select
                         value={community.contentModeration}
                         onChange={(e) => setCommunity({ ...community, contentModeration: e.target.value })}
-                        className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                        className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                       >
                         <option value="AI Flagging & Manual Review">AI Flagging & Manual Review (Recommended)</option>
                         <option value="Strict Manual Admin Pre-Approve">Strict Manual Admin Pre-Approve (High Overhead)</option>
@@ -696,7 +696,7 @@ export const AdminSettings = () => {
                       </select>
                     </div>
 
-                    <label className="flex items-center justify-between p-4 border border-[#DADADA] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
+                    <label className="flex items-center justify-between p-4 border border-[#E5E5E5] rounded-[12px] bg-white hover:bg-gray-50/50 cursor-pointer transition-colors">
                       <div>
                         <span className="font-bold text-lift-dark block uppercase tracking-wider text-[11px]">Automated AI Spam & Phishing Isolation</span>
                         <span className="text-[10px] text-gray-400 font-light font-sans block mt-0.5">Integrates model classifiers to prevent advertisement spam.</span>
@@ -715,7 +715,7 @@ export const AdminSettings = () => {
 
             {/* SYSTEM TAB */}
             {activeTab === 'System' && (
-              <Card className="border border-[#DADADA] p-6 shadow-sm">
+              <Card className="border border-[#E5E5E5] p-6 shadow-sm">
                 <Card.Body className="p-0 text-left space-y-6">
                   <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 flex items-center">
                     <Cpu className="h-5 w-5 mr-2 text-gray-400" />
@@ -729,7 +729,7 @@ export const AdminSettings = () => {
                       { label: 'S3 Cloud Media Storage', val: systemStatus.storageUsage, extra: 'Capacity: 500GB SSD', ok: true },
                       { label: 'Redis InMemory Session Cache', val: systemStatus.cacheStatus, extra: 'Cluster Sync Ok', ok: true },
                     ].map((stat, i) => (
-                      <div key={i} className="border border-[#DADADA] bg-gray-50/50 p-4 rounded-[12px] flex items-center justify-between">
+                      <div key={i} className="border border-[#E5E5E5] bg-gray-50/50 p-4 rounded-[12px] flex items-center justify-between">
                         <div>
                           <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">{stat.label}</span>
                           <span className="font-heading font-extrabold text-lift-dark text-lg mt-1 block uppercase">{stat.val}</span>
@@ -753,14 +753,14 @@ export const AdminSettings = () => {
 
             {/* BACKUP TAB */}
             {activeTab === 'Backup' && (
-              <Card className="border border-[#DADADA] p-6 shadow-sm">
+              <Card className="border border-[#E5E5E5] p-6 shadow-sm">
                 <Card.Body className="p-0 text-left space-y-6">
                   <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 flex items-center">
                     <Database className="h-5 w-5 mr-2 text-gray-400" />
                     <span>Database Backup & Restoration</span>
                   </h4>
 
-                  <div className="border border-[#DADADA] bg-gray-50/50 p-5 rounded-[12px] space-y-4">
+                  <div className="border border-[#E5E5E5] bg-gray-50/50 p-5 rounded-[12px] space-y-4">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center space-x-3">
                         <Clock className="h-5 w-5 text-lift-dark" />
@@ -806,7 +806,7 @@ export const AdminSettings = () => {
 
             {/* INTEGRATIONS TAB */}
             {activeTab === 'Integrations' && (
-              <Card className="border border-[#DADADA] p-6 shadow-sm">
+              <Card className="border border-[#E5E5E5] p-6 shadow-sm">
                 <Card.Body className="p-0 text-left space-y-6">
                   <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 flex items-center">
                     <LinkIcon className="h-5 w-5 mr-2 text-gray-400" />
@@ -814,7 +814,7 @@ export const AdminSettings = () => {
                   </h4>
 
                   <div className="space-y-4">
-                    <div className="border border-[#DADADA] p-4 rounded-[12px] bg-white text-left space-y-3.5">
+                    <div className="border border-[#E5E5E5] p-4 rounded-[12px] bg-white text-left space-y-3.5">
                       <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
                         <div className="flex items-center space-x-2">
                           <Cloud className="h-4.5 w-4.5 text-gray-400" />
@@ -830,7 +830,7 @@ export const AdminSettings = () => {
                       />
                     </div>
 
-                    <div className="border border-[#DADADA] p-4 rounded-[12px] bg-white text-left space-y-3.5">
+                    <div className="border border-[#E5E5E5] p-4 rounded-[12px] bg-white text-left space-y-3.5">
                       <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
                         <div className="flex items-center space-x-2">
                           <Cpu className="h-4.5 w-4.5 text-gray-400" />
@@ -847,19 +847,19 @@ export const AdminSettings = () => {
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                      <div className="border border-[#DADADA] p-4 rounded-[12px] bg-white space-y-3">
+                      <div className="border border-[#E5E5E5] p-4 rounded-[12px] bg-white space-y-3">
                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Cloud Media Gateway</span>
                         <span className="font-heading font-extrabold text-lift-dark text-base block uppercase">Cloudinary Storage</span>
                         <Badge variant="neutral" className="mt-1">V2 Assets</Badge>
                       </div>
 
-                      <div className="border border-[#DADADA] p-4 rounded-[12px] bg-white space-y-3">
+                      <div className="border border-[#E5E5E5] p-4 rounded-[12px] bg-white space-y-3">
                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Email Dispatch SMTP</span>
                         <span className="font-heading font-extrabold text-lift-dark text-base block uppercase">Resend (AWS SES)</span>
                         <Badge variant="neutral" className="mt-1">Active Gateway</Badge>
                       </div>
 
-                      <div className="border border-[#DADADA] p-4 rounded-[12px] bg-white space-y-3">
+                      <div className="border border-[#E5E5E5] p-4 rounded-[12px] bg-white space-y-3">
                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block">Payment Merchant</span>
                         <span className="font-heading font-extrabold text-lift-dark text-base block uppercase">Stripe Connect</span>
                         <Badge variant="neutral" className="mt-1">V3 API Sync</Badge>
@@ -871,7 +871,7 @@ export const AdminSettings = () => {
             )}
 
             {/* 3. PERSISTENT ACTION FOOTER */}
-            <div className="border border-[#DADADA] bg-white rounded-[12px] p-4 flex flex-col justify-between items-center sm:flex-row shadow-md gap-4">
+            <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-4 flex flex-col justify-between items-center sm:flex-row shadow-md gap-4">
               <div className="text-left font-sans text-xs text-gray-400 flex items-center space-x-1.5">
                 <Info className="h-4 w-4 text-lift-dark flex-shrink-0" />
                 <span>Adjusting these parameters modifies runtime platform variables in the active environment.</span>

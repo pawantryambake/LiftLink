@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
-import { Button, Card, Badge, Input } from '../../components/common';
+import { Button, Badge, Input } from '../../components/common';
 import {
   User,
-  Mail,
-  Phone,
-  Building,
-  MapPin,
-  ShieldCheck,
   Key,
   Smartphone,
   Laptop,
@@ -20,7 +15,8 @@ import {
   CheckCircle,
   AlertCircle,
   Eye,
-  EyeOff
+  EyeOff,
+  ShieldCheck
 } from 'lucide-react';
 
 export const AdminProfile = () => {
@@ -157,7 +153,7 @@ export const AdminProfile = () => {
     <div className="space-y-8 font-sans text-left max-w-7xl mx-auto pb-24">
 
       {/* 1. Page Title & Subtitle */}
-      <div className="flex flex-col justify-between border-b border-[#DADADA] pb-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-4xl font-extrabold tracking-wide text-lift-dark font-heading">
             Admin Profile
@@ -193,7 +189,7 @@ export const AdminProfile = () => {
       )}
 
       {/* 2. PROFILE HEADER HERO CARD */}
-      <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm">
+      <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm">
         <div className="flex flex-col items-center justify-between space-y-6 sm:flex-row sm:space-y-0 sm:space-x-8">
           <div className="flex flex-col items-center text-center sm:flex-row sm:text-left sm:space-x-6">
             
@@ -208,7 +204,7 @@ export const AdminProfile = () => {
               </div>
               <button 
                 type="button"
-                className="absolute bottom-0 right-0 p-2 bg-lift-dark text-white rounded-full border border-[#DADADA] hover:bg-black transition-colors"
+                className="absolute bottom-0 right-0 p-2 bg-lift-dark text-white rounded-full border border-[#E5E5E5] hover:bg-black transition-colors"
                 title="Change Avatar Profile"
               >
                 <Camera className="h-4 w-4" />
@@ -259,7 +255,7 @@ export const AdminProfile = () => {
         <div className="lg:col-span-2 space-y-6">
           
           {/* PERSONAL INFORMATION CARD */}
-          <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm text-left">
+          <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm text-left">
             <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 mb-6 flex items-center">
               <User className="h-5 w-5 mr-2 text-gray-400" />
               <span>Personal Information</span>
@@ -330,7 +326,7 @@ export const AdminProfile = () => {
           </div>
 
           {/* SECURITY & CREDENTIAL MANAGEMENT CARD */}
-          <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm text-left">
+          <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm text-left">
             <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 mb-6 flex items-center">
               <Lock className="h-5 w-5 mr-2 text-gray-400" />
               <span>Security & Password Credentials</span>
@@ -464,12 +460,12 @@ export const AdminProfile = () => {
                   )}
                 </div>
 
-                <div className="border border-[#DADADA] rounded-[12px] overflow-hidden bg-gray-50 font-sans text-xs text-lift-dark">
-                  <div className="divide-y divide-[#DADADA]">
+                <div className="border border-[#E5E5E5] rounded-[12px] overflow-hidden bg-gray-50 font-sans text-xs text-lift-dark">
+                  <div className="divide-y divide-[#E5E5E5]">
                     {activeSessions.map((session) => (
                       <div key={session.id} className="flex items-center justify-between p-4 bg-white hover:bg-gray-50/50">
                         <div className="flex items-center space-x-3.5">
-                          <div className="border border-[#DADADA] p-2 bg-gray-50 text-gray-500">
+                          <div className="border border-[#E5E5E5] p-2 bg-gray-50 text-gray-500">
                             {session.device.includes('iPhone') ? <Smartphone className="h-4.5 w-4.5" /> : <Laptop className="h-4.5 w-4.5" />}
                           </div>
                           <div>
@@ -506,7 +502,7 @@ export const AdminProfile = () => {
         <div className="space-y-6">
           
           {/* ACCOUNT PREFERENCES CARD */}
-          <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm text-left">
+          <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm text-left">
             <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 mb-6 flex items-center">
               <Globe className="h-5 w-5 mr-2 text-gray-400" />
               <span>Preferences</span>
@@ -520,7 +516,7 @@ export const AdminProfile = () => {
                 <select
                   value={preferences.language}
                   onChange={(e) => handlePreferenceChange('language', e.target.value)}
-                  className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                  className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                 >
                   <option value="English (US)">English (US)</option>
                   <option value="Italiano (IT)">Italiano (IT)</option>
@@ -535,7 +531,7 @@ export const AdminProfile = () => {
                 <select
                   value={preferences.theme}
                   onChange={(e) => handlePreferenceChange('theme', e.target.value)}
-                  className="w-full border border-[#DADADA] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
+                  className="w-full border border-[#E5E5E5] rounded-[12px] bg-white px-4 py-3 text-sm text-lift-dark focus:outline-none focus:border-lift-dark"
                 >
                   <option value="System Default">System Default (Minimalist)</option>
                   <option value="Light Mode">Light Mode</option>
@@ -587,7 +583,7 @@ export const AdminProfile = () => {
           </div>
 
           {/* RECENT OPERATIONS LOG CARD */}
-          <div className="border border-[#DADADA] bg-white rounded-[12px] p-6 shadow-sm text-left">
+          <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm text-left">
             <h4 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3 mb-6 flex items-center">
               <Clock className="h-5 w-5 mr-2 text-gray-400" />
               <span>Recent Admin Activity</span>
@@ -597,7 +593,7 @@ export const AdminProfile = () => {
               {activities.map((act) => (
                 <div key={act.id} className="relative group text-left">
                   {/* Timeline icon dot */}
-                  <div className="absolute left-[-29px] top-0 bg-white border border-[#DADADA] p-1 rounded-full z-10">
+                  <div className="absolute left-[-29px] top-0 bg-white border border-[#E5E5E5] p-1 rounded-full z-10">
                     {act.icon}
                   </div>
                   <div>
@@ -619,7 +615,7 @@ export const AdminProfile = () => {
 
       {/* 4. BOTTOM PERSISTENT ACTION FOOTER */}
       {isEditing && (
-        <div className="border border-[#DADADA] bg-white rounded-[12px] p-4 flex flex-col justify-between items-center sm:flex-row shadow-md gap-4">
+        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-4 flex flex-col justify-between items-center sm:flex-row shadow-md gap-4">
           <div className="text-left font-sans text-xs text-gray-400">
             ⚠️ You have unsaved profile changes. Confirm or cancel values to update your directory profile.
           </div>

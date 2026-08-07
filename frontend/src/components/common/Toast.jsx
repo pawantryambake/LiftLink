@@ -27,7 +27,7 @@ export const Toast = ({
 
   return (
     <div 
-      className="fixed bottom-5 right-5 z-50 flex max-w-sm w-full transform flex-row items-start justify-between border border-[#DADADA] bg-lift-dark text-white p-4 rounded-[12px] shadow-2xl transition-all duration-200 animate-in fade-in slide-in-from-bottom-5"
+      className="fixed bottom-5 right-5 z-50 flex max-w-sm w-full transform flex-row items-start justify-between border border-[#E5E5E5] bg-lift-dark text-white p-4 rounded-[12px] shadow-2xl transition-all duration-200 animate-in fade-in slide-in-from-bottom-5"
       role="alert"
     >
       <div className="flex flex-row gap-3">

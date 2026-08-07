@@ -19,11 +19,11 @@ export const PublicLayout = () => {
   return (
     <div className="flex min-h-screen flex-col bg-lift-bg text-lift-dark font-sans select-none">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#DADADA] bg-white">
+      <header className="sticky top-0 z-40 border-b border-[#E5E5E5] bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           {/* Logo / Brand */}
           <Link to="/" className="flex items-center space-x-2.5 text-2xl font-bold tracking-tight text-lift-dark">
-            <div className="flex h-9 w-9 items-center justify-center border border-[#DADADA] bg-lift-accent text-lift-dark rounded-[8px]">
+            <div className="flex h-9 w-9 items-center justify-center border border-[#E5E5E5] bg-lift-accent text-lift-dark rounded-[8px]">
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2L2 7l10 5 10-5-10-5Z" />
                 <path d="M2 17l10 5 10-5" />
@@ -86,7 +86,7 @@ export const PublicLayout = () => {
           <div className="md:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="inline-flex items-center justify-center border border-[#DADADA] p-2 text-lift-dark hover:bg-gray-100 focus:outline-none rounded-[8px]"
+              className="inline-flex items-center justify-center border border-[#E5E5E5] p-2 text-lift-dark hover:bg-gray-100 focus:outline-none rounded-[8px]"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -95,7 +95,7 @@ export const PublicLayout = () => {
 
         {/* Mobile Dropdown Nav */}
         {mobileMenuOpen && (
-          <div className="border-t border-[#DADADA] bg-white px-6 py-4 md:hidden">
+          <div className="border-t border-[#E5E5E5] bg-white px-6 py-4 md:hidden">
             <div className="space-y-3 pb-4">
               <Link
                 to="/"
@@ -161,11 +161,11 @@ export const PublicLayout = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#DADADA] bg-white py-12 text-lift-dark">
+      <footer className="border-t border-[#E5E5E5] bg-white py-12 text-lift-dark">
         <div className="mx-auto max-w-7xl px-6">
           <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
             <div className="flex items-center space-x-2.5 text-2xl font-bold">
-              <div className="flex h-8 w-8 items-center justify-center border border-[#DADADA] bg-lift-accent text-lift-dark rounded-[6px]">
+              <div className="flex h-8 w-8 items-center justify-center border border-[#E5E5E5] bg-lift-accent text-lift-dark rounded-[6px]">
                 <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 2L2 7l10 5 10-5-10-5Z" />
                   <path d="M2 17l10 5 10-5" />

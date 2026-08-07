@@ -1,0 +1,70 @@
+# Backend Project Structure
+
+```
+- package.json
+- .env.example
+- README.md
+- uploads/
+  - temp/.gitkeep
+- src/
+  - app.js
+  - server.js
+  - config/
+    - database.js
+    - cloudinary.js
+  - controllers/
+    - admin/adminController.js
+    - challenge/challengeController.js
+    - chat/chatController.js
+    - gymOwner/gymOwnerController.js
+    - notification/notificationController.js
+    - trainer/trainerController.js
+    - user/userController.js
+    - workout/workoutController.js
+  - middleware/
+    - authMiddleware.js
+    - errorMiddleware.js
+    - roleMiddleware.js
+  - models/
+    - Attendance.js
+    - Challenge.js
+    - Conversation.js
+    - Gym.js
+    - Membership.js
+    - Message.js
+    - Notification.js
+    - PartnerMatch.js
+    - Product.js
+    - Review.js
+    - Trainer.js
+    - User.js
+    - Workout.js
+    - WorkoutHistory.js
+  - routes/
+    - adminRoutes.js
+    - challengeRoutes.js
+    - chatRoutes.js
+    - gymRoutes.js
+    - notificationRoutes.js
+    - trainerRoutes.js
+    - userRoutes.js
+    - workoutRoutes.js
+  - services/
+    - WorkoutService.js
+    - PartnerMatchingService.js
+    - NotificationService.js
+  - socket/
+    - socket.js
+  - utils/
+    - ApiError.js
+    - ApiResponse.js
+    - constants.js
+    - validators.js
+  - validators/
+    - authValidator.js
+    - gymValidator.js
+    - trainerValidator.js
+    - userValidator.js
+```
+
+Generated from scanning the project files.
