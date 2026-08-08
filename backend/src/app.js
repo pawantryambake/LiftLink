@@ -14,9 +14,20 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Routing mounts placeholders
-// app.use('/api/user', require('./routes/userRoutes'));
-// app.use('/api/admin', require('./routes/adminRoutes'));
+// Health Check Endpoint
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'OK', message: 'LiftLink API server is active' });
+});
+
+// Modular Route Mounts
+app.use('/api/admin', require('./routes/adminRoutes'));
+app.use('/api/user', require('./routes/userRoutes'));
+app.use('/api/gym', require('./routes/gymRoutes'));
+app.use('/api/trainer', require('./routes/trainerRoutes'));
+app.use('/api/workout', require('./routes/workoutRoutes'));
+app.use('/api/challenge', require('./routes/challengeRoutes'));
+app.use('/api/chat', require('./routes/chatRoutes'));
+app.use('/api/notification', require('./routes/notificationRoutes'));
 
 // Global Error handling middleware
 app.use(errorMiddleware);

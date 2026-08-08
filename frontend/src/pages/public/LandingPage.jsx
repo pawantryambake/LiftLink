@@ -11,167 +11,252 @@ export function LandingPage() {
   }, []);
 
   return (
-    <div style={{ fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif", background: '#EBEBEB', minHeight: '100vh' }}>
+    <div style={{
+      fontFamily: "'Inter', 'Helvetica Neue', Arial, sans-serif",
+      background: '#E8E8E6',
+      minHeight: '100vh',
+    }}>
 
-      {/* Hide PublicLayout shell header & footer */}
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap');
         header.sticky { display: none !important; }
         footer { display: none !important; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        .nav-item {
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 0.22em;
+          text-transform: uppercase;
+          color: #444;
+          text-decoration: none;
+          transition: color 0.25s;
+        }
+        .nav-item:hover { color: #FC4C02; }
+
+        .read-more-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.25em;
+          text-transform: uppercase;
+          color: #FC4C02;
+          text-decoration: none;
+          border-bottom: 1.5px solid #FC4C02;
+          padding-bottom: 1px;
+          transition: opacity 0.2s, gap 0.25s;
+        }
+        .read-more-link:hover {
+          opacity: 0.78;
+          gap: 10px;
+        }
       `}</style>
 
-      {/* ── NAVBAR ────────────────────────────── */}
+      {/* ── NAVBAR ─────────────────────────────── */}
       <nav style={{
-        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 999,
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: scrolled ? '16px 52px' : '28px 52px',
-        background: scrolled ? 'rgba(235,235,235,0.96)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(10px)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(0,0,0,0.06)' : 'none',
-        transition: 'all 0.35s ease',
+        position: 'fixed',
+        top: 0, left: 0, right: 0,
+        zIndex: 100,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '28px 56px',
+        background: scrolled ? 'rgba(232,232,230,0.97)' : 'transparent',
+        transition: 'background 0.3s ease',
       }}>
-        {/* Logo */}
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', color: '#111' }}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FC4C02" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="6" y1="5" x2="6" y2="19" />
-            <line x1="18" y1="5" x2="18" y2="19" />
-            <rect x="2" y="9" width="4" height="6" rx="1" fill="#FC4C02" stroke="none" />
-            <rect x="18" y="9" width="4" height="6" rx="1" fill="#FC4C02" stroke="none" />
-            <line x1="6" y1="12" x2="18" y2="12" />
-          </svg>
-          <span style={{ fontSize: 13, fontWeight: 900, letterSpacing: '0.18em', textTransform: 'uppercase' }}>
-            LiftLink
-          </span>
+        {/* Premium Editorial Brand Logo */}
+        <Link to="/" style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          textDecoration: 'none',
+        }}>
+          {/* Emblem Icon */}
+          <div style={{
+            width: 32,
+            height: 32,
+            background: '#111',
+            borderRadius: 6,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+          }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M4 12H20" stroke="#FC4C02" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M7 6V18" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M17 6V18" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="12" cy="12" r="2.5" fill="#FC4C02" />
+            </svg>
+          </div>
+
+          {/* Typography */}
+          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+              <span style={{
+                fontFamily: "'Bebas Neue', sans-serif",
+                fontSize: 20,
+                letterSpacing: '0.15em',
+                lineHeight: 0.9,
+                color: '#111',
+              }}>LIFT</span>
+              <span style={{
+                fontFamily: "'Bebas Neue', sans-serif",
+                fontSize: 20,
+                letterSpacing: '0.15em',
+                lineHeight: 0.9,
+                color: '#FC4C02',
+              }}>LINK</span>
+            </div>
+            <span style={{
+              fontSize: 7,
+              fontWeight: 800,
+              letterSpacing: '0.38em',
+              textTransform: 'uppercase',
+              color: '#888',
+              marginTop: 3,
+            }}>PRO ATHLETICS</span>
+          </div>
         </Link>
 
         {/* Nav links */}
-        <div style={{ display: 'flex', gap: 40 }}>
+        <div style={{ display: 'flex', gap: 44 }}>
           {['About', 'Trainers', 'Gyms', 'Community'].map(item => (
-            <a key={item} href={`#${item.toLowerCase()}`} style={{
-              fontSize: 11, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase',
-              color: '#555', textDecoration: 'none',
-            }}
-              onMouseEnter={e => e.target.style.color = '#FC4C02'}
-              onMouseLeave={e => e.target.style.color = '#555'}
-            >{item}</a>
+            <a key={item} href={`#${item.toLowerCase()}`} className="nav-item">{item}</a>
           ))}
         </div>
 
-        {/* CTA */}
-        <Link to="/signup" style={{
-          fontSize: 11, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase',
-          color: '#FC4C02', textDecoration: 'none',
-          borderBottom: '1.5px solid #FC4C02', paddingBottom: 1,
-        }}>Get Started</Link>
+        {/* Right CTA */}
+        <Link to="/signup" className="nav-item" style={{ color: '#FC4C02' }}>
+          Get Started
+        </Link>
       </nav>
 
-      {/* ── HERO ────────────────────────────────── */}
+      {/* ── HERO ───────────────────────────────── */}
       <section style={{
         position: 'relative',
         width: '100%',
         height: '100vh',
-        minHeight: 600,
+        minHeight: 580,
         overflow: 'hidden',
-        background: '#EBEBEB',
-        display: 'flex',
-        alignItems: 'center',
+        background: '#E8E8E6',
       }}>
 
-        {/* LAYER 1: Giant ghost text — very faint, behind everything */}
+        {/* LAYER 1 — Ghost headline text (behind athlete, visible ~18%) */}
+        {/* Positioned center-left so athlete overlaps the left portion */}
         <div style={{
           position: 'absolute',
-          top: '50%',
-          left: 0,
-          right: 0,
-          transform: 'translateY(-55%)',
+          top: '54%',
+          left: '34%',
+          transform: 'translateY(-56%)',
           zIndex: 1,
           pointerEvents: 'none',
           userSelect: 'none',
-          lineHeight: 0.88,
+          lineHeight: 0.9,
         }}>
           <div style={{
-            fontSize: 'clamp(80px, 13vw, 190px)',
+            fontFamily: "'Bebas Neue', Impact, 'Arial Black', sans-serif",
+            fontSize: 'clamp(90px, 14vw, 210px)',
             fontWeight: 900,
-            letterSpacing: '-0.03em',
+            letterSpacing: '-0.01em',
             textTransform: 'uppercase',
-            color: 'rgba(0,0,0,0.07)',
-            paddingLeft: 48,
-            marginBottom: 4,
+            color: 'rgba(80, 80, 80, 0.46)',
+            whiteSpace: 'nowrap',
           }}>TRAIN</div>
           <div style={{
-            fontSize: 'clamp(80px, 13vw, 190px)',
+            fontFamily: "'Bebas Neue', Impact, 'Arial Black', sans-serif",
+            fontSize: 'clamp(90px, 14vw, 210px)',
             fontWeight: 900,
-            letterSpacing: '-0.03em',
+            letterSpacing: '-0.01em',
             textTransform: 'uppercase',
-            color: 'rgba(0,0,0,0.07)',
-            paddingLeft: 48,
+            color: 'rgba(80, 80, 80, 0.29)',
+            whiteSpace: 'nowrap',
           }}>TOGETHER</div>
         </div>
 
-        {/* LAYER 2: Athlete photo — bottom-left, IN FRONT of ghost text */}
+        {/* LAYER 2 — Athlete (transparent PNG, positioned left) */}
         <div style={{
           position: 'absolute',
           bottom: 0,
-          left: 0,
-          zIndex: 2,
-          height: '92%',
+          left: -80,
+          zIndex: 3,
+          height: '108%',
           display: 'flex',
           alignItems: 'flex-end',
+          pointerEvents: 'none',
         }}>
           <img
-            //src="/hero_athlete.png"
+            src="/gym_land_cutout.png"
             alt="Athlete training"
             style={{
               height: '100%',
               width: 'auto',
-              maxWidth: '50vw',
+              maxWidth: '73vw',
               objectFit: 'contain',
               objectPosition: 'bottom left',
               display: 'block',
-              filter: 'grayscale(100%) contrast(1.05)',
             }}
           />
         </div>
 
-        {/* LAYER 3: Copy block — right side */}
-        <div style={{
-          position: 'absolute',
-          right: '6%',
-          top: '50%',
-          transform: 'translateY(-50%)',
-          zIndex: 3,
-          maxWidth: 320,
-        }}>
+        {/* RIGHT CONTENT */}
+        <div
+          style={{
+            position: "absolute",
+            right: "1.5%",
+            top: "66%",
+            transform: "translateY(-50%)",
+            zIndex: 3,
+            width: 260,
+          }}
+        >
+          {/* Accent line */}
+          <div style={{ width: 42, height: 2, background: "#FC4C02", marginBottom: 20 }} />
+
+
+
+          {/* Lead line — bold */}
           <p style={{
             fontSize: 14,
+            fontWeight: 600,
+            fontStyle: 'italic',
+            lineHeight: 1.6,
+            color: '#222',
+            marginBottom: 14,
+            letterSpacing: '0.01em',
+          }}>
+            Built for consistency.
+          </p>
+
+          {/* Body copy — light */}
+          <p style={{
+            fontSize: 12.5,
             fontWeight: 300,
             fontStyle: 'italic',
-            lineHeight: 1.9,
-            color: '#555',
-            marginBottom: 28,
+            lineHeight: 1.95,
+            color: '#666',
+            marginBottom: 30,
+            letterSpacing: '0.015em',
           }}>
-            LiftLink connects workout partners,<br />
-            trusted gyms and certified trainers<br />
-            through intelligent matching.<br />
-            <br />
-            Train smarter.<br />
-            Stay consistent.<br />
-            Grow together.
+            Find workout partners.<br />
+            Discover verified gyms.<br />
+            Train with certified coaches.
           </p>
-          <Link to="/signup" style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            fontSize: 11, fontWeight: 800, letterSpacing: '0.22em', textTransform: 'uppercase',
-            color: '#FC4C02', textDecoration: 'none',
-            borderBottom: '1.5px solid #FC4C02', paddingBottom: 2,
-          }}>
-            Join Now
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+
+          <Link to="/signup" className="read-more-link">
+            JOIN NOW
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" strokeWidth="2.5"
+              strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>
           </Link>
         </div>
 
       </section>
-      {/* More sections will be added here */}
+
     </div>
   );
 }

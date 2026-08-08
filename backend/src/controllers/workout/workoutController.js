@@ -1,4 +1,20 @@
 /**
  * @file workoutController.js
- * @description Controller actions managing routines creation and workouts history log.
+ * @description Controller actions for workout logging and routine management.
  */
+
+const getWorkouts = async (req, res, next) => {
+  try {
+    res.status(200).json({
+      success: true,
+      message: 'Workouts Fetched Successfully',
+      data: [],
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  getWorkouts,
+};

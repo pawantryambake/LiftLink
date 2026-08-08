@@ -1,4 +1,15 @@
 /**
  * @file authValidator.js
- * @description Parameters validations rules checking logins and email registrations.
+ * @description Parameter validation rules checking authentication login/signup credentials.
  */
+
+const { body } = require('express-validator');
+
+const loginRules = [
+  body('email').isEmail(),
+  body('password').isLength({ min: 6 }),
+];
+
+module.exports = {
+  loginRules,
+};
