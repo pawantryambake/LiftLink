@@ -381,7 +381,7 @@ export function LandingPage() {
         </div>
 
         {/* Right CTA */}
-        <Link to="/signup" className="nav-item" style={{ color: '#FC4C02' }}>
+        <Link to="/login" className="nav-item" style={{ color: '#FC4C02' }}>
           Get Started
         </Link>
       </nav>
@@ -494,7 +494,7 @@ export function LandingPage() {
             Train with certified coaches.
           </p>
 
-          <Link to="/signup" className="read-more-link">
+          <Link to="/login" className="read-more-link">
             JOIN NOW
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
               stroke="currentColor" strokeWidth="2.5"
@@ -1024,7 +1024,7 @@ export function LandingPage() {
             alignItems: 'center',
             gap: 12,
           }}>
-            <Link to="/signup" className="exhibition-btn-primary" style={{
+            <Link to="/login" className="exhibition-btn-primary" style={{
               background: '#FFFFFF',
               color: '#111111',
               fontSize: 11,
@@ -1217,13 +1217,13 @@ export function LandingPage() {
             letterSpacing: '0.26em',
 
           }}>
-            <Link to="/signup" style={{ color: '#222222', textDecoration: 'none' }}>Partners</Link>
+            <Link to="/login" style={{ color: '#222222', textDecoration: 'none' }}>Partners</Link>
             <span style={{ color: '#CCCCCC' }}></span>
             <Link to="/gyms" style={{ color: '#222222', textDecoration: 'none' }}>Gyms</Link>
             <span style={{ color: '#CCCCCC' }}></span>
             <Link to="/trainers" style={{ color: '#222222', textDecoration: 'none' }}>Trainers</Link>
             <span style={{ color: '#CCCCCC' }}></span>
-            <Link to="/signup" style={{ color: '#222222', textDecoration: 'none' }}>Community</Link>
+            <Link to="/login" style={{ color: '#222222', textDecoration: 'none' }}>Community</Link>
           </div>
 
           {/* Bottom Right Detail */}
