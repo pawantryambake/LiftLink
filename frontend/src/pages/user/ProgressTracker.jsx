@@ -10,7 +10,8 @@ import {
   ArrowDownRight, 
   TrendingUp, 
   X, 
-  Maximize2 
+  Maximize2,
+  CheckCircle
 } from 'lucide-react';
 import { 
   ResponsiveContainer, 
@@ -29,6 +30,14 @@ export const ProgressTracker = () => {
   const [sliderPosition, setSliderPosition] = useState(50);
   // Expandable lightbox photo state
   const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [toastMessage, setToastMessage] = useState(null);
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
 
   // Mock data for Recharts 6-month Weight progress
   const weightTrendData = [
@@ -59,13 +68,30 @@ export const ProgressTracker = () => {
     { id: 4, month: 'March 2026', img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=400&q=80' }
   ];
 
-  const handleSliderChange = (e) => {
-    setSliderPosition(e.target.value);
+  const handleExportCSV = () => {
+    const csvContent = "Month,Weight_kg,Calories_Burned\nFeb,82.5,420\nMar,81.2,510\nApr,80.0,480\nMay,78.5,350\nJun,77.1,500\nJul,76.0,450";
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", "liftlink_progress_report.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast("Downloaded liftlink_progress_report.csv!");
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
+    <div className="min-h-screen bg-[#F9F9F9] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-12">
       
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* HEADER SECTION */}
       <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="text-left">
@@ -80,24 +106,24 @@ export const ProgressTracker = () => {
         {/* Top actions */}
         <div className="flex items-center space-x-2 text-[10px] font-heading font-bold uppercase tracking-widest w-full md:w-auto overflow-x-auto shrink-0 pb-1 md:pb-0">
           <button 
-            onClick={() => alert("Loading body measurements entry modal...")}
-            className="flex items-center space-x-1 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[6px] transition-colors shrink-0"
+            onClick={() => setIsUpdateModalOpen(true)}
+            className="flex items-center space-x-1 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 cursor-pointer"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 text-[#FF6B35]" />
             <span>Update Measurements</span>
           </button>
           
           <button 
-            onClick={() => alert("Launching progress camera/upload interface...")}
-            className="flex items-center space-x-1 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[6px] transition-colors shrink-0"
+            onClick={() => setIsUploadModalOpen(true)}
+            className="flex items-center space-x-1 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 cursor-pointer"
           >
             <Camera className="h-4 w-4 text-gray-400" />
             <span>Upload Photo</span>
           </button>
 
           <button 
-            onClick={() => alert("Exporting progress log (progress_report.pdf)...")}
-            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[6px] transition-colors shrink-0"
+            onClick={handleExportCSV}
+            className="flex items-center space-x-1.5 border border-[#FF6B35] bg-[#FF6B35] hover:bg-[#E85C27] text-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 cursor-pointer"
           >
             <Download className="h-4 w-4" />
             <span>Export Progress</span>
@@ -114,13 +140,13 @@ export const ProgressTracker = () => {
           { title: "Body Fat %", val: "14.2 %", sub: "Goal: 12.0 %", trend: -2.3, unit: '%' },
           { title: "Workout Streak", val: "5 Days", sub: "Best: 12 days", trend: 5, unit: 'Days' }
         ].map((stat, idx) => (
-          <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[16px] p-4.5 shadow-sm hover:border-[#242428] transition-colors">
+          <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[12px] p-4.5 shadow-sm hover:border-[#242428] transition-colors">
             <span className="text-[8.5px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block mb-2">{stat.title}</span>
             <div className="text-xl font-bold tracking-tight text-[#242428]">{stat.val}</div>
             
             <div className="flex items-center space-x-1 text-[9.5px] font-mono mt-1 font-bold">
               {stat.trend < 0 ? (
-                <span className="text-emerald-600 flex items-center">
+                <span className="text-emerald-700 flex items-center">
                   <ArrowDownRight className="h-3 w-3 mr-0.5" />
                   {Math.abs(stat.trend)} {stat.unit}
                 </span>
@@ -139,16 +165,16 @@ export const ProgressTracker = () => {
       {/* TWO-COLUMN GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        {/* LEFT COLUMN: Before/After slider, measurements chart, line chart, bar charts (8/12 span) */}
+        {/* LEFT COLUMN */}
         <div className="lg:col-span-8 space-y-8">
           
           {/* BODY TRANSFORMATION & MEASUREMENT COMPARE SLIDER */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-6 shadow-sm text-left">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm text-left">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block mb-4">Body Transformation Comparison</span>
             
             <div className="flex flex-col md:flex-row gap-6 items-stretch">
               {/* Slider image comparison */}
-              <div className="w-full md:w-1/2 shrink-0 relative overflow-hidden rounded-[16px] border border-gray-200 aspect-[4/5] select-none">
+              <div className="w-full md:w-1/2 shrink-0 relative overflow-hidden rounded-[12px] border border-[#E5E5E5] aspect-[4/5] select-none">
                 {/* Before Image */}
                 <img 
                   src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=400&q=80" 
@@ -156,7 +182,7 @@ export const ProgressTracker = () => {
                   className="absolute inset-0 w-full h-full object-cover" 
                 />
                 
-                {/* After Image (Clips dynamically based on slider position) */}
+                {/* After Image */}
                 <div 
                   className="absolute inset-y-0 left-0 right-0 overflow-hidden" 
                   style={{ width: `${sliderPosition}%` }}
@@ -176,8 +202,8 @@ export const ProgressTracker = () => {
                 />
 
                 {/* Before/After tags */}
-                <span className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white px-2 py-0.5 rounded text-[8.5px] font-mono font-bold z-20">BEFORE</span>
-                <span className="absolute bottom-3 right-3 bg-[#FF6B35] text-[#242428] px-2 py-0.5 rounded text-[8.5px] font-mono font-bold z-20">AFTER</span>
+                <span className="absolute bottom-3 left-3 bg-[#242428]/80 text-white px-2 py-0.5 rounded-[4px] text-[8.5px] font-mono font-bold z-20">BEFORE</span>
+                <span className="absolute bottom-3 right-3 bg-[#FF6B35] text-white px-2 py-0.5 rounded-[4px] text-[8.5px] font-mono font-bold z-20">AFTER</span>
 
                 {/* Range Slider Overlay */}
                 <input 
@@ -185,13 +211,13 @@ export const ProgressTracker = () => {
                   min="0" 
                   max="100" 
                   value={sliderPosition} 
-                  onChange={handleSliderChange} 
+                  onChange={(e) => setSliderPosition(e.target.value)} 
                   className="absolute inset-0 opacity-0 cursor-ew-resize z-30" 
                 />
               </div>
 
               {/* Measurements stats comparison split */}
-              <div className="flex-grow flex flex-col justify-between space-y-4">
+              <div className="flex-grow flex flex-col justify-between space-y-4 font-sans">
                 <div className="space-y-3.5">
                   <h4 className="text-xl font-heading font-black tracking-widest text-[#242428] uppercase">Body Measurements</h4>
                   
@@ -203,11 +229,11 @@ export const ProgressTracker = () => {
                       { part: 'Legs', val: '58 cm', change: '+1.2 cm', up: true },
                       { part: 'Shoulders', val: '118 cm', change: '+2.0 cm', up: true }
                     ].map((m, idx) => (
-                      <div key={idx} className="flex justify-between items-center p-3 bg-gray-50 border border-gray-150 rounded-[8px]">
+                      <div key={idx} className="flex justify-between items-center p-3 bg-gray-50 border border-[#E5E5E5] rounded-[12px]">
                         <span className="font-bold text-gray-500">{m.part}</span>
                         <div className="text-right">
                           <div className="font-bold text-[#242428]">{m.val}</div>
-                          <span className={`text-[9px] font-mono font-extrabold ${m.up ? 'text-indigo-600' : 'text-emerald-600'}`}>
+                          <span className={`text-[9px] font-mono font-extrabold ${m.up ? 'text-indigo-600' : 'text-emerald-700'}`}>
                             {m.change}
                           </span>
                         </div>
@@ -216,7 +242,7 @@ export const ProgressTracker = () => {
                   </div>
                 </div>
 
-                <div className="bg-gray-50 border border-gray-150 p-3 rounded-[10px] flex items-start space-x-2 text-xs text-gray-500 leading-relaxed">
+                <div className="bg-gray-50 border border-[#E5E5E5] p-3 rounded-[12px] flex items-start space-x-2 text-xs text-gray-600 leading-relaxed">
                   <span className="text-lg">💡</span>
                   <p>
                     Slide the overlay handler to visually compare progress. Best compared using consistent postures and morning timings.
@@ -228,7 +254,7 @@ export const ProgressTracker = () => {
           </div>
 
           {/* WEIGHT TREND PROGRESS CHART */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 text-left shadow-sm">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 text-left shadow-sm font-sans">
             <div className="flex justify-between items-center mb-6">
               <div className="space-y-0.5">
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Transformation Curve</span>
@@ -247,14 +273,14 @@ export const ProgressTracker = () => {
                   <YAxis axisLine={false} tickLine={false} stroke="#999999" domain={[70, 90]} />
                   <RechartsTooltip 
                     contentStyle={{ backgroundColor: '#242428', borderColor: '#242428', borderRadius: '8px', color: 'white' }}
-                    labelStyle={{ color: '#2563EB', fontWeight: 'bold' }}
+                    labelStyle={{ color: '#FF6B35', fontWeight: 'bold' }}
                   />
                   <Line 
                     type="monotone" 
                     dataKey="weight" 
-                    stroke="#242428" 
+                    stroke="#FF6B35" 
                     strokeWidth={2.5} 
-                    dot={{ r: 4, strokeWidth: 1.5, fill: '#2563EB', stroke: '#242428' }} 
+                    dot={{ r: 4, strokeWidth: 1.5, fill: '#FF6B35', stroke: '#FF6B35' }} 
                     activeDot={{ r: 6 }} 
                   />
                 </LineChart>
@@ -263,7 +289,7 @@ export const ProgressTracker = () => {
           </div>
 
           {/* CALORIES BURNED & ACTIVE TIME BAR CHART */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 text-left shadow-sm">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 text-left shadow-sm font-sans">
             <div className="flex justify-between items-center mb-6">
               <div className="space-y-0.5">
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Caloric Burn Rate</span>
@@ -282,10 +308,10 @@ export const ProgressTracker = () => {
                   <YAxis axisLine={false} tickLine={false} stroke="#999999" />
                   <RechartsTooltip 
                     contentStyle={{ backgroundColor: '#242428', borderColor: '#242428', borderRadius: '8px', color: 'white' }}
-                    labelStyle={{ color: '#2563EB', fontWeight: 'bold' }}
+                    labelStyle={{ color: '#FF6B35', fontWeight: 'bold' }}
                   />
-                  <Bar dataKey="calories" fill="#242428" radius={[4, 4, 0, 0]} maxBarSize={25} />
-                  <Bar dataKey="minutes" fill="#2563EB" radius={[4, 4, 0, 0]} maxBarSize={25} />
+                  <Bar dataKey="calories" fill="#FF6B35" radius={[4, 4, 0, 0]} maxBarSize={25} />
+                  <Bar dataKey="minutes" fill="#6366F1" radius={[4, 4, 0, 0]} maxBarSize={25} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -293,20 +319,18 @@ export const ProgressTracker = () => {
 
         </div>
 
-        {/* RIGHT COLUMN: Goal targets, milestones timeline, photos gallery (4/12 span) */}
-        <div className="lg:col-span-4 space-y-8 text-left">
+        {/* RIGHT COLUMN */}
+        <div className="lg:col-span-4 space-y-8 text-left font-sans">
           
           {/* AI COACH INSIGHTS RECOMMENDATIONS */}
-          <div className="bg-[#242428] text-white rounded-[24px] p-6 shadow-sm border border-white/5 relative overflow-hidden">
-            <div className="absolute -bottom-20 -right-20 w-44 h-44 bg-white/5 rounded-full pointer-events-none" />
-            
+          <div className="bg-[#242428] text-white rounded-[12px] p-6 shadow-sm border border-[#E5E5E5] relative overflow-hidden">
             <div className="space-y-4 relative z-10 font-sans">
-              <div className="flex items-center space-x-2 text-[#2563EB] font-mono text-[9px] font-extrabold uppercase tracking-widest">
-                <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+              <div className="flex items-center space-x-2 text-[#FF6B35] font-mono text-[9px] font-extrabold uppercase tracking-widest">
+                <Sparkles className="h-3.5 w-3.5 animate-pulse text-[#FF6B35]" />
                 <span>Coach Analysis</span>
               </div>
 
-              <h4 className="text-2xl font-black uppercase font-heading tracking-tight leading-none">
+              <h4 className="text-2xl font-black uppercase font-heading tracking-tight leading-none text-white">
                 AI Progress Trends
               </h4>
 
@@ -317,7 +341,7 @@ export const ProgressTracker = () => {
                   "Keep your current pace to reach your target weight in 6 weeks."
                 ].map((ins, index) => (
                   <div key={index} className="flex items-start space-x-2.5 border-b border-white/5 pb-2.5 last:border-b-0 last:pb-0">
-                    <TrendingUp className="h-4.5 w-4.5 text-[#2563EB] shrink-0 mt-0.5" />
+                    <TrendingUp className="h-4.5 w-4.5 text-[#FF6B35] shrink-0 mt-0.5" />
                     <p>{ins}</p>
                   </div>
                 ))}
@@ -326,7 +350,7 @@ export const ProgressTracker = () => {
           </div>
 
           {/* TARGET GOALS CIRCULAR PROGRESS RINGS */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-4">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Goal Progress</span>
             
             <div className="grid grid-cols-2 gap-4 text-center font-sans text-xs">
@@ -336,13 +360,13 @@ export const ProgressTracker = () => {
                 { title: 'Workouts Done', score: '78%', detail: '24 of 30', offset: 38.6 },
                 { title: 'Water Intake', score: '90%', detail: '2.7L of 3.0L', offset: 17.6 }
               ].map((g, idx) => (
-                <div key={idx} className="border border-gray-100 bg-gray-50/50 p-4 rounded-[16px] flex flex-col items-center justify-between h-32">
+                <div key={idx} className="border border-[#E5E5E5] bg-gray-50/50 p-4 rounded-[12px] flex flex-col items-center justify-between h-32">
                   <span className="text-[9.5px] font-extrabold uppercase text-gray-400 tracking-wider font-mono leading-none mb-1">{g.title}</span>
                   
                   <div className="relative h-14 w-14 flex items-center justify-center">
                     <svg className="w-full h-full transform -rotate-90">
                       <circle cx="28" cy="28" r="24" strokeWidth="3.5" stroke="#E5E5E5" fill="transparent" />
-                      <circle cx="28" cy="28" r="24" strokeWidth="3.5" stroke="#242428" fill="transparent" strokeDasharray="150.7" strokeDashoffset={g.offset} />
+                      <circle cx="28" cy="28" r="24" strokeWidth="3.5" stroke="#FF6B35" fill="transparent" strokeDasharray="150.7" strokeDashoffset={g.offset} />
                     </svg>
                     <div className="absolute flex flex-col items-center">
                       <span className="text-xs font-black text-[#242428]">{g.score}</span>
@@ -356,7 +380,7 @@ export const ProgressTracker = () => {
           </div>
 
           {/* BEAUTIFUL BADGES GRID */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-4">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Milestone Achievements</span>
             
             <div className="grid grid-cols-2 gap-3 text-center font-sans text-xs">
@@ -366,7 +390,7 @@ export const ProgressTracker = () => {
                 { badge: '⚡ Early Bird', desc: 'Morning Lifter' },
                 { badge: '💪 Muscle Builder', desc: 'Target Goal' }
               ].map((item, idx) => (
-                <div key={idx} className="border border-gray-100 bg-gray-50/50 p-3.5 rounded-[12px] space-y-1">
+                <div key={idx} className="border border-[#E5E5E5] bg-gray-50/50 p-3.5 rounded-[12px] space-y-1">
                   <div className="font-bold text-[#242428]">{item.badge}</div>
                   <div className="text-[9px] text-gray-400 uppercase tracking-widest font-mono">{item.desc}</div>
                 </div>
@@ -375,7 +399,7 @@ export const ProgressTracker = () => {
           </div>
 
           {/* HISTORICAL MILESTONES TIMELINE */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-4">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Historical Milestones</span>
             
             <div className="space-y-4 font-sans text-xs text-left">
@@ -388,7 +412,7 @@ export const ProgressTracker = () => {
                 <div key={idx} className="flex items-start space-x-3">
                   <div className="mt-1 shrink-0 relative flex items-center justify-center text-base">
                     <span>{item.icon}</span>
-                    {idx !== 3 && <div className="absolute top-5.5 h-10 w-px bg-gray-150" />}
+                    {idx !== 3 && <div className="absolute top-5.5 h-10 w-px bg-gray-200" />}
                   </div>
                   <div className="space-y-0.5 flex-grow">
                     <span className="font-bold text-[#242428] block">{item.name}</span>
@@ -399,8 +423,8 @@ export const ProgressTracker = () => {
             </div>
           </div>
 
-          {/* PHOTO GRID GALLERY GALLERY */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-3.5">
+          {/* PHOTO HISTORY */}
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-3.5">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Progress Photo History</span>
             
             <div className="grid grid-cols-2 gap-2.5">
@@ -408,7 +432,7 @@ export const ProgressTracker = () => {
                 <div 
                   key={photo.id} 
                   onClick={() => setSelectedPhoto(photo)}
-                  className="relative group overflow-hidden rounded-[12px] aspect-square border border-gray-150 cursor-pointer shadow-xs"
+                  className="relative group overflow-hidden rounded-[12px] aspect-square border border-[#E5E5E5] cursor-pointer shadow-xs"
                 >
                   <img 
                     src={photo.img} 
@@ -426,34 +450,21 @@ export const ProgressTracker = () => {
             </div>
           </div>
 
-          {/* MOTIVATIONAL PREMIUM BANNER */}
-          <div className="bg-[#242428] text-white rounded-[24px] p-6 text-left shadow-sm relative overflow-hidden">
-            <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-white/5 rounded-full pointer-events-none" />
-            
-            <div className="space-y-3.5 relative z-10 font-sans">
-              <span className="text-[8.5px] font-extrabold uppercase tracking-widest text-gray-500 font-mono block">Motivational Split</span>
-              <p className="font-heading text-xl uppercase tracking-wide leading-snug">
-                "Small progress every day adds up to big results."
-              </p>
-              <div className="text-[9.5px] text-[#FF6B35] uppercase tracking-widest font-mono font-bold">&mdash; LiftLink Team</div>
-            </div>
-          </div>
-
         </div>
 
       </div>
 
-      {/* 4. EXPANDED LIGHTBOX DIALOG LIGHTBOX */}
+      {/* LIGHTBOX DIALOG */}
       {selectedPhoto && (
         <div className="fixed inset-0 z-50 overflow-hidden text-center flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity" onClick={() => setSelectedPhoto(null)} />
+          <div className="absolute inset-0 bg-black/80 backdrop-blur-xs transition-opacity" onClick={() => setSelectedPhoto(null)} />
           
-          <div className="relative bg-white border border-gray-200 rounded-[20px] overflow-hidden max-w-sm w-full z-50 shadow-2xl p-4 animate-in zoom-in-95 duration-200">
+          <div className="relative bg-white border border-[#E5E5E5] rounded-[12px] overflow-hidden max-w-sm w-full z-50 shadow-2xl p-4 animate-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center mb-3">
               <span className="text-[10px] font-bold font-mono text-gray-400">{selectedPhoto.month}</span>
               <button 
                 onClick={() => setSelectedPhoto(null)}
-                className="border border-gray-200 hover:border-black p-1 rounded-[6px] text-gray-500 hover:text-black transition-colors"
+                className="border border-[#E5E5E5] hover:border-black p-1 rounded-[6px] text-gray-500 hover:text-black transition-colors cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -462,8 +473,97 @@ export const ProgressTracker = () => {
             <img 
               src={selectedPhoto.img} 
               alt={selectedPhoto.month} 
-              className="w-full h-80 object-cover rounded-[12px] border border-gray-150" 
+              className="w-full h-80 object-cover rounded-[12px] border border-[#E5E5E5]" 
             />
+          </div>
+        </div>
+      )}
+
+      {/* UPDATE MEASUREMENTS MODAL */}
+      {isUpdateModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setIsUpdateModalOpen(false)} />
+          
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] max-w-md w-full p-6 relative z-10 shadow-lg text-left space-y-4 animate-in fade-in zoom-in-95 duration-200 font-sans">
+            <div className="flex justify-between items-center border-b border-gray-150 pb-3">
+              <div>
+                <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-gray-400 block">Biometric Tracking</span>
+                <h3 className="text-xl font-black font-heading uppercase text-[#242428] leading-none">Update Measurements</h3>
+              </div>
+              <button 
+                onClick={() => setIsUpdateModalOpen(false)}
+                className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black transition-colors cursor-pointer"
+              >
+                <X className="h-4.5 w-4.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block mb-1">Weight (kg)</label>
+                <input type="number" defaultValue="76.0" className="w-full border border-[#E5E5E5] rounded-[12px] h-9 px-3 bg-white outline-none focus:border-black font-semibold" />
+              </div>
+              <div>
+                <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block mb-1">Body Fat (%)</label>
+                <input type="number" defaultValue="14.2" className="w-full border border-[#E5E5E5] rounded-[12px] h-9 px-3 bg-white outline-none focus:border-black font-semibold" />
+              </div>
+              <div>
+                <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block mb-1">Chest (cm)</label>
+                <input type="number" defaultValue="102" className="w-full border border-[#E5E5E5] rounded-[12px] h-9 px-3 bg-white outline-none focus:border-black font-semibold" />
+              </div>
+              <div>
+                <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block mb-1">Waist (cm)</label>
+                <input type="number" defaultValue="78" className="w-full border border-[#E5E5E5] rounded-[12px] h-9 px-3 bg-white outline-none focus:border-black font-semibold" />
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                setIsUpdateModalOpen(false);
+                showToast("Body measurements updated successfully!");
+              }}
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] uppercase font-bold tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
+            >
+              Save Measurements
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* UPLOAD PHOTO MODAL */}
+      {isUploadModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setIsUploadModalOpen(false)} />
+          
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] max-w-md w-full p-6 relative z-10 shadow-lg text-left space-y-4 animate-in fade-in zoom-in-95 duration-200 font-sans">
+            <div className="flex justify-between items-center border-b border-gray-150 pb-3">
+              <div>
+                <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-gray-400 block">Progress Gallery</span>
+                <h3 className="text-xl font-black font-heading uppercase text-[#242428] leading-none">Upload Progress Photo</h3>
+              </div>
+              <button 
+                onClick={() => setIsUploadModalOpen(false)}
+                className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black transition-colors cursor-pointer"
+              >
+                <X className="h-4.5 w-4.5" />
+              </button>
+            </div>
+
+            <div className="border-2 border-dashed border-[#E5E5E5] rounded-[12px] p-8 text-center space-y-2 cursor-pointer hover:border-black transition-colors">
+              <Camera className="h-8 w-8 mx-auto text-gray-400" />
+              <div className="text-xs font-bold text-[#242428]">Click or drag photo here to upload</div>
+              <div className="text-[10px] text-gray-400">Supports JPG, PNG (Max 10MB)</div>
+            </div>
+
+            <button
+              onClick={() => {
+                setIsUploadModalOpen(false);
+                showToast("Progress photo uploaded & saved to history!");
+              }}
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] uppercase font-bold tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
+            >
+              Upload Photo
+            </button>
           </div>
         </div>
       )}

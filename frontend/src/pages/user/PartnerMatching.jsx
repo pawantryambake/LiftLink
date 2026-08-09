@@ -10,11 +10,14 @@ import {
   RefreshCw, 
   Star, 
   Info, 
-  Filter
+  Filter,
+  CheckCircle,
+  X
 } from 'lucide-react';
 
 export const PartnerMatching = () => {
   const navigate = useNavigate();
+
   // State for search filters
   const [location, setLocation] = useState('New Delhi');
   const [distance, setDistance] = useState('5');
@@ -25,6 +28,15 @@ export const PartnerMatching = () => {
   // Loading & Empty States simulators
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isEmptyState, setIsEmptyState] = useState(false);
+
+  // Modals & Toast State
+  const [toastMessage, setToastMessage] = useState(null);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
 
   // Connection list state
   const [connections, setConnections] = useState([
@@ -37,14 +49,13 @@ export const PartnerMatching = () => {
     setIsRefreshing(true);
     setTimeout(() => {
       setIsRefreshing(false);
-      // Toggle between empty and regular state randomly for rich UI experience
       setIsEmptyState(prev => !prev);
+      showToast('AI partner recommendation list updated!');
     }, 850);
   };
 
   const handleSendRequest = (name) => {
-    alert(`Success: Matching request sent to ${name}.`);
-    // Add to pending connections
+    showToast(`Matching request sent to ${name}!`);
     const newConn = {
       id: Date.now(),
       name,
@@ -56,8 +67,16 @@ export const PartnerMatching = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
+    <div className="min-h-screen bg-[#F9F9F9] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-12">
       
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* HEADER SECTION */}
       <div className="mb-8 text-left">
         <h2 className="text-5xl font-black tracking-tight uppercase font-heading text-[#242428] leading-none">
@@ -69,9 +88,9 @@ export const PartnerMatching = () => {
       </div>
 
       {/* FILTER BAR SECTION */}
-      <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-5 shadow-sm mb-8 text-left">
+      <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm mb-8 text-left">
         <div className="flex items-center space-x-2 text-[10px] font-extrabold uppercase tracking-widest text-[#242428] font-mono mb-4">
-          <Filter className="h-4 w-4 text-[#242428]" />
+          <Filter className="h-4 w-4 text-[#FF6B35]" />
           <span>Intelligent Filters</span>
         </div>
 
@@ -83,7 +102,7 @@ export const PartnerMatching = () => {
               type="text" 
               value={location} 
               onChange={(e) => setLocation(e.target.value)}
-              className="w-full border border-[#E5E5E5] rounded-[6px] h-9 text-xs px-2.5 bg-white outline-none focus:border-black font-semibold"
+              className="w-full border border-[#E5E5E5] rounded-[12px] h-9 text-xs px-2.5 bg-white outline-none focus:border-black font-semibold"
             />
           </div>
 
@@ -92,7 +111,7 @@ export const PartnerMatching = () => {
             <select 
               value={distance} 
               onChange={(e) => setDistance(e.target.value)}
-              className="w-full border border-[#E5E5E5] rounded-[6px] h-9 text-xs px-2 bg-white outline-none cursor-pointer font-semibold"
+              className="w-full border border-[#E5E5E5] rounded-[12px] h-9 text-xs px-2 bg-white outline-none cursor-pointer font-semibold"
             >
               <option value="2">Within 2 km</option>
               <option value="5">Within 5 km</option>
@@ -106,7 +125,7 @@ export const PartnerMatching = () => {
             <select 
               value={goal} 
               onChange={(e) => setGoal(e.target.value)}
-              className="w-full border border-[#E5E5E5] rounded-[6px] h-9 text-xs px-2 bg-white outline-none cursor-pointer font-semibold"
+              className="w-full border border-[#E5E5E5] rounded-[12px] h-9 text-xs px-2 bg-white outline-none cursor-pointer font-semibold"
             >
               <option value="muscle">Muscle Gain</option>
               <option value="weight">Lose Weight</option>
@@ -120,7 +139,7 @@ export const PartnerMatching = () => {
             <select 
               value={time} 
               onChange={(e) => setTime(e.target.value)}
-              className="w-full border border-[#E5E5E5] rounded-[6px] h-9 text-xs px-2 bg-white outline-none cursor-pointer font-semibold"
+              className="w-full border border-[#E5E5E5] rounded-[12px] h-9 text-xs px-2 bg-white outline-none cursor-pointer font-semibold"
             >
               <option value="morning">Morning</option>
               <option value="afternoon">Afternoon</option>
@@ -134,7 +153,7 @@ export const PartnerMatching = () => {
             <select 
               value={gender} 
               onChange={(e) => setGender(e.target.value)}
-              className="w-full border border-[#E5E5E5] rounded-[6px] h-9 text-xs px-2 bg-white outline-none cursor-pointer font-semibold"
+              className="w-full border border-[#E5E5E5] rounded-[12px] h-9 text-xs px-2 bg-white outline-none cursor-pointer font-semibold"
             >
               <option value="any">Doesn't Matter</option>
               <option value="male">Male Only</option>
@@ -146,7 +165,7 @@ export const PartnerMatching = () => {
             <button 
               onClick={handleRefreshMatches}
               disabled={isRefreshing}
-              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] font-heading text-[10px] font-bold uppercase tracking-widest h-9 rounded-[6px] transition-colors flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] font-heading text-[10px] font-bold uppercase tracking-widest h-9 rounded-[12px] transition-colors flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
               <span>{isRefreshing ? 'Searching...' : 'Refresh'}</span>
@@ -157,14 +176,12 @@ export const PartnerMatching = () => {
       </div>
 
       {isRefreshing ? (
-        /* LOADING PLACEHOLDER ANIMATION STATE */
         <div className="h-64 flex flex-col items-center justify-center space-y-4">
-          <div className="h-10 w-10 border-4 border-gray-200 border-t-black rounded-full animate-spin" />
+          <div className="h-10 w-10 border-4 border-gray-200 border-t-[#FF6B35] rounded-full animate-spin" />
           <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 font-mono">Syncing AI recommendations...</span>
         </div>
       ) : isEmptyState ? (
-        /* EMPTY STATE SCREEN */
-        <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-12 text-center shadow-sm max-w-lg mx-auto space-y-6">
+        <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-12 text-center shadow-sm max-w-lg mx-auto space-y-6">
           <div className="h-20 w-20 rounded-full bg-gray-50 border-2 border-dashed border-[#E5E5E5] flex items-center justify-center mx-auto text-3xl">
             🔍
           </div>
@@ -176,47 +193,42 @@ export const PartnerMatching = () => {
           </div>
           <button 
             onClick={() => { setIsEmptyState(false); }}
-            className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] font-heading text-[10px] font-bold uppercase tracking-widest px-6 py-3 rounded-[6px] transition-colors"
+            className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] font-heading text-[10px] font-bold uppercase tracking-widest px-6 py-3 rounded-[12px] transition-colors cursor-pointer"
           >
             Reset Filters
           </button>
         </div>
       ) : (
-        /* ACTIVE MATCHING DASHBOARD */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
-          {/* LEFT PANEL: Recommendations & Suggestions (8/12 span) */}
+          {/* LEFT PANEL */}
           <div className="lg:col-span-8 space-y-8">
             
             {/* FEATURED BEST MATCH RECOMMENDATION */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-6 shadow-sm text-left relative overflow-hidden">
-              <div className="absolute -top-32 -left-32 w-72 h-72 border border-black/5 rounded-full pointer-events-none" />
-              
+            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm text-left relative overflow-hidden">
               <div className="flex justify-between items-center mb-6 relative z-10">
-                <div className="flex items-center space-x-2 text-[#242428] font-mono text-[9px] font-extrabold uppercase tracking-widest bg-[#FF6B35] px-3.5 py-1.5 rounded-full border border-black/5">
-                  <Sparkles className="h-3.5 w-3.5 text-[#242428] animate-pulse" />
+                <div className="flex items-center space-x-2 text-white font-mono text-[9px] font-extrabold uppercase tracking-widest bg-[#FF6B35] px-3.5 py-1.5 rounded-[6px]">
+                  <Sparkles className="h-3.5 w-3.5 text-white animate-pulse" />
                   <span>Best Match For You</span>
                 </div>
                 <div className="text-xs text-gray-400 font-bold flex items-center space-x-1.5">
-                  <ShieldCheck className="h-4.5 w-4.5 text-emerald-500" />
-                  <span className="uppercase text-[9px] font-mono tracking-wider font-extrabold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">Verified User</span>
+                  <ShieldCheck className="h-4.5 w-4.5 text-emerald-600" />
+                  <span className="uppercase text-[9px] font-mono tracking-wider font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[4px] border border-emerald-200">Verified User</span>
                 </div>
               </div>
 
               <div className="flex flex-col md:flex-row gap-6 relative z-10">
-                {/* Profile Avatar Frame */}
-                <div className="w-full md:w-2/5 shrink-0 relative overflow-hidden rounded-[16px] border border-gray-200 aspect-[4/3] md:aspect-auto md:h-64">
+                <div className="w-full md:w-2/5 shrink-0 relative overflow-hidden rounded-[12px] border border-[#E5E5E5] aspect-[4/3] md:aspect-auto md:h-64">
                   <img 
                     src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80" 
                     alt="Best Match Profile" 
                     className="h-full w-full object-cover" 
                   />
-                  <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white px-3 py-1.5 rounded-[8px] text-[10px] font-bold font-mono">
+                  <div className="absolute bottom-3 left-3 bg-[#242428]/80 text-white px-3 py-1.5 rounded-[6px] text-[10px] font-bold font-mono border border-white/10">
                     1.2 KM AWAY
                   </div>
                 </div>
 
-                {/* Match Information block */}
                 <div className="flex-grow flex flex-col justify-between space-y-4">
                   <div className="space-y-3">
                     <div className="flex justify-between items-start">
@@ -225,11 +237,10 @@ export const PartnerMatching = () => {
                         <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest font-mono mt-1">Delhi, IN</p>
                       </div>
                       
-                      {/* Compatibility Score Circular ring */}
                       <div className="relative h-14 w-14 flex items-center justify-center shrink-0">
                         <svg className="w-full h-full transform -rotate-90">
                           <circle cx="28" cy="28" r="24" strokeWidth="4" stroke="#E5E5E5" fill="transparent" />
-                          <circle cx="28" cy="28" r="24" strokeWidth="4" stroke="#2563EB" fill="transparent" strokeDasharray="150.7" strokeDashoffset="6" />
+                          <circle cx="28" cy="28" r="24" strokeWidth="4" stroke="#FF6B35" fill="transparent" strokeDasharray="150.7" strokeDashoffset="6" />
                         </svg>
                         <div className="absolute flex flex-col items-center">
                           <span className="text-xs font-black text-[#242428]">96%</span>
@@ -237,10 +248,9 @@ export const PartnerMatching = () => {
                       </div>
                     </div>
 
-                    {/* Metadata chips grid */}
                     <div className="grid grid-cols-2 gap-2 text-xs font-sans text-gray-600">
                       <div className="flex items-center space-x-2">
-                        <Target className="h-3.5 w-3.5 text-gray-400" />
+                        <Target className="h-3.5 w-3.5 text-[#FF6B35]" />
                         <span><strong>Goal:</strong> Muscle Gain</span>
                       </div>
                       <div className="flex items-center space-x-2">
@@ -252,7 +262,7 @@ export const PartnerMatching = () => {
                         <span><strong>Gym:</strong> Gold's Gym, Okhla</span>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Star className="h-3.5 w-3.5 text-gray-400" />
+                        <Star className="h-3.5 w-3.5 text-amber-500" />
                         <span><strong>Level:</strong> Intermediate</span>
                       </div>
                     </div>
@@ -262,25 +272,23 @@ export const PartnerMatching = () => {
                     </div>
                   </div>
 
-                  {/* Highlight box */}
-                  <div className="p-3 bg-gray-50 border border-gray-150 rounded-[10px] flex items-start space-x-2.5 text-xs text-gray-500">
-                    <Info className="h-4.5 w-4.5 text-gray-400 shrink-0 mt-0.5" />
+                  <div className="p-3 bg-gray-50 border border-[#E5E5E5] rounded-[12px] flex items-start space-x-2.5 text-xs text-gray-600">
+                    <Info className="h-4.5 w-4.5 text-[#FF6B35] shrink-0 mt-0.5" />
                     <p className="leading-relaxed">
                       "Both of you work out in the evening, have the same muscle gain goal and visit the same gym."
                     </p>
                   </div>
 
-                  {/* Actions */}
                   <div className="flex space-x-3 text-[10px] font-heading font-bold uppercase tracking-widest pt-1">
                     <button 
                       onClick={() => navigate('/user/partner-profile')}
-                      className="w-1/2 border border-[#E5E5E5] hover:border-black text-[#242428] h-10.5 rounded-[6px] transition-colors cursor-pointer"
+                      className="w-1/2 border border-[#E5E5E5] hover:border-black text-[#242428] h-10.5 rounded-[12px] transition-colors cursor-pointer bg-white"
                     >
                       View Profile
                     </button>
                     <button 
                       onClick={() => handleSendRequest('Aryan Kumar')}
-                      className="w-1/2 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] h-10.5 rounded-[6px] transition-colors cursor-pointer"
+                      className="w-1/2 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-10.5 rounded-[12px] transition-colors cursor-pointer"
                     >
                       Send Request
                     </button>
@@ -298,7 +306,7 @@ export const PartnerMatching = () => {
                   { name: 'Kunal Sen', age: 26, dist: '2.5 km', goal: 'Strength Training', score: '91%', img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80' },
                   { name: 'Riya Gupta', age: 23, dist: '3.1 km', goal: 'Cardio Workout', score: '88%', img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80' }
                 ].map((sug, idx) => (
-                  <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[20px] overflow-hidden flex shadow-sm hover:border-[#242428] transition-colors group">
+                  <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[12px] overflow-hidden flex shadow-sm hover:border-[#242428] transition-colors group">
                     <div className="w-1/3 relative overflow-hidden">
                       <img src={sug.img} alt={sug.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" />
                     </div>
@@ -313,7 +321,7 @@ export const PartnerMatching = () => {
                             </div>
                           </div>
                           
-                          <span className="bg-[#2563EB] text-white font-mono text-[8px] font-extrabold px-1.5 py-0.5 rounded-full shrink-0">
+                          <span className="bg-[#FF6B35] text-white font-mono text-[8px] font-extrabold px-1.5 py-0.5 rounded-[4px] shrink-0">
                             {sug.score} MATCH
                           </span>
                         </div>
@@ -325,13 +333,13 @@ export const PartnerMatching = () => {
                       <div className="flex space-x-2 pt-2 text-[9px] font-heading font-bold uppercase tracking-wider">
                         <button 
                           onClick={() => navigate('/user/partner-profile')}
-                          className="w-1/2 border border-[#E5E5E5] hover:border-black text-[#242428] h-8 rounded-[4px] transition-colors"
+                          className="w-1/2 border border-[#E5E5E5] hover:border-black text-[#242428] h-8 rounded-[12px] transition-colors cursor-pointer bg-white"
                         >
                           View
                         </button>
                         <button 
                           onClick={() => handleSendRequest(sug.name)}
-                          className="w-1/2 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] h-8 rounded-[4px] transition-colors"
+                          className="w-1/2 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-8 rounded-[12px] transition-colors cursor-pointer"
                         >
                           Connect
                         </button>
@@ -348,12 +356,12 @@ export const PartnerMatching = () => {
               
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-left font-sans text-xs">
                 {[
-                  { title: 'Same Gym', val: '4 Partners', sub: 'Alpha Gym branches', badge: 'bg-[#2563EB]' },
+                  { title: 'Same Gym', val: '4 Partners', sub: 'Alpha Gym branches', badge: 'bg-[#FF6B35]' },
                   { title: 'Same Workout Time', val: '8 Partners', sub: 'Evening schedules', badge: 'bg-indigo-500' },
                   { title: 'Same Goal', val: '12 Partners', sub: 'Strength/Muscle build', badge: 'bg-emerald-500' },
                   { title: 'Nearby Location', val: '15 Partners', sub: 'Within 5 km range', badge: 'bg-amber-500' }
                 ].map((ins, idx) => (
-                  <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[16px] p-4 shadow-sm hover:border-[#242428] transition-colors flex flex-col justify-between h-28">
+                  <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[12px] p-4 shadow-sm hover:border-[#242428] transition-colors flex flex-col justify-between h-28">
                     <div className="flex justify-between items-center">
                       <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">{ins.title}</span>
                       <span className={`h-2 w-2 rounded-full ${ins.badge}`} />
@@ -369,14 +377,14 @@ export const PartnerMatching = () => {
 
           </div>
 
-          {/* RIGHT PANEL: Recent connections & safety rules (4/12 span) */}
+          {/* RIGHT PANEL */}
           <div className="lg:col-span-4 space-y-8">
             
             {/* RECENT CONNECTIONS PANEL */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 text-left shadow-sm">
+            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 text-left shadow-sm">
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block mb-4">Recent Connections</span>
               
-              <div className="space-y-3.5">
+              <div className="space-y-3.5 font-sans">
                 {connections.map((conn) => {
                   const isAccepted = conn.status === 'Accepted';
                   const isPending = conn.status === 'Pending';
@@ -384,17 +392,16 @@ export const PartnerMatching = () => {
                   return (
                     <div key={conn.id} className="flex items-center justify-between p-2 rounded-[12px] hover:bg-gray-50 transition-colors">
                       <div className="flex items-center space-x-3">
-                        <img src={conn.img} alt={conn.name} className="h-9 w-9 rounded-full object-cover border border-gray-200" />
+                        <img src={conn.img} alt={conn.name} className="h-9 w-9 rounded-full object-cover border border-[#E5E5E5]" />
                         <div className="space-y-0.5 text-xs">
                           <div className="font-bold text-[#242428]">{conn.name}</div>
                           <div className="text-[9px] text-gray-400 font-mono">{conn.time}</div>
                         </div>
                       </div>
                       
-                      {/* Connection status tag */}
-                      <span className={`font-mono text-[8px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                        isAccepted ? 'bg-emerald-50 text-emerald-600' :
-                        isPending ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-red-600'
+                      <span className={`font-mono text-[8px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-[4px] ${
+                        isAccepted ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
+                        isPending ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-red-50 text-red-700 border border-red-200'
                       }`}>
                         {conn.status}
                       </span>
@@ -405,15 +412,15 @@ export const PartnerMatching = () => {
             </div>
 
             {/* SAFETY & GUIDELINES CONTAINER */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 text-left shadow-sm space-y-4">
+            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 text-left shadow-sm space-y-4 font-sans">
               <div className="flex items-center space-x-2 text-[10px] font-extrabold uppercase tracking-widest text-[#242428] font-mono border-b border-gray-100 pb-3">
-                <ShieldCheck className="h-4.5 w-4.5 text-emerald-500 fill-emerald-50" />
+                <ShieldCheck className="h-4.5 w-4.5 text-emerald-600 fill-emerald-50" />
                 <span>Safety & Verification</span>
               </div>
 
-              <div className="space-y-3 text-xs text-gray-500">
+              <div className="space-y-3 text-xs text-gray-600">
                 <div className="flex items-start space-x-2.5">
-                  <div className="h-4.5 w-4.5 bg-emerald-50 text-emerald-600 rounded flex items-center justify-center shrink-0 font-bold text-[9px]">✓</div>
+                  <div className="h-4.5 w-4.5 bg-emerald-50 text-emerald-700 rounded flex items-center justify-center shrink-0 font-bold text-[9px]">✓</div>
                   <p className="leading-relaxed">
                     <strong className="text-[#242428]">Background Verified:</strong> All matches with a verified badge have linked mobile credentials.
                   </p>
@@ -422,15 +429,15 @@ export const PartnerMatching = () => {
                 <div className="flex items-start space-x-2.5">
                   <div className="h-4.5 w-4.5 bg-gray-50 text-[#242428] rounded flex items-center justify-center shrink-0 font-bold text-[9px]">ℹ</div>
                   <p className="leading-relaxed">
-                    Review our <button onClick={() => alert("Loading community safety guidelines documentation...")} className="underline font-bold text-[#242428]">Community Guidelines</button> before meeting partners offline.
+                    Review our safety rules before meeting partners offline.
                   </p>
                 </div>
 
                 <div className="border-t border-gray-100 pt-3 flex justify-between items-center">
                   <span className="text-[10px] text-gray-400 font-medium">Uncomfortable?</span>
                   <button 
-                    onClick={() => alert("Form loaded to report account violations...")}
-                    className="text-[9px] font-extrabold uppercase tracking-wider text-red-600 hover:underline flex items-center space-x-1"
+                    onClick={() => setIsReportModalOpen(true)}
+                    className="text-[9px] font-extrabold uppercase tracking-wider text-red-600 hover:underline flex items-center space-x-1 cursor-pointer"
                   >
                     <AlertTriangle className="h-3.5 w-3.5" />
                     <span>Report User</span>
@@ -441,6 +448,53 @@ export const PartnerMatching = () => {
 
           </div>
 
+        </div>
+      )}
+
+      {/* REPORT USER MODAL */}
+      {isReportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setIsReportModalOpen(false)} />
+          
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] max-w-md w-full p-6 relative z-10 shadow-lg text-left space-y-4 animate-in fade-in zoom-in-95 duration-200 font-sans">
+            <div className="flex justify-between items-center border-b border-gray-150 pb-3">
+              <div>
+                <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-red-600 block">Trust & Safety Report</span>
+                <h3 className="text-xl font-black font-heading uppercase text-[#242428] leading-none">Report Account Violation</h3>
+              </div>
+              <button 
+                onClick={() => setIsReportModalOpen(false)}
+                className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black transition-colors cursor-pointer"
+              >
+                <X className="h-4.5 w-4.5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Violation Reason</label>
+              <select className="w-full border border-[#E5E5E5] rounded-[12px] h-10 px-3 bg-white outline-none focus:border-black font-semibold cursor-pointer">
+                <option>Inappropriate Behavior / Harassment</option>
+                <option>Fake Profile / Impersonation</option>
+                <option>Spam or Unsolicited Commercial Messages</option>
+              </select>
+
+              <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Additional Notes</label>
+              <textarea 
+                placeholder="Describe the incident..." 
+                className="w-full border border-[#E5E5E5] rounded-[12px] p-3 h-20 bg-white outline-none focus:border-black"
+              />
+            </div>
+
+            <button
+              onClick={() => {
+                setIsReportModalOpen(false);
+                showToast("Report submitted to LiftLink Trust & Safety team.");
+              }}
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] uppercase font-bold tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
+            >
+              Submit Safety Report
+            </button>
+          </div>
         </div>
       )}
 

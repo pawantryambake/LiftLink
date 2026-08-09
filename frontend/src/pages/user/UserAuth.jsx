@@ -7,7 +7,8 @@ import {
   Sparkles,
   Users,
   ShieldCheck,
-  Award
+  Award,
+  AlertCircle
 } from 'lucide-react';
 import { Button, Input } from '../../components/common';
 
@@ -15,6 +16,7 @@ export const UserAuth = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
+  const [errorMessage, setErrorMessage] = useState(null);
 
   // Form Fields - Login
   const [loginEmail, setLoginEmail] = useState('');
@@ -34,44 +36,46 @@ export const UserAuth = () => {
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
+    setErrorMessage(null);
     if (!loginEmail || !loginPassword) {
-      alert("Please enter both email and password.");
+      setErrorMessage("Please enter both email address and password.");
       return;
     }
     try {
       await login('user');
       navigate('/choose-experience');
     } catch (err) {
-      alert("Authentication failed.");
+      setErrorMessage("Authentication failed. Please check your credentials.");
     }
   };
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
+    setErrorMessage(null);
     if (!regName || !regEmail || !regPhone || !regPassword || !regConfirmPassword) {
-      alert("Please fill in all details.");
+      setErrorMessage("Please fill in all registration fields.");
       return;
     }
     if (regPassword !== regConfirmPassword) {
-      alert("Passwords do not match.");
+      setErrorMessage("Passwords do not match.");
       return;
     }
     if (!agreeTerms) {
-      alert("You must agree to the Terms & Privacy Policy.");
+      setErrorMessage("You must agree to the Terms & Privacy Policy.");
       return;
     }
     try {
       await login('user');
       navigate('/choose-experience');
     } catch (err) {
-      alert("Registration failed.");
+      setErrorMessage("Registration failed. Please try again.");
     }
   };
 
   return (
-    <div className="flex h-screen w-screen bg-[#FFFFFF] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] overflow-hidden">
+    <div className="flex h-screen w-screen bg-[#F9F9F9] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white overflow-hidden">
       
-      {/* LEFT COLUMN: Large Motivational Panel (Vertically Centered content, Tighter typography & chips) */}
+      {/* LEFT COLUMN: Large Motivational Panel */}
       <div className="hidden lg:flex lg:w-1/2 bg-[#242428] text-white flex-col justify-center p-8 xl:p-12 relative overflow-hidden h-full">
         
         {/* Subtle background decoration */}
@@ -80,17 +84,17 @@ export const UserAuth = () => {
         {/* Centered Hero content */}
         <div className="space-y-4 text-left relative z-10 max-w-sm">
           <div className="flex items-center space-x-1.5 text-[#FF6B35] font-mono text-[8px] font-extrabold uppercase tracking-widest">
-            <Sparkles className="h-3 w-3 animate-pulse" />
+            <Sparkles className="h-3 w-3 animate-pulse text-[#FF6B35]" />
             <span>AI Matching ecosystem</span>
           </div>
 
-          <h2 className="text-6xl xl:text-7xl font-black tracking-tight leading-none uppercase font-heading">
+          <h2 className="text-6xl xl:text-7xl font-black tracking-tight leading-none uppercase font-heading text-white">
             NEVER<br />
             LIFT<br />
             ALONE<span className="text-[#FF6B35]">.</span>
           </h2>
 
-          <p className="text-[11px] text-gray-400 font-medium leading-relaxed font-sans">
+          <p className="text-[11px] text-gray-300 font-medium leading-relaxed font-sans">
             LiftLink connects you with the right workout partner, verified gyms and certified trainers through intelligent matching.
           </p>
 
@@ -98,12 +102,12 @@ export const UserAuth = () => {
           <div className="flex flex-col gap-2 pt-2">
             {[
               { text: 'AI Partner Matching', icon: <Users className="h-3 w-3 text-[#FF6B35]" /> },
-              { text: 'Verified Gyms', icon: <ShieldCheck className="h-3 w-3 text-[#FF6B35]" /> },
-              { text: 'Certified Trainers', icon: <Award className="h-3 w-3 text-[#FF6B35]" /> }
-            ].map((chip, idx) => (
-              <div key={idx} className="flex items-center space-x-2 bg-white/5 border border-white/10 rounded-[6px] px-2.5 py-1.5 w-fit text-[9px] font-bold uppercase tracking-wider">
-                {chip.icon}
-                <span>{chip.text}</span>
+              { text: 'Verified Gym Pass', icon: <ShieldCheck className="h-3 w-3 text-emerald-400" /> },
+              { text: 'Personal Trainer Booking', icon: <Award className="h-3 w-3 text-indigo-400" /> }
+            ].map((f, i) => (
+              <div key={i} className="flex items-center space-x-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-[12px] text-[10px] font-bold text-gray-200">
+                {f.icon}
+                <span>{f.text}</span>
               </div>
             ))}
           </div>
@@ -111,265 +115,209 @@ export const UserAuth = () => {
 
       </div>
 
-      {/* RIGHT COLUMN: Premium Authentication card (Fits 100% inside viewport, no scrolling) */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center p-4 sm:p-6 bg-[#F7F7FA] h-full overflow-hidden">
+      {/* RIGHT COLUMN: Vertically Centered Form Box */}
+      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-6 sm:p-12 overflow-y-auto h-full text-left">
         
-        {/* Center Card Container */}
-        <div className="max-w-md w-full mx-auto flex flex-col justify-center">
+        <div className="w-full max-w-md space-y-6">
           
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-5 sm:p-6 shadow-sm relative overflow-hidden transition-all duration-300">
-            
-            {/* LOGIN MODE FORM */}
-            <div className={`transition-all duration-300 ease-in-out ${
-              isLogin 
-                ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' 
-                : 'opacity-0 scale-95 -translate-y-4 pointer-events-none absolute inset-x-5 sm:inset-x-6'
-            }`}>
-              {isLogin && (
-                <div className="space-y-4">
-                  {/* Header */}
-                  <div className="text-left space-y-0.5">
-                    <span className="text-[8px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Sign in portal</span>
-                    <h3 className="text-3xl font-black tracking-tight uppercase font-heading text-[#242428] leading-none">
-                      Welcome Back<span className="text-[#FF6B35]">.</span>
-                    </h3>
-                    <p className="text-[9.5px] text-gray-500 font-medium">
-                      Continue your fitness journey.
-                    </p>
-                  </div>
-
-                  {/* Form */}
-                  <form onSubmit={handleLoginSubmit} className="space-y-3 text-left">
-                    <Input 
-                      label="Email Address" 
-                      type="email" 
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className="h-9 rounded-[5px] text-[11px]"
-                      required
-                    />
-                    
-                    <div className="relative">
-                      <Input 
-                        label="Password" 
-                        type={showLoginPassword ? 'text' : 'password'} 
-                        value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        placeholder="Enter passcode"
-                        className="h-9 rounded-[5px] text-[11px] pr-10"
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowLoginPassword(!showLoginPassword)}
-                        className="absolute right-3 top-[28px] p-0.5 text-gray-400 hover:text-[#242428] transition-colors"
-                      >
-                        {showLoginPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                      </button>
-                    </div>
-
-                    {/* Options */}
-                    <div className="flex justify-between items-center text-[10px] font-medium pt-0.5">
-                      <label className="flex items-center space-x-2 text-gray-500 hover:text-[#242428] cursor-pointer">
-                        <input 
-                          type="checkbox"
-                          checked={rememberMe}
-                          onChange={(e) => setRememberMe(e.target.checked)}
-                          className="h-3.5 w-3.5 border border-[#E5E5E5] rounded-[3px] accent-[#242428] cursor-pointer"
-                        />
-                        <span>Remember me</span>
-                      </label>
-
-                      <button 
-                        type="button"
-                        onClick={() => navigate('/forgot-password')}
-                        className="font-bold text-[#242428] hover:underline"
-                      >
-                        Forgot Password?
-                      </button>
-                    </div>
-
-                    <Button
-                      type="submit"
-                      className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] font-heading text-xs font-bold uppercase tracking-widest h-9.5 rounded-[5px] transition-all duration-300 mt-1"
-                    >
-                      Continue
-                    </Button>
-                  </form>
-
-                  {/* Divider */}
-                  <div className="relative flex py-0.5 items-center">
-                    <div className="flex-grow border-t border-gray-150"></div>
-                    <span className="flex-shrink mx-3 text-[8px] font-extrabold uppercase text-gray-400 font-mono tracking-widest">OR</span>
-                    <div className="flex-grow border-t border-gray-150"></div>
-                  </div>
-
-                  {/* Google OAuth (ONLY Google) */}
-                  <button 
-                    onClick={() => alert("Connecting via Google Authentication...")}
-                    className="w-full flex items-center justify-center space-x-2 border border-[#E5E5E5] hover:border-black bg-white hover:bg-gray-50 text-[#242428] font-heading text-[9px] font-bold uppercase tracking-wider h-9 rounded-[5px] transition-colors"
-                  >
-                    <svg className="h-3 w-3" viewBox="0 0 24 24">
-                      <path fill="#EA4335" d="M12.24 10.285V14.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.866-3.577-7.866-8s3.536-8 7.866-8c2.46 0 4.105 1.025 5.047 1.926l3.245-3.13C18.425 2.11 15.626 1 12.24 1 6.13 1 1.15 5.93 1.15 12s4.98 11 11.09 11c6.38 0 10.61-4.45 10.61-10.8 0-.727-.08-1.284-.175-1.915H12.24z"/>
-                    </svg>
-                    <span>Continue with Google</span>
-                  </button>
-
-                  {/* Footer toggle */}
-                  <div className="text-center text-[10.5px] font-medium text-gray-500 pt-1">
-                    <span>Don't have an account? </span>
-                    <button 
-                      onClick={() => setIsLogin(false)}
-                      className="font-bold text-[#242428] hover:underline"
-                    >
-                      Create Account
-                    </button>
-                  </div>
-                </div>
-              )}
+          {/* Top Toggle Switch Header */}
+          <div className="space-y-2">
+            <div className="flex justify-between items-center">
+              <h3 className="text-3xl font-black uppercase font-heading text-[#242428] leading-none">
+                {isLogin ? 'Member Login' : 'Create Account'}
+              </h3>
+              
+              <div className="flex border border-[#E5E5E5] rounded-[12px] p-0.5 bg-gray-50 text-[9px] font-heading font-bold uppercase tracking-wider">
+                <button
+                  type="button"
+                  onClick={() => { setIsLogin(true); setErrorMessage(null); }}
+                  className={`px-3 py-1 rounded-[6px] transition-colors cursor-pointer ${
+                    isLogin ? 'bg-[#FF6B35] text-white' : 'text-gray-500 hover:text-black'
+                  }`}
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setIsLogin(false); setErrorMessage(null); }}
+                  className={`px-3 py-1 rounded-[6px] transition-colors cursor-pointer ${
+                    !isLogin ? 'bg-[#FF6B35] text-white' : 'text-gray-500 hover:text-black'
+                  }`}
+                >
+                  Register
+                </button>
+              </div>
             </div>
-
-            {/* CREATE ACCOUNT MODE FORM */}
-            <div className={`transition-all duration-300 ease-in-out ${
-              !isLogin 
-                ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto' 
-                : 'opacity-0 scale-95 translate-y-4 pointer-events-none absolute inset-x-5 sm:inset-x-6'
-            }`}>
-              {!isLogin && (
-                <div className="space-y-3.5">
-                  {/* Header */}
-                  <div className="text-left space-y-0.5">
-                    <span className="text-[8px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Registration terminal</span>
-                    <h3 className="text-2xl font-black tracking-tight uppercase font-heading text-[#242428] leading-none">
-                      Create Account<span className="text-[#FF6B35]">.</span>
-                    </h3>
-                  </div>
-
-                  {/* Form */}
-                  <form onSubmit={handleRegisterSubmit} className="space-y-2 text-left">
-                    <Input 
-                      label="Full Name" 
-                      value={regName}
-                      onChange={(e) => setRegName(e.target.value)}
-                      placeholder="e.g. Vikram Sen"
-                      className="h-8.5 rounded-[5px] text-[11px]"
-                      required
-                    />
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <Input 
-                        label="Email Address" 
-                        type="email" 
-                        value={regEmail}
-                        onChange={(e) => setRegEmail(e.target.value)}
-                        placeholder="you@example.com"
-                        className="h-8.5 rounded-[5px] text-[11px]"
-                        required
-                      />
-                      <Input 
-                        label="Phone Number" 
-                        value={regPhone}
-                        onChange={(e) => setRegPhone(e.target.value)}
-                        placeholder="+91 99999 99999"
-                        className="h-8.5 rounded-[5px] text-[11px]"
-                        required
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="relative">
-                        <Input 
-                          label="Password" 
-                          type={showRegPassword ? 'text' : 'password'} 
-                          value={regPassword}
-                          onChange={(e) => setRegPassword(e.target.value)}
-                          placeholder="Passcode"
-                          className="h-8.5 rounded-[5px] text-[11px] pr-8"
-                          required
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowRegPassword(!showRegPassword)}
-                          className="absolute right-2 top-[26px] p-0.5 text-gray-400 hover:text-[#242428] transition-colors"
-                        >
-                          {showRegPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                        </button>
-                      </div>
-
-                      <div className="relative">
-                        <Input 
-                          label="Confirm Password" 
-                          type={showRegConfirmPassword ? 'text' : 'password'} 
-                          value={regConfirmPassword}
-                          onChange={(e) => setRegConfirmPassword(e.target.value)}
-                          placeholder="Re-enter"
-                          className="h-8.5 rounded-[5px] text-[11px] pr-8"
-                          required
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowRegConfirmPassword(!showRegConfirmPassword)}
-                          className="absolute right-2 top-[26px] p-0.5 text-gray-400 hover:text-[#242428] transition-colors"
-                        >
-                          {showRegConfirmPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Agree terms */}
-                    <label className="flex items-center space-x-2 text-[9.5px] font-medium pt-0.5 text-gray-500 hover:text-[#242428] cursor-pointer">
-                      <input 
-                        type="checkbox"
-                        checked={agreeTerms}
-                        onChange={(e) => setAgreeTerms(e.target.checked)}
-                        className="h-3.5 w-3.5 border border-[#E5E5E5] rounded-[3px] accent-[#242428] cursor-pointer"
-                        required
-                      />
-                      <span>Agree to Terms & Privacy Policy</span>
-                    </label>
-
-                    <Button
-                      type="submit"
-                      className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] font-heading text-xs font-bold uppercase tracking-widest h-9 rounded-[5px] transition-all duration-300 mt-1"
-                    >
-                      Create Account
-                    </Button>
-                  </form>
-
-                  {/* Divider */}
-                  <div className="relative flex py-0.5 items-center">
-                    <div className="flex-grow border-t border-gray-150"></div>
-                    <span className="flex-shrink mx-3 text-[8px] font-extrabold uppercase text-gray-400 font-mono tracking-widest">OR</span>
-                    <div className="flex-grow border-t border-gray-150"></div>
-                  </div>
-
-                  {/* Google OAuth (ONLY Google) */}
-                  <button 
-                    onClick={() => alert("Connecting via Google Authentication...")}
-                    className="w-full flex items-center justify-center space-x-2 border border-[#E5E5E5] hover:border-black bg-white hover:bg-gray-50 text-[#242428] font-heading text-[9px] font-bold uppercase tracking-wider h-8.5 rounded-[5px] transition-colors"
-                  >
-                    <svg className="h-3 w-3" viewBox="0 0 24 24">
-                      <path fill="#EA4335" d="M12.24 10.285V14.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.866-3.577-7.866-8s3.536-8 7.866-8c2.46 0 4.105 1.025 5.047 1.926l3.245-3.13C18.425 2.11 15.626 1 12.24 1 6.13 1 1.15 5.93 1.15 12s4.98 11 11.09 11c6.38 0 10.61-4.45 10.61-10.8 0-.727-.08-1.284-.175-1.915H12.24z"/>
-                    </svg>
-                    <span>Continue with Google</span>
-                  </button>
-
-                  {/* Footer toggle */}
-                  <div className="text-center text-[10.5px] font-medium text-gray-500 pt-0.5">
-                    <span>Already have an account? </span>
-                    <button 
-                      onClick={() => setIsLogin(true)}
-                      className="font-bold text-[#242428] hover:underline"
-                    >
-                      Login
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
+            <p className="text-xs text-gray-500 font-medium">
+              {isLogin ? 'Enter your credentials to access your LiftLink portal.' : 'Sign up today to find your ideal gym partner.'}
+            </p>
           </div>
+
+          {/* Inline Error Alert */}
+          {errorMessage && (
+            <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-[12px] text-xs flex items-center space-x-2 font-medium">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
+          {/* LOGIN FORM */}
+          {isLogin ? (
+            <form onSubmit={handleLoginSubmit} className="space-y-4 text-xs font-sans">
+              <div className="space-y-1">
+                <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Email Address</label>
+                <input 
+                  type="email" 
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  className="w-full border border-[#E5E5E5] rounded-[12px] h-10 px-3 bg-white outline-none focus:border-black font-semibold"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <div className="flex justify-between items-center">
+                  <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Password</label>
+                  <a href="#forgot" onClick={(e) => { e.preventDefault(); setErrorMessage("Password reset link sent to your registered email."); }} className="text-[9px] font-mono font-bold text-gray-500 hover:text-black">Forgot?</a>
+                </div>
+                
+                <div className="relative">
+                  <input 
+                    type={showLoginPassword ? 'text' : 'password'}
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full border border-[#E5E5E5] rounded-[12px] h-10 pl-3 pr-10 bg-white outline-none focus:border-black font-semibold"
+                  />
+                  <button 
+                    type="button"
+                    onClick={() => setShowLoginPassword(!showLoginPassword)}
+                    className="absolute right-3 top-3 text-gray-400 hover:text-black cursor-pointer"
+                  >
+                    {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <label className="flex items-center space-x-2 cursor-pointer text-gray-600">
+                  <input 
+                    type="checkbox" 
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="h-4 w-4 accent-[#FF6B35] rounded cursor-pointer" 
+                  />
+                  <span>Remember me for 30 days</span>
+                </label>
+              </div>
+
+              <button 
+                type="submit"
+                className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] font-heading text-[10px] font-bold uppercase tracking-widest h-10.5 rounded-[12px] transition-colors cursor-pointer shadow-sm"
+              >
+                Sign In to Account
+              </button>
+            </form>
+          ) : (
+            /* REGISTER FORM */
+            <form onSubmit={handleRegisterSubmit} className="space-y-3.5 text-xs font-sans">
+              <div className="space-y-1">
+                <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Full Name</label>
+                <input 
+                  type="text"
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                  placeholder="Pawan Kumar"
+                  className="w-full border border-[#E5E5E5] rounded-[12px] h-9.5 px-3 bg-white outline-none focus:border-black font-semibold"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Email Address</label>
+                  <input 
+                    type="email"
+                    value={regEmail}
+                    onChange={(e) => setRegEmail(e.target.value)}
+                    placeholder="pawan@example.com"
+                    className="w-full border border-[#E5E5E5] rounded-[12px] h-9.5 px-3 bg-white outline-none focus:border-black font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Phone Number</label>
+                  <input 
+                    type="tel"
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    className="w-full border border-[#E5E5E5] rounded-[12px] h-9.5 px-3 bg-white outline-none focus:border-black font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Password</label>
+                  <div className="relative">
+                    <input 
+                      type={showRegPassword ? 'text' : 'password'}
+                      value={regPassword}
+                      onChange={(e) => setRegPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full border border-[#E5E5E5] rounded-[12px] h-9.5 pl-3 pr-9 bg-white outline-none focus:border-black font-semibold"
+                    />
+                    <button 
+                      type="button"
+                      onClick={() => setShowRegPassword(!showRegPassword)}
+                      className="absolute right-2.5 top-2.5 text-gray-400 hover:text-black cursor-pointer"
+                    >
+                      {showRegPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Confirm Password</label>
+                  <div className="relative">
+                    <input 
+                      type={showRegConfirmPassword ? 'text' : 'password'}
+                      value={regConfirmPassword}
+                      onChange={(e) => setRegConfirmPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full border border-[#E5E5E5] rounded-[12px] h-9.5 pl-3 pr-9 bg-white outline-none focus:border-black font-semibold"
+                    />
+                    <button 
+                      type="button"
+                      onClick={() => setShowRegConfirmPassword(!showRegConfirmPassword)}
+                      className="absolute right-2.5 top-2.5 text-gray-400 hover:text-black cursor-pointer"
+                    >
+                      {showRegConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-1">
+                <label className="flex items-center space-x-2 cursor-pointer text-gray-600">
+                  <input 
+                    type="checkbox"
+                    checked={agreeTerms}
+                    onChange={(e) => setAgreeTerms(e.target.checked)}
+                    className="h-4 w-4 accent-[#FF6B35] rounded cursor-pointer" 
+                  />
+                  <span>I agree to LiftLink Terms of Service & Privacy Policy</span>
+                </label>
+              </div>
+
+              <button 
+                type="submit"
+                className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] font-heading text-[10px] font-bold uppercase tracking-widest h-10.5 rounded-[12px] transition-colors cursor-pointer shadow-sm"
+              >
+                Create LiftLink Account
+              </button>
+            </form>
+          )}
 
         </div>
 
