@@ -73,7 +73,7 @@ export const PublicLayout = () => {
                 <Link to="/login">
                   <Button variant="ghost" size="sm">Login</Button>
                 </Link>
-                <Link to="/register">
+                <Link to="/login">
                   <Button variant="primary" size="sm" icon={<ArrowRight className="h-4 w-4" />} iconPosition="right">
                     Join Now
                   </Button>
@@ -145,7 +145,7 @@ export const PublicLayout = () => {
                   <Link to="/login" className="w-full" onClick={() => setMobileMenuOpen(false)}>
                     <Button variant="outline" className="w-full">Login</Button>
                   </Link>
-                  <Link to="/register" className="w-full" onClick={() => setMobileMenuOpen(false)}>
+                  <Link to="/login" className="w-full" onClick={() => setMobileMenuOpen(false)}>
                     <Button variant="primary" className="w-full">Join Now</Button>
                   </Link>
                 </div>
