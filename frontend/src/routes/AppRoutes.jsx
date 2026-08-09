@@ -88,11 +88,9 @@ export const AppRoutes = () => {
     <Suspense fallback={<SuspenseLoader />}>
       <Routes>
         
-        {/* DEFAULT ROUTE: SIGN IN / LOGIN PAGE */}
-        <Route path="/" element={<LoginPage />} />
-
         {/* PUBLIC PAGES (PublicLayout) */}
         <Route element={<PublicLayout />}>
+          <Route path="/" element={<LandingPage />} />
           <Route path="/landing" element={<LandingPage />} />
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/gyms" element={<GymsPage />} />
@@ -226,8 +224,8 @@ export const AppRoutes = () => {
           <Route path="settings" element={<AdminSettings />} />
         </Route>
 
-        {/* CATCH-ALL ROUTE (UNKNOWN ROUTES REDIRECT TO LOGIN) */}
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        {/* CATCH-ALL ROUTE */}
+        <Route path="*" element={<NotFoundPage />} />
 
       </Routes>
     </Suspense>
