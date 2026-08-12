@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Sparkles, 
@@ -14,6 +14,7 @@ import {
   CheckCircle,
   X
 } from 'lucide-react';
+import partnerService from '../../services/partnerService';
 
 export const PartnerMatching = () => {
   const navigate = useNavigate();
@@ -28,43 +29,77 @@ export const PartnerMatching = () => {
   // Loading & Empty States simulators
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isEmptyState, setIsEmptyState] = useState(false);
-
-  // Modals & Toast State
   const [toastMessage, setToastMessage] = useState(null);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+
+  // Dynamic state from backend
+  const [partners, setPartners] = useState([]);
+  const [connections, setConnections] = useState([]);
 
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Connection list state
-  const [connections, setConnections] = useState([
-    { id: 1, name: 'Rohan Mehta', status: 'Accepted', time: '10m ago', img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80' },
-    { id: 2, name: 'Priya Verma', status: 'Pending', time: '1h ago', img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&h=120&q=80' },
-    { id: 3, name: 'Vikram Kapoor', status: 'Rejected', time: '1d ago', img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80' }
-  ]);
+  // Load partner matches and connections from backend
+  const fetchData = async () => {
+    try {
+      setIsRefreshing(true);
+      const [matchesRes, partnersRes] = await Promise.all([
+        partnerService.getPartnerMatches({ goal, distance, time, gender }),
+        partnerService.getUserPartners()
+      ]);
+
+      if (matchesRes.success && matchesRes.data) {
+        setPartners(matchesRes.data);
+      }
+
+      if (partnersRes.success && partnersRes.data) {
+        setConnections(partnersRes.data);
+      }
+    } catch (err) {
+      console.error('Failed to load partner matches:', err);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const handleRefreshMatches = () => {
-    setIsRefreshing(true);
-    setTimeout(() => {
-      setIsRefreshing(false);
-      setIsEmptyState(prev => !prev);
-      showToast('AI partner recommendation list updated!');
-    }, 850);
+    fetchData();
+    showToast('AI partner recommendation list updated!');
   };
 
-  const handleSendRequest = (name) => {
-    showToast(`Matching request sent to ${name}!`);
-    const newConn = {
-      id: Date.now(),
-      name,
-      status: 'Pending',
-      time: 'Just now',
-      img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80'
-    };
-    setConnections([newConn, ...connections]);
+  const handleSendRequest = async (partnerId, name) => {
+    try {
+      const res = await partnerService.sendMatchRequest(partnerId);
+      if (res.success) {
+        showToast(`Matching request sent to ${name}!`);
+        fetchData();
+      }
+    } catch (err) {
+      console.error('Send match request failed:', err);
+      showToast('Error sending partner request.');
+    }
   };
+
+  const handleRespondRequest = async (requestId, status) => {
+    try {
+      const res = await partnerService.respondToRequest(requestId, status);
+      if (res.success) {
+        showToast(`Partner request ${status}!`);
+        fetchData();
+      }
+    } catch (err) {
+      console.error('Respond request failed:', err);
+    }
+  };
+
+  const bestMatch = partners[0];
+  const otherPartners = partners.slice(1);
 
   return (
     <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-12">
@@ -180,7 +215,7 @@ export const PartnerMatching = () => {
           <div className="h-10 w-10 border-4 border-gray-200 border-t-[#FF6B35] rounded-full animate-spin" />
           <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 font-mono">Syncing AI recommendations...</span>
         </div>
-      ) : isEmptyState ? (
+      ) : partners.length === 0 ? (
         <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-12 text-center shadow-sm max-w-lg mx-auto space-y-6">
           <div className="h-20 w-20 rounded-full bg-gray-50 border-2 border-dashed border-[#E5E5E5] flex items-center justify-center mx-auto text-3xl">
             🔍
@@ -192,7 +227,7 @@ export const PartnerMatching = () => {
             </p>
           </div>
           <button 
-            onClick={() => { setIsEmptyState(false); }}
+            onClick={fetchData}
             className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] font-heading text-[10px] font-bold uppercase tracking-widest px-6 py-3 rounded-[12px] transition-colors cursor-pointer"
           >
             Reset Filters
@@ -205,296 +240,201 @@ export const PartnerMatching = () => {
           <div className="lg:col-span-8 space-y-8">
             
             {/* FEATURED BEST MATCH RECOMMENDATION */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm text-left relative overflow-hidden">
-              <div className="flex justify-between items-center mb-6 relative z-10">
-                <div className="flex items-center space-x-2 text-white font-mono text-[9px] font-extrabold uppercase tracking-widest bg-[#FF6B35] px-3.5 py-1.5 rounded-[6px]">
-                  <Sparkles className="h-3.5 w-3.5 text-white animate-pulse" />
-                  <span>Best Match For You</span>
-                </div>
-                <div className="text-xs text-gray-400 font-bold flex items-center space-x-1.5">
-                  <ShieldCheck className="h-4.5 w-4.5 text-emerald-600" />
-                  <span className="uppercase text-[9px] font-mono tracking-wider font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[4px] border border-emerald-200">Verified User</span>
-                </div>
-              </div>
-
-              <div className="flex flex-col md:flex-row gap-6 relative z-10">
-                <div className="w-full md:w-2/5 shrink-0 relative overflow-hidden rounded-[12px] border border-[#E5E5E5] aspect-[4/3] md:aspect-auto md:h-64">
-                  <img 
-                    src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80" 
-                    alt="Best Match Profile" 
-                    className="h-full w-full object-cover" 
-                  />
-                  <div className="absolute bottom-3 left-3 bg-[#242428]/80 text-white px-3 py-1.5 rounded-[6px] text-[10px] font-bold font-mono border border-white/10">
-                    1.2 KM AWAY
+            {bestMatch && (
+              <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm text-left relative overflow-hidden">
+                <div className="flex justify-between items-center mb-6 relative z-10">
+                  <div className="flex items-center space-x-2 text-white font-mono text-[9px] font-extrabold uppercase tracking-widest bg-[#FF6B35] px-3.5 py-1.5 rounded-[6px]">
+                    <Sparkles className="h-3.5 w-3.5 text-white animate-pulse" />
+                    <span>Best Match For You</span>
+                  </div>
+                  <div className="text-xs text-gray-400 font-bold flex items-center space-x-1.5">
+                    <ShieldCheck className="h-4.5 w-4.5 text-emerald-600" />
+                    <span className="uppercase text-[9px] font-mono tracking-wider font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[4px] border border-emerald-200">Verified User</span>
                   </div>
                 </div>
 
-                <div className="flex-grow flex flex-col justify-between space-y-4">
-                  <div className="space-y-3">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h3 className="text-3xl font-black uppercase font-heading text-[#242428] leading-none">Aryan Kumar, 25</h3>
-                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest font-mono mt-1">Delhi, IN</p>
+                <div className="flex flex-col md:flex-row gap-6 relative z-10">
+                  <div className="w-full md:w-2/5 shrink-0 relative overflow-hidden rounded-[12px] border border-[#E5E5E5] aspect-[4/3] md:aspect-auto md:h-64">
+                    <img 
+                      src={bestMatch.avatar || 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80'} 
+                      alt={bestMatch.name} 
+                      className="h-full w-full object-cover" 
+                    />
+                    <div className="absolute bottom-3 left-3 bg-[#242428]/80 text-white px-3 py-1.5 rounded-[6px] text-[10px] font-bold font-mono border border-white/10">
+                      {typeof bestMatch.location === 'object' ? bestMatch.location.city || 'Delhi' : bestMatch.location || 'Delhi'}
+                    </div>
+                  </div>
+
+                  <div className="flex-grow flex flex-col justify-between space-y-4">
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h3 className="text-3xl font-black uppercase font-heading text-[#242428] leading-none">{bestMatch.name}, {bestMatch.age || 24}</h3>
+                          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest font-mono mt-1">
+                            {typeof bestMatch.location === 'object' ? bestMatch.location.city || 'India' : bestMatch.location || 'India'}
+                          </p>
+                        </div>
+                        
+                        <div className="relative h-14 w-14 flex items-center justify-center shrink-0">
+                          <svg className="w-full h-full transform -rotate-90">
+                            <circle cx="28" cy="28" r="24" strokeWidth="4" stroke="#E5E5E5" fill="transparent" />
+                            <circle cx="28" cy="28" r="24" strokeWidth="4" stroke="#FF6B35" fill="transparent" strokeDasharray="150.7" strokeDashoffset="6" />
+                          </svg>
+                          <div className="absolute flex flex-col items-center">
+                            <span className="text-xs font-black text-[#242428]">{bestMatch.matchScore || 96}%</span>
+                          </div>
+                        </div>
                       </div>
-                      
-                      <div className="relative h-14 w-14 flex items-center justify-center shrink-0">
-                        <svg className="w-full h-full transform -rotate-90">
-                          <circle cx="28" cy="28" r="24" strokeWidth="4" stroke="#E5E5E5" fill="transparent" />
-                          <circle cx="28" cy="28" r="24" strokeWidth="4" stroke="#FF6B35" fill="transparent" strokeDasharray="150.7" strokeDashoffset="6" />
-                        </svg>
-                        <div className="absolute flex flex-col items-center">
-                          <span className="text-xs font-black text-[#242428]">96%</span>
+
+                      <div className="space-y-2 border-t border-b border-gray-100 py-3 text-xs">
+                        <div className="flex items-center space-x-2 text-gray-700">
+                          <Target className="h-4 w-4 text-[#FF6B35] shrink-0" />
+                          <span className="font-semibold">Goal: {Array.isArray(bestMatch.fitnessGoals) ? bestMatch.fitnessGoals.join(', ') : 'Strength & Fitness'}</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-gray-700">
+                          <Clock className="h-4 w-4 text-[#FF6B35] shrink-0" />
+                          <span className="font-semibold">Level: {bestMatch.fitnessLevel || 'Intermediate'}</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-xs font-sans text-gray-600">
-                      <div className="flex items-center space-x-2">
-                        <Target className="h-3.5 w-3.5 text-[#FF6B35]" />
-                        <span><strong>Goal:</strong> Muscle Gain</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Clock className="h-3.5 w-3.5 text-gray-400" />
-                        <span><strong>Time:</strong> Evening (7 PM)</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <MapPin className="h-3.5 w-3.5 text-gray-400" />
-                        <span><strong>Gym:</strong> Gold's Gym, Okhla</span>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Star className="h-3.5 w-3.5 text-amber-500" />
-                        <span><strong>Level:</strong> Intermediate</span>
-                      </div>
+                    <div className="flex gap-3 pt-2">
+                      <button 
+                        onClick={() => navigate(`/user/partner/${bestMatch._id}`)}
+                        className="flex-grow bg-[#242428] hover:bg-black text-white py-3 rounded-[12px] font-heading text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                      >
+                        View Full Profile
+                      </button>
+
+                      <button 
+                        onClick={() => handleSendRequest(bestMatch._id, bestMatch.name)}
+                        disabled={bestMatch.requestStatus !== 'none'}
+                        className={`px-6 py-3 rounded-[12px] font-heading text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                          bestMatch.requestStatus !== 'none'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
+                            : 'bg-[#FF6B35] hover:bg-[#E85C27] text-white'
+                        }`}
+                      >
+                        {bestMatch.requestStatus !== 'none' ? bestMatch.requestStatus.toUpperCase() : 'CONNECT'}
+                      </button>
                     </div>
-
-                    <div className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider font-mono">
-                      Languages: English, Hindi
-                    </div>
-                  </div>
-
-                  <div className="p-3 bg-gray-50 border border-[#E5E5E5] rounded-[12px] flex items-start space-x-2.5 text-xs text-gray-600">
-                    <Info className="h-4.5 w-4.5 text-[#FF6B35] shrink-0 mt-0.5" />
-                    <p className="leading-relaxed">
-                      "Both of you work out in the evening, have the same muscle gain goal and visit the same gym."
-                    </p>
-                  </div>
-
-                  <div className="flex space-x-3 text-[10px] font-heading font-bold uppercase tracking-widest pt-1">
-                    <button 
-                      onClick={() => navigate('/user/partner-profile')}
-                      className="w-1/2 border border-[#E5E5E5] hover:border-black text-[#242428] h-10.5 rounded-[12px] transition-colors cursor-pointer bg-white"
-                    >
-                      View Profile
-                    </button>
-                    <button 
-                      onClick={() => handleSendRequest('Aryan Kumar')}
-                      className="w-1/2 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-10.5 rounded-[12px] transition-colors cursor-pointer"
-                    >
-                      Send Request
-                    </button>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
 
-            {/* SUGGESTED MATCHES LIST */}
+            {/* OTHER MATCHES GRID */}
             <div className="space-y-4 text-left">
-              <h4 className="text-xl font-heading font-black tracking-widest text-[#242428] uppercase">Suggested Workout Partners</h4>
+              <h3 className="text-xl font-bold uppercase font-heading text-[#242428] tracking-tight">Other Matches</h3>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[
-                  { name: 'Kunal Sen', age: 26, dist: '2.5 km', goal: 'Strength Training', score: '91%', img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80' },
-                  { name: 'Riya Gupta', age: 23, dist: '3.1 km', goal: 'Cardio Workout', score: '88%', img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80' }
-                ].map((sug, idx) => (
-                  <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[12px] overflow-hidden flex shadow-sm hover:border-[#242428] transition-colors group">
-                    <div className="w-1/3 relative overflow-hidden">
-                      <img src={sug.img} alt={sug.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    </div>
-                    <div className="w-2/3 p-4 flex flex-col justify-between text-xs font-sans">
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-start">
-                          <div>
-                            <div className="font-bold text-[#242428] text-sm leading-tight">{sug.name}, {sug.age}</div>
-                            <div className="text-[9.5px] text-gray-400 flex items-center space-x-1 mt-0.5">
-                              <MapPin className="h-3 w-3" />
-                              <span>{sug.dist} away</span>
-                            </div>
-                          </div>
-                          
-                          <span className="bg-[#FF6B35] text-white font-mono text-[8px] font-extrabold px-1.5 py-0.5 rounded-[4px] shrink-0">
-                            {sug.score} MATCH
+                {otherPartners.map((item) => (
+                  <div key={item._id} className="bg-white border border-[#E5E5E5] rounded-[12px] p-4 shadow-sm hover:border-black transition-colors flex flex-col justify-between space-y-4">
+                    <div className="flex items-start justify-between space-x-3">
+                      <div className="flex items-center space-x-3">
+                        <img 
+                          src={item.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150&q=80'} 
+                          alt={item.name} 
+                          className="h-12 w-12 rounded-full object-cover border border-[#E5E5E5]" 
+                        />
+                        <div>
+                          <h4 className="font-bold text-sm text-[#242428]">{item.name}</h4>
+                          <span className="text-[10px] text-gray-400 font-mono">
+                            {typeof item.location === 'object' ? item.location.city || 'Delhi' : item.location || 'Delhi'}
                           </span>
                         </div>
-                        <div className="text-gray-500 text-[10px]">
-                          <strong>Goal:</strong> {sug.goal}
-                        </div>
                       </div>
 
-                      <div className="flex space-x-2 pt-2 text-[9px] font-heading font-bold uppercase tracking-wider">
-                        <button 
-                          onClick={() => navigate('/user/partner-profile')}
-                          className="w-1/2 border border-[#E5E5E5] hover:border-black text-[#242428] h-8 rounded-[12px] transition-colors cursor-pointer bg-white"
-                        >
-                          View
-                        </button>
-                        <button 
-                          onClick={() => handleSendRequest(sug.name)}
-                          className="w-1/2 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-8 rounded-[12px] transition-colors cursor-pointer"
-                        >
-                          Connect
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* MATCH INSIGHTS SEGMENT */}
-            <div className="space-y-4 text-left">
-              <h4 className="text-xl font-heading font-black tracking-widest text-[#242428] uppercase">Compatibility Insights</h4>
-              
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-left font-sans text-xs">
-                {[
-                  { title: 'Same Gym', val: '4 Partners', sub: 'Alpha Gym branches', badge: 'bg-[#FF6B35]' },
-                  { title: 'Same Workout Time', val: '8 Partners', sub: 'Evening schedules', badge: 'bg-indigo-500' },
-                  { title: 'Same Goal', val: '12 Partners', sub: 'Strength/Muscle build', badge: 'bg-emerald-500' },
-                  { title: 'Nearby Location', val: '15 Partners', sub: 'Within 5 km range', badge: 'bg-amber-500' }
-                ].map((ins, idx) => (
-                  <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[12px] p-4 shadow-sm hover:border-[#242428] transition-colors flex flex-col justify-between h-28">
-                    <div className="flex justify-between items-center">
-                      <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">{ins.title}</span>
-                      <span className={`h-2 w-2 rounded-full ${ins.badge}`} />
-                    </div>
-                    <div>
-                      <div className="text-lg font-bold text-[#242428]">{ins.val}</div>
-                      <div className="text-[9.5px] text-gray-400 mt-0.5">{ins.sub}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-          </div>
-
-          {/* RIGHT PANEL */}
-          <div className="lg:col-span-4 space-y-8">
-            
-            {/* RECENT CONNECTIONS PANEL */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 text-left shadow-sm">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block mb-4">Recent Connections</span>
-              
-              <div className="space-y-3.5 font-sans">
-                {connections.map((conn) => {
-                  const isAccepted = conn.status === 'Accepted';
-                  const isPending = conn.status === 'Pending';
-                  
-                  return (
-                    <div key={conn.id} className="flex items-center justify-between p-2 rounded-[12px] hover:bg-gray-50 transition-colors">
-                      <div className="flex items-center space-x-3">
-                        <img src={conn.img} alt={conn.name} className="h-9 w-9 rounded-full object-cover border border-[#E5E5E5]" />
-                        <div className="space-y-0.5 text-xs">
-                          <div className="font-bold text-[#242428]">{conn.name}</div>
-                          <div className="text-[9px] text-gray-400 font-mono">{conn.time}</div>
-                        </div>
-                      </div>
-                      
-                      <span className={`font-mono text-[8px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-[4px] ${
-                        isAccepted ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
-                        isPending ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-red-50 text-red-700 border border-red-200'
-                      }`}>
-                        {conn.status}
+                      <span className="bg-[#FF6B35]/10 text-[#FF6B35] font-mono text-[9px] font-extrabold px-2 py-0.5 rounded-[4px]">
+                        {item.matchScore}% MATCH
                       </span>
                     </div>
-                  );
-                })}
-              </div>
-            </div>
 
-            {/* SAFETY & GUIDELINES CONTAINER */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 text-left shadow-sm space-y-4 font-sans">
-              <div className="flex items-center space-x-2 text-[10px] font-extrabold uppercase tracking-widest text-[#242428] font-mono border-b border-gray-100 pb-3">
-                <ShieldCheck className="h-4.5 w-4.5 text-emerald-600 fill-emerald-50" />
-                <span>Safety & Verification</span>
-              </div>
+                    <div className="text-xs text-gray-600 space-y-1">
+                      <div className="font-semibold">Goal: {Array.isArray(item.fitnessGoals) ? item.fitnessGoals.join(', ') : 'Fitness'}</div>
+                      <div className="text-[10px] text-gray-400">Level: {item.fitnessLevel || 'Intermediate'}</div>
+                    </div>
 
-              <div className="space-y-3 text-xs text-gray-600">
-                <div className="flex items-start space-x-2.5">
-                  <div className="h-4.5 w-4.5 bg-emerald-50 text-emerald-700 rounded flex items-center justify-center shrink-0 font-bold text-[9px]">✓</div>
-                  <p className="leading-relaxed">
-                    <strong className="text-[#242428]">Background Verified:</strong> All matches with a verified badge have linked mobile credentials.
-                  </p>
-                </div>
+                    <div className="flex gap-2 pt-2 border-t border-gray-100">
+                      <button 
+                        onClick={() => navigate(`/user/partner/${item._id}`)}
+                        className="flex-grow border border-[#E5E5E5] hover:border-black text-[#242428] py-2 rounded-[8px] font-heading text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                      >
+                        Profile
+                      </button>
 
-                <div className="flex items-start space-x-2.5">
-                  <div className="h-4.5 w-4.5 bg-gray-50 text-[#242428] rounded flex items-center justify-center shrink-0 font-bold text-[9px]">ℹ</div>
-                  <p className="leading-relaxed">
-                    Review our safety rules before meeting partners offline.
-                  </p>
-                </div>
-
-                <div className="border-t border-gray-100 pt-3 flex justify-between items-center">
-                  <span className="text-[10px] text-gray-400 font-medium">Uncomfortable?</span>
-                  <button 
-                    onClick={() => setIsReportModalOpen(true)}
-                    className="text-[9px] font-extrabold uppercase tracking-wider text-red-600 hover:underline flex items-center space-x-1 cursor-pointer"
-                  >
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                    <span>Report User</span>
-                  </button>
-                </div>
+                      <button 
+                        onClick={() => handleSendRequest(item._id, item.name)}
+                        disabled={item.requestStatus !== 'none'}
+                        className={`px-4 py-2 rounded-[8px] font-heading text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                          item.requestStatus !== 'none'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-[#FF6B35] hover:bg-[#E85C27] text-white'
+                        }`}
+                      >
+                        {item.requestStatus !== 'none' ? item.requestStatus.toUpperCase() : 'CONNECT'}
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
           </div>
 
-        </div>
-      )}
+          {/* RIGHT PANEL: CONNECTIONS HISTORY */}
+          <div className="lg:col-span-4 space-y-8 text-left">
+            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm space-y-4">
+              <h3 className="text-lg font-bold uppercase font-heading text-[#242428] tracking-tight">Partner Requests ({connections.length})</h3>
 
-      {/* REPORT USER MODAL */}
-      {isReportModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setIsReportModalOpen(false)} />
-          
-          <div className="bg-white border border-[#E5E5E5] rounded-[12px] max-w-md w-full p-6 relative z-10 shadow-lg text-left space-y-4 animate-in fade-in zoom-in-95 duration-200 font-sans">
-            <div className="flex justify-between items-center border-b border-gray-150 pb-3">
-              <div>
-                <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-red-600 block">Trust & Safety Report</span>
-                <h3 className="text-xl font-black font-heading uppercase text-[#242428] leading-none">Report Account Violation</h3>
-              </div>
-              <button 
-                onClick={() => setIsReportModalOpen(false)}
-                className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black transition-colors cursor-pointer"
-              >
-                <X className="h-4.5 w-4.5" />
-              </button>
+              {connections.length === 0 ? (
+                <p className="text-xs text-gray-400 italic">No partner requests yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {connections.map((c) => {
+                    const partner = c.partner || {};
+                    return (
+                      <div key={c._id} className="p-3 rounded-[12px] border border-[#E5E5E5] bg-[#F9F9F9] space-y-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-2">
+                            <img src={partner.avatar || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80'} alt={partner.name} className="h-8 w-8 rounded-full object-cover" />
+                            <div>
+                              <div className="font-bold text-xs text-[#242428]">{partner.name || 'Partner'}</div>
+                              <div className="text-[9px] text-gray-400 font-mono">{c.direction} request</div>
+                            </div>
+                          </div>
+
+                          <span className={`text-[9px] font-mono font-extrabold uppercase px-2 py-0.5 rounded-[4px] ${
+                            c.status === 'accepted' ? 'bg-emerald-100 text-emerald-700' : c.status === 'rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'
+                          }`}>
+                            {c.status}
+                          </span>
+                        </div>
+
+                        {c.status === 'pending' && c.direction === 'incoming' && (
+                          <div className="flex gap-2 pt-1">
+                            <button 
+                              onClick={() => handleRespondRequest(c._id, 'accepted')}
+                              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1 rounded-[6px] text-[10px] font-bold font-heading uppercase cursor-pointer"
+                            >
+                              Accept
+                            </button>
+                            <button 
+                              onClick={() => handleRespondRequest(c._id, 'rejected')}
+                              className="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-1 rounded-[6px] text-[10px] font-bold font-heading uppercase cursor-pointer"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-
-            <div className="space-y-3 text-xs">
-              <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Violation Reason</label>
-              <select className="w-full border border-[#E5E5E5] rounded-[12px] h-10 px-3 bg-white outline-none focus:border-black font-semibold cursor-pointer">
-                <option>Inappropriate Behavior / Harassment</option>
-                <option>Fake Profile / Impersonation</option>
-                <option>Spam or Unsolicited Commercial Messages</option>
-              </select>
-
-              <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Additional Notes</label>
-              <textarea 
-                placeholder="Describe the incident..." 
-                className="w-full border border-[#E5E5E5] rounded-[12px] p-3 h-20 bg-white outline-none focus:border-black"
-              />
-            </div>
-
-            <button
-              onClick={() => {
-                setIsReportModalOpen(false);
-                showToast("Report submitted to LiftLink Trust & Safety team.");
-              }}
-              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] uppercase font-bold tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
-            >
-              Submit Safety Report
-            </button>
           </div>
+
         </div>
       )}
 

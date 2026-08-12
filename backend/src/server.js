@@ -18,10 +18,9 @@ const PORT = process.env.PORT || 5000;
 const server = http.createServer(app);
 
 // Initialize Websockets helper
-// const { initSocket } = require('./socket/socket');
-// initSocket(server);
+const { initSocket } = require('./socket/socket');
+initSocket(server);
 
 server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
-

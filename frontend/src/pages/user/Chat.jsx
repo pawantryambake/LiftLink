@@ -15,12 +15,17 @@ import {
   X
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import chatService from '../../services/chatService';
+import { useAuth } from '../../context/AuthContext';
 
 export const Chat = () => {
   const navigate = useNavigate();
+  const { user: currentUser } = useAuth();
 
   // Chat States
-  const [activeChatId, setActiveChatId] = useState(1);
+  const [conversations, setConversations] = useState([]);
+  const [activeChatId, setActiveChatId] = useState(null);
+  const [messages, setMessages] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
   const [messageText, setMessageText] = useState('');
@@ -29,6 +34,7 @@ export const Chat = () => {
   const [toastMessage, setToastMessage] = useState(null);
   const [isCallModalOpen, setIsCallModalOpen] = useState(false);
   const [callType, setCallType] = useState('voice');
+  const [loading, setLoading] = useState(true);
 
   const messagesEndRef = useRef(null);
 
@@ -37,72 +43,55 @@ export const Chat = () => {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Mock Conversations list
-  const [conversations, setConversations] = useState([
-    {
-      id: 1,
-      name: 'Aryan Kumar',
-      verified: true,
-      type: 'partner',
-      avatar: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&w=150&h=150&q=80',
-      lastMessage: 'Let\'s smash that hypertrophy push day at 6:30 PM.',
-      time: '12:45 PM',
-      unread: 2,
-      online: true,
-      goal: 'Hypertrophy & Powerlifting',
-      gym: 'Alpha Power Fitness',
-      mutualFriends: 4,
-      timePreference: '06:30 PM',
-      sharedChallenges: 2,
-      messages: [
-        { id: 1, sender: 'them', text: 'Hey Pawan! Did you check out the new barbell platform logs?', time: '11:20 AM', type: 'text' },
-        { id: 2, sender: 'me', text: 'Yeah, looks incredible. Are we hitting the push day volume today?', time: '11:22 AM', type: 'text' },
-        { id: 3, sender: 'them', text: 'Workout invitation attached.', time: '12:40 PM', type: 'invite', invitation: { title: 'Hypertrophy Push Day A', location: 'Alpha Power Fitness', time: 'Today, 6:30 PM' } },
-        { id: 4, sender: 'them', text: 'Let\'s smash that hypertrophy push day at 6:30 PM.', time: '12:45 PM', type: 'text' }
-      ]
-    },
-    {
-      id: 2,
-      name: 'Coach Ananya Sen',
-      verified: true,
-      type: 'trainer',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&h=150&q=80',
-      lastMessage: 'Awesome split. Remember to focus on recovery yoga.',
-      time: 'Yesterday',
-      unread: 0,
-      online: false,
-      goal: 'Yoga, Balance & Pilates',
-      gym: 'Ozone Gym, Saket',
-      mutualFriends: 1,
-      timePreference: '08:00 AM',
-      sharedChallenges: 1,
-      messages: [
-        { id: 1, sender: 'them', text: 'Pawan, your yoga stretching intervals are logged.', time: '04:10 PM', type: 'text' },
-        { id: 2, sender: 'them', text: 'Awesome split. Remember to focus on recovery yoga.', time: '04:12 PM', type: 'text' }
-      ]
-    },
-    {
-      id: 3,
-      name: 'Alpha Power Fitness',
-      verified: true,
-      type: 'gym',
-      avatar: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=150&h=150&q=80',
-      lastMessage: 'Your membership check-in slot is approved.',
-      time: '2 days ago',
-      unread: 0,
-      online: true,
-      goal: 'Gym Center',
-      gym: 'Okhla Phase 3',
-      mutualFriends: 12,
-      timePreference: '24 Hours',
-      sharedChallenges: 5,
-      messages: [
-        { id: 1, sender: 'them', text: 'Your membership check-in slot is approved.', time: '10:00 AM', type: 'text' }
-      ]
+  // 1. Load conversations from backend
+  const fetchConversations = async () => {
+    try {
+      setLoading(true);
+      const res = await chatService.getConversations();
+      if (res.success && res.data) {
+        setConversations(res.data);
+        if (res.data.length > 0 && !activeChatId) {
+          setActiveChatId(res.data[0]._id);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to load conversations:', err);
+    } finally {
+      setLoading(false);
     }
-  ]);
+  };
 
-  const activeChat = conversations.find(c => c.id === activeChatId) || conversations[0];
+  useEffect(() => {
+    fetchConversations();
+  }, []);
+
+  // 2. Load messages when activeChatId changes
+  useEffect(() => {
+    if (!activeChatId) return;
+
+    const fetchMessages = async () => {
+      try {
+        const res = await chatService.getMessages(activeChatId);
+        if (res.success && res.data) {
+          setMessages(res.data);
+        }
+      } catch (err) {
+        console.error('Failed to load messages:', err);
+      }
+    };
+
+    fetchMessages();
+  }, [activeChatId]);
+
+  // Current active conversation object
+  const activeChat = conversations.find(c => c._id === activeChatId) || conversations[0];
+  const activePartner = activeChat?.partner || {
+    name: 'Aryan Kumar',
+    verified: true,
+    avatar: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&w=150&h=150&q=80',
+    fitnessGoals: ['Hypertrophy & Powerlifting'],
+    location: { city: 'Alpha Power Fitness' }
+  };
 
   // Scroll to bottom helper
   const scrollToBottom = () => {
@@ -111,57 +100,36 @@ export const Chat = () => {
 
   useEffect(() => {
     scrollToBottom();
-  }, [activeChat.messages, isTyping]);
+  }, [messages, isTyping]);
 
-  const handleSendMessage = (e) => {
+  const handleSendMessage = async (e) => {
     e.preventDefault();
     if (!messageText.trim()) return;
 
-    const newMsg = {
-      id: Date.now(),
-      sender: 'me',
-      text: messageText,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      type: 'text'
-    };
-
-    setConversations(prev => prev.map(chat => {
-      if (chat.id === activeChatId) {
-        return {
-          ...chat,
-          lastMessage: messageText,
-          unread: 0,
-          messages: [...chat.messages, newMsg]
-        };
-      }
-      return chat;
-    }));
-
+    const content = messageText.trim();
     setMessageText('');
 
-    // Trigger typing simulation reply
-    setIsTyping(true);
-    setTimeout(() => {
-      setIsTyping(false);
-      const replyMsg = {
-        id: Date.now() + 1,
-        sender: 'them',
-        text: 'Awesome, logged! Let\'s lock it in.',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        type: 'text'
-      };
+    try {
+      const res = await chatService.sendMessage({
+        conversationId: activeChatId,
+        recipientId: activePartner?._id,
+        content
+      });
 
-      setConversations(prev => prev.map(chat => {
-        if (chat.id === activeChatId) {
-          return {
-            ...chat,
-            lastMessage: replyMsg.text,
-            messages: [...chat.messages, replyMsg]
-          };
-        }
-        return chat;
-      }));
-    }, 2000);
+      if (res.success && res.data) {
+        setMessages(prev => [...prev, res.data]);
+        // Update last message in local list
+        setConversations(prev => prev.map(c => {
+          if (c._id === activeChatId) {
+            return { ...c, lastMessage: { content, sender: { name: currentUser?.name } } };
+          }
+          return c;
+        }));
+      }
+    } catch (err) {
+      console.error('Send message failed:', err);
+      showToast('Failed to send message.');
+    }
   };
 
   const handleStartCall = (type) => {
@@ -171,8 +139,9 @@ export const Chat = () => {
 
   // Filter conversations
   const filteredConversations = conversations.filter(c => {
-    const matchesSearch = c.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesFilter = activeFilter === 'all' || c.type === activeFilter;
+    const name = c.partner?.name || 'User';
+    const matchesSearch = name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesFilter = activeFilter === 'all' || (c.partner?.role === activeFilter);
     return matchesSearch && matchesFilter;
   });
 
@@ -223,9 +192,9 @@ export const Chat = () => {
           <div className="flex px-4 py-3 bg-white space-x-1.5 border-b border-gray-100 overflow-x-auto text-[9px] font-heading font-bold uppercase tracking-wider shrink-0">
             {[
               { id: 'all', label: 'All' },
-              { id: 'partner', label: 'Partners' },
+              { id: 'user', label: 'Partners' },
               { id: 'trainer', label: 'Trainers' },
-              { id: 'gym', label: 'Gyms' }
+              { id: 'gymOwner', label: 'Gyms' }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -243,45 +212,60 @@ export const Chat = () => {
 
           {/* Recents list */}
           <div className="flex-grow overflow-y-auto p-2 space-y-1 bg-white">
-            {filteredConversations.map(chat => (
-              <div
-                key={chat.id}
-                onClick={() => {
-                  setActiveChatId(chat.id);
-                  setShowMobileConversation(true);
-                  setConversations(prev => prev.map(c => c.id === chat.id ? { ...c, unread: 0 } : c));
-                }}
-                className={`p-3 rounded-[12px] flex items-center justify-between gap-3 cursor-pointer transition-colors ${
-                  activeChatId === chat.id ? 'bg-gray-100 border border-[#E5E5E5]' : 'hover:bg-gray-50'
-                }`}
-              >
-                <div className="flex items-center space-x-3 text-left">
-                  <div className="relative shrink-0">
-                    <img src={chat.avatar} alt={chat.name} className="h-10 w-10 rounded-full object-cover border border-[#E5E5E5]" />
-                    {chat.online && (
-                      <span className="absolute bottom-0 right-0 h-3 w-3 bg-emerald-500 rounded-full border-2 border-white" />
-                    )}
-                  </div>
+            {loading ? (
+              <div className="p-8 text-center text-xs text-gray-400">Loading conversations...</div>
+            ) : filteredConversations.length === 0 ? (
+              <div className="p-8 text-center text-xs text-gray-400">No active conversations. Start matching to chat!</div>
+            ) : (
+              filteredConversations.map(chat => {
+                const partner = chat.partner || {};
+                const isSelected = activeChatId === chat._id;
+                return (
+                  <div
+                    key={chat._id}
+                    onClick={() => {
+                      setActiveChatId(chat._id);
+                      setShowMobileConversation(true);
+                    }}
+                    className={`p-3 rounded-[12px] flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                      isSelected ? 'bg-gray-100 border border-[#E5E5E5]' : 'hover:bg-gray-50'
+                    }`}
+                  >
+                    <div className="flex items-center space-x-3 text-left">
+                      <div className="relative shrink-0">
+                        <img 
+                          src={partner.avatar || 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&w=150&h=150&q=80'} 
+                          alt={partner.name || 'User'} 
+                          className="h-10 w-10 rounded-full object-cover border border-[#E5E5E5]" 
+                        />
+                        <span className="absolute bottom-0 right-0 h-3 w-3 bg-emerald-500 rounded-full border-2 border-white" />
+                      </div>
 
-                  <div className="space-y-0.5 max-w-[160px] text-xs">
-                    <div className="flex items-center space-x-1 font-bold text-[#242428]">
-                      <span className="truncate">{chat.name}</span>
-                      {chat.verified && <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />}
+                      <div className="space-y-0.5 max-w-[160px] text-xs">
+                        <div className="flex items-center space-x-1 font-bold text-[#242428]">
+                          <span className="truncate">{partner.name || 'User'}</span>
+                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                        </div>
+                        <p className="text-[10px] text-gray-400 truncate leading-tight">
+                          {chat.lastMessage?.content || 'No messages yet'}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-[10px] text-gray-400 truncate leading-tight">{chat.lastMessage}</p>
-                  </div>
-                </div>
 
-                <div className="text-right space-y-1 shrink-0 font-mono text-[9px] font-bold">
-                  <div className="text-gray-400">{chat.time}</div>
-                  {chat.unread > 0 && (
-                    <span className="inline-block bg-[#FF6B35] text-white px-1.5 py-0.5 rounded-[4px] text-[8.5px]">
-                      {chat.unread}
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
+                    <div className="text-right space-y-1 shrink-0 font-mono text-[9px] font-bold">
+                      <div className="text-gray-400">
+                        {chat.updatedAt ? new Date(chat.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                      </div>
+                      {chat.unreadCount > 0 && (
+                        <span className="inline-block bg-[#FF6B35] text-white px-1.5 py-0.5 rounded-[4px] text-[8.5px]">
+                          {chat.unreadCount}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
 
         </div>
@@ -298,237 +282,184 @@ export const Chat = () => {
                 onClick={() => setShowMobileConversation(false)}
                 className="md:hidden p-1.5 hover:bg-gray-100 rounded-full cursor-pointer"
               >
-                <ChevronLeft className="h-5 w-5 text-gray-500" />
+                <ChevronLeft className="h-5 w-5 text-gray-600" />
               </button>
 
-              <div className="relative shrink-0">
-                <img src={activeChat.avatar} alt={activeChat.name} className="h-10 w-10 rounded-full object-cover border border-[#E5E5E5]" />
-                {activeChat.online && (
-                  <span className="absolute bottom-0 right-0 h-3 w-3 bg-emerald-500 rounded-full border-2 border-white" />
-                )}
+              <div className="relative">
+                <img 
+                  src={activePartner.avatar || 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&w=150&h=150&q=80'} 
+                  alt={activePartner.name || 'User'} 
+                  className="h-10 w-10 rounded-full object-cover border border-[#E5E5E5]" 
+                />
+                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 bg-emerald-500 rounded-full border-2 border-white" />
               </div>
 
-              <div className="space-y-0.5 text-xs">
-                <div className="flex items-center space-x-1 font-bold text-[#242428]">
-                  <span>{activeChat.name}</span>
-                  {activeChat.verified && <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />}
+              <div>
+                <div className="flex items-center space-x-1.5">
+                  <h3 className="font-extrabold text-sm text-[#242428] uppercase font-heading">{activePartner.name || 'User'}</h3>
+                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
                 </div>
-                <p className="text-[10px] text-gray-400">{activeChat.online ? 'Online now' : 'Last seen recently'}</p>
+                <span className="text-[10px] text-emerald-600 font-medium tracking-wide flex items-center space-x-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>Online • Ready for Split</span>
+                </span>
               </div>
             </div>
 
-            {/* Calling triggers */}
-            <div className="flex space-x-2">
+            <div className="flex items-center space-x-2">
               <button 
                 onClick={() => handleStartCall('voice')}
-                className="h-9 w-9 rounded-[12px] border border-[#E5E5E5] hover:border-black bg-white flex items-center justify-center text-gray-600 hover:text-black transition-colors cursor-pointer"
+                className="p-2 border border-[#E5E5E5] hover:bg-gray-50 rounded-[6px] text-gray-700 transition-colors cursor-pointer"
+                title="Voice Call"
               >
-                <Phone className="h-4.5 w-4.5" />
+                <Phone className="h-4 w-4" />
               </button>
-
               <button 
                 onClick={() => handleStartCall('video')}
-                className="h-9 w-9 rounded-[12px] border border-[#E5E5E5] hover:border-black bg-white flex items-center justify-center text-gray-600 hover:text-black transition-colors cursor-pointer"
+                className="p-2 border border-[#E5E5E5] hover:bg-gray-50 rounded-[6px] text-gray-700 transition-colors cursor-pointer"
+                title="Video Call"
               >
-                <Video className="h-4.5 w-4.5" />
+                <Video className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          {/* Bubbles messages scrolling pane */}
-          <div className="flex-grow overflow-y-auto p-4 bg-[#F9F9F9] space-y-4 text-left">
-            <div className="text-center my-3.5 select-none">
-              <span className="text-[9px] font-mono font-bold bg-white border border-[#E5E5E5] text-gray-400 px-3 py-1 rounded-[6px] uppercase tracking-wider">
-                Today
-              </span>
-            </div>
-
-            {activeChat.messages.map(msg => {
-              const isMe = msg.sender === 'me';
-              return (
-                <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-sm rounded-[12px] p-4 text-xs shadow-sm ${
-                    isMe 
-                      ? 'bg-[#FF6B35] text-white rounded-tr-none border border-[#FF6B35]' 
-                      : 'bg-white text-[#242428] rounded-tl-none border border-[#E5E5E5]'
-                  }`}>
-                    
-                    {msg.type === 'text' && (
-                      <p className="leading-relaxed font-sans font-medium">{msg.text}</p>
-                    )}
-
-                    {msg.type === 'invite' && (
-                      <div className="space-y-3.5 font-sans">
-                        <div className="flex items-center space-x-2 text-white font-mono text-[9px] font-bold uppercase tracking-widest">
-                          <Flame className="h-4 w-4 animate-pulse text-white" />
-                          <span>Workout Invitation</span>
-                        </div>
-                        
-                        <div className="p-3 bg-white/10 border border-white/20 rounded-[8px] space-y-1">
-                          <div className="font-bold">{msg.invitation.title}</div>
-                          <div className="text-[10px] text-gray-200 flex items-center space-x-1 mt-0.5">
-                            <MapPin className="h-3 w-3 shrink-0" />
-                            <span>{msg.invitation.location}</span>
+          {/* Messages timeline */}
+          <div className="flex-grow overflow-y-auto p-4 space-y-3 bg-[#F9F9F9]">
+            {messages.length === 0 ? (
+              <div className="p-8 text-center text-xs text-gray-400">No messages yet. Send a message to start chatting!</div>
+            ) : (
+              messages.map((msg) => {
+                const isMe = msg.sender?._id === currentUser?.id || msg.sender === currentUser?.id || msg.sender?.name === currentUser?.name;
+                return (
+                  <div 
+                    key={msg._id || msg.id}
+                    className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
+                  >
+                    <div className={`max-w-[75%] p-3 rounded-[12px] text-xs font-medium leading-relaxed text-left shadow-sm ${
+                      isMe 
+                        ? 'bg-[#242428] text-white rounded-br-none' 
+                        : 'bg-white border border-[#E5E5E5] text-[#242428] rounded-bl-none'
+                    }`}>
+                      {msg.messageType === 'invite' && msg.invitation ? (
+                        <div className="space-y-2 border-b border-gray-700/40 pb-2 mb-2">
+                          <div className="flex items-center space-x-1.5 text-[10px] font-mono font-bold text-[#FF6B35] uppercase">
+                            <Flame className="h-3.5 w-3.5" />
+                            <span>WORKOUT INVITATION</span>
+                          </div>
+                          <div className="font-extrabold text-sm uppercase font-heading">{msg.invitation.title}</div>
+                          <div className="text-[10px] opacity-80 flex items-center space-x-1">
+                            <MapPin className="h-3 w-3" />
+                            <span>{msg.invitation.location} • {msg.invitation.time}</span>
                           </div>
                         </div>
+                      ) : null}
 
-                        <div className="flex space-x-2 text-[9px] font-heading font-bold uppercase tracking-wider">
-                          <button 
-                            onClick={() => showToast("Workout invitation declined.")}
-                            className="w-1/2 border border-white/30 hover:border-white h-8 rounded-[6px] transition-colors text-white cursor-pointer"
-                          >
-                            Decline
-                          </button>
-                          <button 
-                            onClick={() => showToast("Workout invitation accepted & added to schedule!")}
-                            className="w-1/2 bg-white text-[#242428] h-8 rounded-[6px] transition-colors cursor-pointer font-bold"
-                          >
-                            Accept
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="text-[8.5px] font-mono font-bold mt-1 text-right block text-white/80">
-                      {msg.time} {isMe && '• Read'}
+                      <p>{msg.content || msg.text}</p>
                     </div>
 
+                    <span className="text-[9px] font-mono text-gray-400 mt-1 px-1">
+                      {msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : msg.time}
+                    </span>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
 
             {isTyping && (
-              <div className="flex justify-start">
-                <div className="bg-white border border-[#E5E5E5] rounded-[12px] rounded-tl-none p-3 text-xs text-gray-400 flex items-center space-x-1.5 shadow-sm font-sans select-none">
-                  <span className="h-2 w-2 bg-gray-400 rounded-full animate-bounce" />
-                  <span className="h-2 w-2 bg-gray-400 rounded-full animate-bounce [animation-delay:0.2s]" />
-                  <span className="h-2 w-2 bg-gray-400 rounded-full animate-bounce [animation-delay:0.4s]" />
-                </div>
+              <div className="flex items-center space-x-2 text-[10px] text-gray-400 font-mono italic">
+                <span className="h-1.5 w-1.5 bg-gray-400 rounded-full animate-bounce" />
+                <span>Typing...</span>
               </div>
             )}
 
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Form write input */}
-          <form onSubmit={handleSendMessage} className="p-4 border-t border-[#E5E5E5] bg-white flex items-center space-x-3 shrink-0 font-sans">
-            <div className="flex space-x-1 text-gray-400 shrink-0">
-              <button 
-                type="button" 
-                onClick={() => showToast("Media attachment selected!")}
-                className="h-8.5 w-8.5 rounded-[6px] hover:bg-gray-100 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <Paperclip className="h-4 w-4" />
-              </button>
-
-              <button 
-                type="button" 
-                onClick={() => showToast("Emoji picker ready!")}
-                className="h-8.5 w-8.5 rounded-[6px] hover:bg-gray-100 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <Smile className="h-4 w-4" />
-              </button>
-            </div>
-
+          {/* Message input bar */}
+          <form onSubmit={handleSendMessage} className="p-3 border-t border-[#E5E5E5] bg-white flex items-center space-x-2">
             <input 
-              type="text"
+              type="text" 
               value={messageText}
               onChange={(e) => setMessageText(e.target.value)}
-              placeholder="Type your message here..."
-              className="flex-grow border border-[#E5E5E5] rounded-[12px] h-9.5 px-3 text-xs bg-white outline-none focus:border-black font-semibold"
+              placeholder="Type your message..."
+              className="flex-grow border border-[#E5E5E5] rounded-[12px] h-10 px-4 text-xs bg-[#F9F9F9] outline-none focus:border-black font-semibold text-left"
             />
 
             <button 
-              type="submit" 
-              className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-9.5 w-9.5 rounded-[12px] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              type="submit"
+              className="bg-[#242428] hover:bg-black text-white px-4 h-10 rounded-[12px] text-xs font-bold font-heading uppercase tracking-wider flex items-center space-x-1.5 transition-colors cursor-pointer shrink-0"
             >
-              <Send className="h-4 w-4" />
+              <span>SEND</span>
+              <Send className="h-3.5 w-3.5 text-[#FF6B35]" />
             </button>
           </form>
 
         </div>
 
-        {/* COLUMN 3: RIGHT PANEL */}
-        <div className="hidden lg:flex w-[260px] border-l border-[#E5E5E5] flex-col bg-[#F9F9F9] shrink-0 text-left overflow-y-auto font-sans">
-          
-          <div className="p-5 space-y-6">
-            <div className="text-center space-y-2">
-              <img src={activeChat.avatar} alt={activeChat.name} className="h-16 w-16 rounded-full object-cover border-2 border-white shadow mx-auto" />
-              <div className="space-y-0.5 text-xs text-center">
-                <div className="font-bold text-[#242428] text-sm flex items-center justify-center space-x-1">
-                  <span>{activeChat.name}</span>
-                  {activeChat.verified && <ShieldCheck className="h-4 w-4 text-emerald-600" />}
-                </div>
-                <div className="text-gray-400 capitalize font-mono text-[9px] font-bold">{activeChat.type} account</div>
-              </div>
-            </div>
-
-            <div className="space-y-4 border-t border-[#E5E5E5] pt-5 text-xs font-sans text-gray-600">
-              <div>
-                <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block mb-0.5">Workout Goal</span>
-                <strong className="text-[#242428]">{activeChat.goal}</strong>
-              </div>
-              
-              <div>
-                <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block mb-0.5">Primary Gym</span>
-                <strong className="text-[#242428]">{activeChat.gym}</strong>
-              </div>
-
-              <div>
-                <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block mb-0.5">Preferred Timing</span>
-                <strong className="text-[#242428]">{activeChat.timePreference}</strong>
-              </div>
-
-              <div>
-                <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block mb-0.5">Mutual Friends</span>
-                <strong className="text-[#242428]">{activeChat.mutualFriends} active buddies</strong>
-              </div>
-            </div>
-
-            <div className="space-y-2 text-[10px] font-heading font-bold uppercase tracking-widest pt-4 border-t border-[#E5E5E5]">
-              <button 
-                onClick={() => navigate('/user/partner-profile')}
-                className="w-full border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 rounded-[12px] transition-colors cursor-pointer"
-              >
-                View Full Profile
-              </button>
-              
-              <button 
-                onClick={() => navigate('/user/workouts')}
-                className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-9 rounded-[12px] transition-colors cursor-pointer"
-              >
-                Schedule Workout
-              </button>
-            </div>
-
+        {/* COLUMN 3: RIGHT DETAILS SIDEBAR */}
+        <div className="hidden lg:flex w-[260px] border-l border-[#E5E5E5] flex-col p-4 bg-[#F9F9F9] shrink-0 text-left space-y-6">
+          <div className="text-center space-y-2 border-b border-[#E5E5E5] pb-4">
+            <img 
+              src={activePartner.avatar || 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&w=150&h=150&q=80'} 
+              alt={activePartner.name} 
+              className="h-16 w-16 rounded-full object-cover border-2 border-white mx-auto shadow-sm" 
+            />
+            <div className="font-extrabold text-sm uppercase font-heading text-[#242428]">{activePartner.name || 'User'}</div>
+            <p className="text-[10px] text-gray-500 font-medium">
+              {Array.isArray(activePartner.fitnessGoals) ? activePartner.fitnessGoals.join(', ') : 'Fitness Enthusiast'}
+            </p>
           </div>
 
+          <div className="space-y-3 text-xs font-sans">
+            <div className="flex items-center space-x-2 text-gray-600">
+              <MapPin className="h-4 w-4 text-[#FF6B35] shrink-0" />
+              <span className="font-semibold text-gray-800">
+                {typeof activePartner.location === 'object' ? activePartner.location.city || 'New Delhi' : activePartner.location || 'New Delhi'}
+              </span>
+            </div>
+
+            <div className="flex items-center space-x-2 text-gray-600">
+              <Flame className="h-4 w-4 text-[#FF6B35] shrink-0" />
+              <span className="font-semibold text-gray-800">
+                Level: {activePartner.fitnessLevel || 'Intermediate'}
+              </span>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#E5E5E5]">
+            <button 
+              onClick={() => navigate('/user/partners')}
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white py-2 rounded-[6px] text-xs font-extrabold font-heading uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              VIEW PARTNER MATCHES
+            </button>
+          </div>
         </div>
 
       </div>
 
-      {/* CALL MODAL */}
+      {/* CALL MODAL OVERLAY */}
       {isCallModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 font-sans">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={() => setIsCallModalOpen(false)} />
-          
-          <div className="bg-[#242428] text-white border border-[#E5E5E5] rounded-[12px] max-w-xs w-full p-6 relative z-10 shadow-lg text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
-            <div className="space-y-2">
-              <img src={activeChat.avatar} alt={activeChat.name} className="h-20 w-20 rounded-full object-cover border-2 border-[#FF6B35] mx-auto animate-pulse" />
-              <h4 className="text-xl font-bold text-white">{activeChat.name}</h4>
-              <p className="text-xs text-[#FF6B35] font-mono uppercase tracking-wider">{callType === 'video' ? 'Video Calling...' : 'Voice Calling...'}</p>
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+          <div className="bg-[#242428] text-white p-6 rounded-[12px] max-w-sm w-full text-center space-y-4 border border-gray-700 shadow-2xl">
+            <div className="relative mx-auto w-20 h-20">
+              <img src={activePartner.avatar} alt="Calling" className="w-20 h-20 rounded-full object-cover border-2 border-[#FF6B35] mx-auto animate-pulse" />
             </div>
-
-            <button
-              onClick={() => {
-                setIsCallModalOpen(false);
-                showToast("Call ended.");
-              }}
-              className="w-full bg-red-600 hover:bg-red-700 text-white font-heading text-[10px] uppercase font-bold tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
-            >
-              End Call
-            </button>
+            <div className="space-y-1">
+              <h3 className="font-extrabold uppercase font-heading text-lg">{activePartner.name}</h3>
+              <p className="text-xs text-gray-400 font-mono">
+                {callType === 'video' ? 'Connecting Video Call...' : 'Connecting Voice Call...'}
+              </p>
+            </div>
+            <div className="pt-4 flex justify-center space-x-4">
+              <button 
+                onClick={() => setIsCallModalOpen(false)}
+                className="bg-rose-600 hover:bg-rose-700 text-white px-6 py-2 rounded-[6px] text-xs font-bold uppercase tracking-wider font-heading cursor-pointer"
+              >
+                End Call
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -44,6 +44,18 @@ app.use('/api/admin', require('./routes/adminRoutes'));
 // Trainer public routes
 app.use('/api', require('./routes/trainerRoutes'));
 
+// Chat & Real-time Messaging
+app.use('/api', require('./routes/chatRoutes'));
+
+// Fitness Challenges
+app.use('/api', require('./routes/challengeRoutes'));
+
+// Community Feed
+app.use('/api', require('./routes/communityRoutes'));
+
+// AI Partner Matching
+app.use('/api', require('./routes/partnerRoutes'));
+
 // ─── GLOBAL ERROR HANDLING ────────────────────────────────────────
 app.use(errorMiddleware);
 

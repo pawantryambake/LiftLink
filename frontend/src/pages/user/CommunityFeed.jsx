@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Sparkles, 
   ShieldCheck, 
@@ -12,66 +12,47 @@ import {
   Send,
   RefreshCw,
   CheckCircle,
-  X
+  X,
+  Trash2
 } from 'lucide-react';
+import communityService from '../../services/communityService';
+import { useAuth } from '../../context/AuthContext';
 
 export const CommunityFeed = () => {
+  const { user: currentUser } = useAuth();
+
   // Post inputs state
   const [newPostText, setNewPostText] = useState('');
   const [activeCommentPost, setActiveCommentPost] = useState(null);
   const [commentInput, setCommentInput] = useState('');
   const [isEmptyState, setIsEmptyState] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
+  const [feedPosts, setFeedPosts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Dynamic feed list
-  const [feedPosts, setFeedPosts] = useState([
-    {
-      id: 1,
-      name: 'Rohan Mehta',
-      verified: true,
-      time: '1h ago',
-      partner: 'Aryan Kumar',
-      img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
-      caption: 'Absolutely crushed today\'s hypertrophy push day. Aryan kept the spots clean and solid. PR matching was spot on!',
-      workout: {
-        gym: 'Alpha Power Fitness',
-        duration: '55 mins',
-        calories: '420 kcal',
-        activity: 'Push Day Hypertrophy'
-      },
-      likes: 42,
-      liked: false,
-      saved: false,
-      comments: [
-        { author: 'Neha Sharma', text: 'Insane volume! What weight did you hit on flat bench?' },
-        { author: 'Aryan Kumar', text: 'Always here to spot! Core alignment was great on that last set.' }
-      ]
-    },
-    {
-      id: 2,
-      name: 'Priya Verma',
-      verified: true,
-      time: '3h ago',
-      partner: 'None',
-      img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80',
-      caption: 'Sunrise yoga restoration flow. Perfect recovery split after heavy leg splits yesterday.',
-      workout: {
-        gym: 'Ozone Gym, Saket',
-        duration: '60 mins',
-        calories: '280 kcal',
-        activity: 'Vinyasa Yoga'
-      },
-      likes: 28,
-      liked: false,
-      saved: false,
-      comments: []
+  // Load feed posts from backend
+  const fetchPosts = async () => {
+    try {
+      setLoading(true);
+      const res = await communityService.getPosts();
+      if (res.success && res.data) {
+        setFeedPosts(res.data);
+      }
+    } catch (err) {
+      console.error('Failed to load posts:', err);
+    } finally {
+      setLoading(false);
     }
-  ]);
+  };
+
+  useEffect(() => {
+    fetchPosts();
+  }, []);
 
   // Mock stories list
   const stories = [
@@ -90,74 +71,89 @@ export const CommunityFeed = () => {
     { name: 'Pooja Roy', spec: 'HIIT Coach', img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&h=120&q=80' }
   ];
 
-  const handlePostSubmit = (e) => {
+  const handlePostSubmit = async (e) => {
     e.preventDefault();
     if (!newPostText.trim()) return;
 
-    const newPost = {
-      id: Date.now(),
-      name: 'Pawan Kumar',
-      verified: true,
-      time: 'Just now',
-      partner: 'None',
-      img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
-      caption: newPostText,
-      workout: {
-        gym: 'Alpha Power Fitness',
-        duration: '45 mins',
-        calories: '320 kcal',
-        activity: 'Custom Workout split'
-      },
-      likes: 1,
-      liked: true,
-      saved: false,
-      comments: []
-    };
+    try {
+      const res = await communityService.createPost({
+        content: newPostText.trim(),
+        img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+        workoutDetails: {
+          gym: 'Alpha Power Fitness',
+          duration: '45 mins',
+          calories: '320 kcal',
+          activity: 'Custom Workout split'
+        }
+      });
 
-    setFeedPosts([newPost, ...feedPosts]);
-    setNewPostText('');
-    showToast('Workout split shared to community feed!');
-  };
-
-  const handleLikeToggle = (id) => {
-    setFeedPosts(prev => prev.map(post => {
-      if (post.id === id) {
-        return {
-          ...post,
-          liked: !post.liked,
-          likes: post.liked ? post.likes - 1 : post.likes + 1
-        };
+      if (res.success && res.data) {
+        setFeedPosts(prev => [res.data, ...prev]);
+        setNewPostText('');
+        showToast('Workout split shared to community feed!');
       }
-      return post;
-    }));
+    } catch (err) {
+      console.error('Failed to create post:', err);
+      showToast('Error publishing post.');
+    }
   };
 
-  const handleSaveToggle = (id) => {
-    setFeedPosts(prev => prev.map(post => {
-      if (post.id === id) {
-        const nextState = !post.saved;
-        showToast(nextState ? "Post saved to your bookmarks." : "Post removed from bookmarks.");
-        return { ...post, saved: nextState };
+  const handleLikeToggle = async (postId) => {
+    try {
+      const res = await communityService.likePost(postId);
+      if (res.success) {
+        setFeedPosts(prev => prev.map(post => {
+          if (post._id === postId || post.id === postId) {
+            const likesArr = post.likes || [];
+            const userIdStr = currentUser?.id || currentUser?._id;
+            let newLikes = [...likesArr];
+            if (res.liked) {
+              newLikes.push(userIdStr);
+            } else {
+              newLikes = newLikes.filter(id => id.toString() !== userIdStr?.toString());
+            }
+            return { ...post, likes: newLikes, liked: res.liked };
+          }
+          return post;
+        }));
       }
-      return post;
-    }));
+    } catch (err) {
+      console.error('Like toggle failed:', err);
+    }
   };
 
-  const handleCommentSubmit = (e, postId) => {
+  const handleDeletePost = async (postId) => {
+    try {
+      const res = await communityService.deletePost(postId);
+      if (res.success) {
+        setFeedPosts(prev => prev.filter(p => p._id !== postId));
+        showToast('Post deleted.');
+      }
+    } catch (err) {
+      console.error('Delete post failed:', err);
+      showToast('Not authorized to delete post.');
+    }
+  };
+
+  const handleCommentSubmit = async (e, postId) => {
     e.preventDefault();
     if (!commentInput.trim()) return;
 
-    setFeedPosts(prev => prev.map(post => {
-      if (post.id === postId) {
-        return {
-          ...post,
-          comments: [...post.comments, { author: 'Pawan Kumar', text: commentInput }]
-        };
+    try {
+      const res = await communityService.addComment(postId, commentInput.trim());
+      if (res.success && res.data) {
+        setFeedPosts(prev => prev.map(post => {
+          if (post._id === postId || post.id === postId) {
+            return res.data;
+          }
+          return post;
+        }));
+        setCommentInput('');
+        showToast('Comment added!');
       }
-      return post;
-    }));
-    setCommentInput('');
-    showToast('Comment added!');
+    } catch (err) {
+      console.error('Comment submit failed:', err);
+    }
   };
 
   return (
@@ -189,7 +185,7 @@ export const CommunityFeed = () => {
             className="flex items-center space-x-1.5 border border-dashed border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span>Toggle Empty State</span>
+            <span>Toggle Empty View</span>
           </button>
         </div>
       </div>
@@ -239,7 +235,11 @@ export const CommunityFeed = () => {
               <form onSubmit={handlePostSubmit} className="space-y-4 font-sans">
                 <div className="flex items-start space-x-3">
                   <div className="h-10 w-10 rounded-full bg-gray-150 overflow-hidden shrink-0 border border-[#E5E5E5]">
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80" alt="Self" className="h-full w-full object-cover" />
+                    <img 
+                      src={currentUser?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80'} 
+                      alt="Self" 
+                      className="h-full w-full object-cover" 
+                    />
                   </div>
                   
                   <textarea 
@@ -250,264 +250,175 @@ export const CommunityFeed = () => {
                   />
                 </div>
 
-                <div className="flex justify-between items-center border-t border-gray-100 pt-3 text-[9px] font-heading font-bold uppercase tracking-wider">
-                  <div className="flex space-x-2 text-gray-600">
-                    <button 
-                      type="button" 
-                      onClick={() => showToast("Photo attached to post!")}
-                      className="border border-[#E5E5E5] hover:border-black text-[#242428] rounded-[6px] h-8 px-3 flex items-center space-x-1.5 transition-colors bg-white cursor-pointer"
-                    >
-                      <Image className="h-3.5 w-3.5 text-blue-600" />
+                <div className="flex justify-between items-center border-t border-gray-100 pt-3">
+                  <div className="flex items-center space-x-2 text-xs font-mono font-bold">
+                    <button type="button" onClick={() => showToast("Image attachment ready.")} className="flex items-center space-x-1 text-gray-500 hover:text-black cursor-pointer px-2 py-1 rounded-[6px] hover:bg-gray-100">
+                      <Image className="h-4 w-4 text-[#FF6B35]" />
                       <span>Photo</span>
                     </button>
-                    
-                    <button 
-                      type="button" 
-                      onClick={() => showToast("Today's Push Day A workout attached!")}
-                      className="border border-[#E5E5E5] hover:border-black text-[#242428] rounded-[6px] h-8 px-3 flex items-center space-x-1.5 transition-colors bg-white cursor-pointer"
-                    >
-                      <Flame className="h-3.5 w-3.5 text-red-500 animate-pulse" />
-                      <span>Workout</span>
-                    </button>
-
-                    <button 
-                      type="button" 
-                      onClick={() => showToast("Streak Badge attached!")}
-                      className="border border-[#E5E5E5] hover:border-black text-[#242428] rounded-[6px] h-8 px-3 flex items-center space-x-1.5 transition-colors bg-white cursor-pointer"
-                    >
-                      <Trophy className="h-3.5 w-3.5 text-amber-500" />
-                      <span>Achievement</span>
+                    <button type="button" onClick={() => showToast("Attached workout log summary.")} className="flex items-center space-x-1 text-gray-500 hover:text-black cursor-pointer px-2 py-1 rounded-[6px] hover:bg-gray-100">
+                      <Flame className="h-4 w-4 text-[#FF6B35]" />
+                      <span>Workout Split</span>
                     </button>
                   </div>
 
                   <button 
-                    type="submit" 
-                    className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-8 px-4 rounded-[12px] transition-colors cursor-pointer"
+                    type="submit"
+                    className="bg-[#242428] hover:bg-black text-white px-5 py-2 rounded-[12px] font-heading text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
                   >
-                    Post Split
+                    POST LOG
                   </button>
                 </div>
               </form>
             </div>
 
-            {/* FEED ITEMS */}
-            <div className="space-y-6">
-              {feedPosts.map((post) => (
-                <div key={post.id} className="bg-white border border-[#E5E5E5] rounded-[12px] overflow-hidden shadow-sm text-left font-sans">
-                  
-                  {/* Card Header details */}
-                  <div className="p-5 flex justify-between items-center border-b border-gray-100">
-                    <div className="flex items-center space-x-3">
-                      <div className="h-10 w-10 rounded-full bg-gray-150 overflow-hidden shrink-0 border border-[#E5E5E5]">
-                        <img src={post.img} alt={post.name} className="h-full w-full object-cover" />
-                      </div>
+            {/* FEED POSTS TIMELINE */}
+            {loading ? (
+              <div className="p-8 text-center text-xs text-gray-400">Loading community feed...</div>
+            ) : (
+              feedPosts.map((post) => {
+                const postId = post._id || post.id;
+                const authorName = post.author?.name || post.name || 'Community Member';
+                const authorAvatar = post.author?.avatar || post.avatar || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80';
+                const likesCount = Array.isArray(post.likes) ? post.likes.length : (post.likes || 0);
+                const isLiked = Array.isArray(post.likes) 
+                  ? post.likes.some(l => l.toString() === (currentUser?.id || currentUser?._id)?.toString())
+                  : post.liked;
+                const isAuthor = (post.author?._id || post.author) === (currentUser?.id || currentUser?._id);
 
-                      <div className="space-y-0.5 text-xs">
-                        <div className="flex items-center space-x-1.5 font-bold text-[#242428]">
-                          <span>{post.name}</span>
-                          {post.verified && <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />}
-                          {post.partner !== 'None' && (
-                            <span className="text-[10px] text-gray-400 font-normal">
-                              with <strong className="text-gray-600">{post.partner}</strong>
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[9.5px] text-gray-400 font-mono font-semibold">{post.time}</div>
-                      </div>
-                    </div>
+                return (
+                  <div key={postId} className="bg-white border border-[#E5E5E5] rounded-[12px] overflow-hidden shadow-sm text-left">
                     
-                    <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[7.5px] font-extrabold px-2 py-0.5 rounded-[4px] uppercase tracking-wider">
-                      Completed Split
-                    </span>
-                  </div>
-
-                  {/* Post Image Banner */}
-                  <div className="h-64 relative overflow-hidden border-b border-gray-150 bg-gray-100">
-                    <img src={post.img} alt="Post content" className="h-full w-full object-cover hover:scale-101 transition-transform duration-300" />
-                  </div>
-
-                  {/* Performance stats split */}
-                  <div className="bg-gray-50/50 border-b border-gray-100 p-4.5 text-left font-sans text-xs">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      <div>
-                        <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block">Workout split</span>
-                        <strong className="text-[#242428]">{post.workout.activity}</strong>
-                      </div>
-                      <div>
-                        <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block">Station gym</span>
-                        <strong className="text-[#242428]">{post.workout.gym}</strong>
-                      </div>
-                      <div>
-                        <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block">Active minutes</span>
-                        <strong className="text-[#242428]">{post.workout.duration}</strong>
-                      </div>
-                      <div>
-                        <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block">Calorie burn</span>
-                        <strong className="text-[#242428]">{post.workout.calories}</strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Caption */}
-                  <div className="p-5 space-y-4">
-                    <p className="text-xs text-gray-700 leading-relaxed font-medium">"{post.caption}"</p>
-
-                    {/* Post Action Buttons */}
-                    <div className="flex justify-between items-center border-t border-gray-100 pt-4 text-[9px] font-heading font-bold uppercase tracking-wider text-gray-500 font-sans">
-                      <div className="flex space-x-4">
-                        
-                        {/* Like */}
-                        <button 
-                          onClick={() => handleLikeToggle(post.id)}
-                          className={`flex items-center space-x-1.5 hover:text-black transition-colors cursor-pointer ${
-                            post.liked ? 'text-red-600 hover:text-red-700' : ''
-                          }`}
-                        >
-                          <Heart className={`h-4.5 w-4.5 ${post.liked ? 'fill-current' : ''}`} />
-                          <span>{post.likes} Likes</span>
-                        </button>
-
-                        {/* Comment Toggle */}
-                        <button 
-                          onClick={() => setActiveCommentPost(activeCommentPost === post.id ? null : post.id)}
-                          className="flex items-center space-x-1.5 hover:text-black transition-colors cursor-pointer"
-                        >
-                          <MessageSquare className="h-4.5 w-4.5 text-[#FF6B35]" />
-                          <span>{post.comments.length} Comments</span>
-                        </button>
-
-                      </div>
-
-                      <div className="flex space-x-3">
-                        <button 
-                          onClick={() => {
-                            navigator.clipboard.writeText(window.location.href);
-                            showToast("Post link copied to clipboard!");
-                          }}
-                          className="hover:text-black transition-colors cursor-pointer"
-                        >
-                          <Share2 className="h-4.5 w-4.5" />
-                        </button>
-                        
-                        <button 
-                          onClick={() => handleSaveToggle(post.id)}
-                          className={`hover:text-black transition-colors cursor-pointer ${
-                            post.saved ? 'text-amber-500 hover:text-amber-600' : ''
-                          }`}
-                        >
-                          <Bookmark className={`h-4.5 w-4.5 ${post.saved ? 'fill-current' : ''}`} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Expandable comments list section */}
-                    {activeCommentPost === post.id && (
-                      <div className="border-t border-gray-100 pt-4.5 space-y-4 font-sans text-xs">
-                        <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block">Comments Thread</span>
-                        
-                        {post.comments.map((comm, idx) => (
-                          <div key={idx} className="bg-gray-50 border border-[#E5E5E5] p-3 rounded-[12px] space-y-1">
-                            <div className="font-bold text-[#242428]">{comm.author}</div>
-                            <p className="text-gray-600 leading-relaxed font-medium">"{comm.text}"</p>
+                    {/* Header */}
+                    <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <img src={authorAvatar} alt={authorName} className="h-10 w-10 rounded-full object-cover border border-[#E5E5E5]" />
+                        <div>
+                          <div className="flex items-center space-x-1 font-bold text-xs text-[#242428]">
+                            <span>{authorName}</span>
+                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                           </div>
-                        ))}
+                          <span className="text-[10px] text-gray-400 font-mono">
+                            {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : post.time}
+                          </span>
+                        </div>
+                      </div>
 
-                        {/* Comment Input */}
-                        <form onSubmit={(e) => handleCommentSubmit(e, post.id)} className="flex items-center space-x-2 border border-[#E5E5E5] rounded-[12px] h-9.5 pl-3 pr-1.5 bg-white">
-                          <input 
-                            type="text" 
-                            value={commentInput}
-                            onChange={(e) => setCommentInput(e.target.value)}
-                            placeholder="Write a comment reply..."
-                            className="flex-grow text-xs outline-none bg-transparent"
-                          />
-                          <button type="submit" className="text-gray-400 hover:text-[#FF6B35] cursor-pointer">
-                            <Send className="h-4 w-4" />
-                          </button>
-                        </form>
+                      {isAuthor && (
+                        <button 
+                          onClick={() => handleDeletePost(postId)}
+                          className="text-gray-400 hover:text-rose-600 p-1 cursor-pointer"
+                          title="Delete Post"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Image */}
+                    {post.img && (
+                      <div className="h-72 overflow-hidden bg-gray-100 border-b border-gray-100">
+                        <img src={post.img} alt="Post content" className="w-full h-full object-cover" />
                       </div>
                     )}
 
+                    {/* Content */}
+                    <div className="p-5 space-y-3 font-sans">
+                      <p className="text-xs text-[#242428] leading-relaxed font-medium">{post.content || post.caption}</p>
+
+                      {/* Workout summary badge */}
+                      {post.workoutDetails && (post.workoutDetails.activity || post.workout?.activity) && (
+                        <div className="bg-[#F9F9F9] border border-[#E5E5E5] rounded-[12px] p-3 flex items-center justify-between text-xs">
+                          <div>
+                            <span className="font-bold text-[#242428] block">{post.workoutDetails?.activity || post.workout?.activity}</span>
+                            <span className="text-[10px] text-gray-500 font-mono">{post.workoutDetails?.gym || post.workout?.gym}</span>
+                          </div>
+                          <div className="text-right font-mono text-[10px] font-bold text-[#FF6B35]">
+                            <div>{post.workoutDetails?.duration || post.workout?.duration}</div>
+                            <div>{post.workoutDetails?.calories || post.workout?.calories}</div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Action buttons */}
+                      <div className="flex items-center justify-between border-t border-gray-100 pt-3 text-xs font-mono font-bold text-gray-500">
+                        <button 
+                          onClick={() => handleLikeToggle(postId)}
+                          className={`flex items-center space-x-1.5 transition-colors cursor-pointer ${
+                            isLiked ? 'text-rose-600 font-extrabold' : 'hover:text-black'
+                          }`}
+                        >
+                          <Heart className={`h-4 w-4 ${isLiked ? 'fill-rose-600 text-rose-600' : ''}`} />
+                          <span>{likesCount} Likes</span>
+                        </button>
+
+                        <button 
+                          onClick={() => setActiveCommentPost(activeCommentPost === postId ? null : postId)}
+                          className="flex items-center space-x-1.5 hover:text-black cursor-pointer"
+                        >
+                          <MessageSquare className="h-4 w-4 text-gray-500" />
+                          <span>{post.comments?.length || 0} Comments</span>
+                        </button>
+                      </div>
+
+                      {/* Comments view */}
+                      {activeCommentPost === postId && (
+                        <div className="pt-3 border-t border-gray-100 space-y-3">
+                          <div className="space-y-2 max-h-40 overflow-y-auto">
+                            {(post.comments || []).map((c, idx) => (
+                              <div key={idx} className="bg-gray-50 p-2.5 rounded-[8px] text-xs">
+                                <span className="font-bold text-[#242428] mr-2">{c.author?.name || c.author || 'User'}:</span>
+                                <span className="text-gray-700">{c.text}</span>
+                              </div>
+                            ))}
+                          </div>
+
+                          <form onSubmit={(e) => handleCommentSubmit(e, postId)} className="flex space-x-2">
+                            <input 
+                              type="text" 
+                              value={commentInput}
+                              onChange={(e) => setCommentInput(e.target.value)}
+                              placeholder="Write a comment..."
+                              className="flex-grow border border-[#E5E5E5] rounded-[12px] h-8 px-3 text-xs outline-none focus:border-black"
+                            />
+                            <button type="submit" className="bg-[#242428] text-white px-3 h-8 rounded-[12px] text-xs font-bold font-heading uppercase cursor-pointer">
+                              Send
+                            </button>
+                          </form>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                );
+              })
+            )}
 
           </div>
 
-          {/* RIGHT COLUMN */}
-          <div className="lg:col-span-4 space-y-8 text-left font-sans">
+          {/* RIGHT COLUMN SIDEBAR */}
+          <div className="lg:col-span-4 space-y-8 text-left">
             
-            {/* AI COMMUNITY SUGGESTION */}
-            <div className="bg-[#242428] text-white rounded-[12px] p-6 shadow-sm border border-[#E5E5E5] relative overflow-hidden">
-              <div className="space-y-4 relative z-10">
-                <div className="flex items-center space-x-2 text-[#FF6B35] font-mono text-[9px] font-extrabold uppercase tracking-widest">
-                  <Sparkles className="h-3.5 w-3.5 animate-pulse text-[#FF6B35]" />
-                  <span>Coach Feed Recommendation</span>
-                </div>
-
-                <h4 className="text-2xl font-black uppercase font-heading tracking-tight leading-none text-white">
-                  Goal Matching Splits
-                </h4>
-
-                <p className="text-xs text-gray-300 leading-relaxed">
-                  "People with similar hypertrophy goals are currently sharing these workout routines. Explore their timelines to map parameters."
-                </p>
-
-                <button 
-                  onClick={() => showToast("Filtered feed for Hypertrophy splits!")}
-                  className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] font-bold uppercase tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
-                >
-                  Explore Splits
-                </button>
-              </div>
-            </div>
-
-            {/* SUGGESTED FOLLOWS BUDDIES LIST */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-3.5">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Suggested fitness buddies</span>
-              
-              <div className="space-y-3">
-                {followSuggestions.map((user, idx) => (
-                  <div key={idx} className="flex items-center justify-between p-1 rounded-[12px] hover:bg-gray-50 border border-transparent transition-all cursor-pointer">
-                    <div className="flex items-center space-x-3">
-                      <img src={user.img} alt={user.name} className="h-9 w-9 rounded-full object-cover border border-[#E5E5E5]" />
-                      <div className="space-y-0.5 text-xs">
-                        <div className="font-bold text-[#242428]">{user.name}</div>
-                        <div className="text-[9.5px] text-gray-400">{user.spec}</div>
-                      </div>
-                    </div>
-                    <button 
-                      onClick={() => showToast(`Following ${user.name}!`)}
-                      className="border border-[#E5E5E5] hover:border-black text-[#242428] font-heading text-[9.5px] font-bold uppercase tracking-wider px-3.5 h-8 rounded-[12px] bg-white transition-colors cursor-pointer"
-                    >
-                      Follow
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* TRENDING BAR SPLIT */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-4">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Trending Metrics</span>
-              
-              <div className="space-y-2.5 text-xs text-gray-600">
-                <span className="text-[8.5px] font-bold uppercase tracking-wider text-gray-400 font-mono block">Trending Splits</span>
+            {/* TRENDING WORKOUTS */}
+            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-3">
+              <h3 className="text-sm font-bold uppercase font-heading text-[#242428] tracking-tight">Trending Workouts</h3>
+              <div className="space-y-2">
                 {trendingWorkouts.map((w, idx) => (
-                  <div key={idx} className="flex justify-between items-center py-1.5 border-b border-gray-50 last:border-b-0">
-                    <span className="font-bold text-[#242428]">{w}</span>
-                    <span className="text-[10px] text-gray-400 font-mono font-bold">#1.5k shares</span>
+                  <div key={idx} className="flex justify-between items-center text-xs font-semibold text-gray-700 hover:text-black cursor-pointer">
+                    <span>{w}</span>
+                    <span className="text-[10px] font-mono text-gray-400">🔥 Popular</span>
                   </div>
                 ))}
               </div>
+            </div>
 
-              <div className="space-y-2.5 text-xs text-gray-600 pt-3 border-t border-gray-100">
-                <span className="text-[8.5px] font-bold uppercase tracking-wider text-gray-400 font-mono block">Popular gym stations</span>
+            {/* POPULAR GYMS */}
+            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-3">
+              <h3 className="text-sm font-bold uppercase font-heading text-[#242428] tracking-tight">Top Gym Centers</h3>
+              <div className="space-y-2">
                 {popularGyms.map((g, idx) => (
-                  <div key={idx} className="flex justify-between items-center py-1.5 border-b border-gray-50 last:border-b-0">
-                    <span className="font-bold text-[#242428]">{g}</span>
-                    <span className="text-[10px] text-gray-400 font-mono font-bold">Okhla</span>
+                  <div key={idx} className="flex justify-between items-center text-xs font-semibold text-gray-700 hover:text-black cursor-pointer">
+                    <span>{g}</span>
+                    <span className="text-[10px] font-mono text-emerald-600">Verified</span>
                   </div>
                 ))}
               </div>
