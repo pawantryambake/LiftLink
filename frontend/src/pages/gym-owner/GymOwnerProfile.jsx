@@ -96,7 +96,7 @@ export const GymOwnerProfile = () => {
         <div className="text-left space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Owner settings</span>
           <h1 className="text-6xl font-black tracking-tighter uppercase font-heading leading-none">
-            MY PROFILE<span className="text-[#FF6B35]">.</span>
+            MY PROFILE
           </h1>
           <p className="text-xs text-gray-500 font-medium">
             Manage your personal credentials, verification documents, and notification limits.
@@ -434,10 +434,10 @@ export const GymOwnerProfile = () => {
               { label: 'Overall Rating', count: '4.8★', icon: <Star className="h-4 w-4 text-amber-500 fill-amber-500" /> },
               { label: 'Years Active', count: '5', icon: <Building className="h-4 w-4" /> }
             ].map((stat, idx) => (
-              <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-4 text-left transition-all hover:border-[#242428] shadow-sm">
+              <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[#242428] shadow-sm flex flex-col justify-between">
                 <div className="flex justify-between items-center text-gray-400 mb-1">
-                  <span className="text-[8px] font-extrabold uppercase tracking-widest font-mono">{stat.label}</span>
-                  <div className="p-1 bg-gray-50 border border-gray-100 rounded">{stat.icon}</div>
+                  <span className="text-[8px] font-extrabold uppercase tracking-widest font-mono text-gray-500">{stat.label}</span>
+                  <div className="p-1.5 bg-[#FF6B35]/10 border border-[#FF6B35]/20 text-[#FF6B35] rounded-[6px] flex items-center justify-center">{stat.icon}</div>
                 </div>
                 <h3 className="text-2xl font-black font-heading text-[#242428] tracking-wide">{stat.count}</h3>
               </div>

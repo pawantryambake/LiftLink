@@ -131,7 +131,7 @@ export const GymOwnerSettings = () => {
         <div className="text-left space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Control center</span>
           <h1 className="text-6xl font-black tracking-tighter uppercase font-heading leading-none">
-            SETTINGS<span className="text-[#FF6B35]">.</span>
+            SETTINGS
           </h1>
           <p className="text-xs text-gray-500 font-medium">
             Manage your account preferences, gym operations and security settings.
