@@ -13,11 +13,19 @@ import {
   MessageSquare, 
   Download, 
   CornerDownRight, 
-  Heart
+  Heart,
+  CheckCircle
 } from 'lucide-react';
 import { Button, Card, Badge } from '../../components/common';
 
 export const Reviews = () => {
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
   // Mock Data for Line Chart (Rating trends)
   const ratingTrendData = [
     { month: 'Jan', rating: 4.5 },
@@ -102,55 +110,52 @@ export const Reviews = () => {
   const filteredReviews = reviews.filter(rev => {
     const matchesRating = filterRating === 'All' || rev.rating === parseInt(filterRating);
     const matchesType = filterType === 'All' || 
-                        (filterType === 'Photos' && rev.photos.length > 0) ||
                         (filterType === 'Replied' && rev.reply !== null) ||
                         (filterType === 'Pending' && rev.reply === null);
     return matchesRating && matchesType;
-  }).sort((a, b) => {
-    if (sortBy === 'Newest') return new Date(b.visitDate) - new Date(a.visitDate);
-    if (sortBy === 'Oldest') return new Date(a.visitDate) - new Date(b.visitDate);
-    return 0;
   });
+  const [replyingId, setReplyingId] = useState(null);
+  const [replyText, setReplyText] = useState('');
 
-  const handlePostReply = (id) => {
-    const replyText = replyInputs[id];
-    if (!replyText) return;
-
+  const handleSendReply = (id) => {
+    if (!replyText.trim()) return;
     setReviews(prev => prev.map(rev => {
       if (rev.id === id) {
-        return {
-          ...rev,
-          reply: {
-            text: replyText,
-            time: 'Just now'
-          }
-        };
+        return { ...rev, reply: replyText, status: 'Resolved' };
       }
       return rev;
     }));
-
-    setReplyInputs(prev => ({ ...prev, [id]: '' }));
-    setActiveReplyId(null);
+    setReplyingId(null);
+    setReplyText('');
+    showToast("Reply posted successfully!");
   };
 
   const handleMarkResolved = (id) => {
     setReviews(prev => prev.map(rev => {
       if (rev.id === id) {
-        return { ...rev, status: rev.status === 'Resolved' ? 'Pending' : 'Resolved' };
+        const nextStatus = rev.status === 'Resolved' ? 'Pending' : 'Resolved';
+        return { ...rev, status: nextStatus };
       }
       return rev;
     }));
+    showToast("Review status updated.");
   };
 
   const handleDeleteReview = (id) => {
-    if (window.confirm("Are you sure you want to delete this member review?")) {
-      setReviews(prev => prev.filter(rev => rev.id !== id));
-    }
+    setReviews(prev => prev.filter(rev => rev.id !== id));
+    showToast("Review removed.");
   };
 
   return (
-    <div className="space-y-10 p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428]">
-      
+    <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* 1. HEADER SECTION & TOP ACTIONS */}
       <div className="flex flex-col justify-between items-start gap-4 border-b border-gray-200 pb-8 sm:flex-row sm:items-center">
         <div className="text-left space-y-1">
@@ -165,7 +170,7 @@ export const Reviews = () => {
         
         <div className="flex gap-3 font-heading">
           <Button 
-            onClick={() => alert("Exporting all feedback sheets...")}
+            onClick={() => showToast("Exporting feedback report...")}
             className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all duration-300"
           >
             <Download className="h-3.5 w-3.5" />
@@ -408,7 +413,7 @@ export const Reviews = () => {
                     {rev.status === 'Resolved' ? 'Mark Pending' : 'Mark Resolved'}
                   </button>
                   <button 
-                    onClick={() => alert("Review report flag sent to admin queue.")}
+                    onClick={() => showToast("Review report flag sent to admin queue.")}
                     className="border border-red-100 hover:border-red-200 text-red-600 bg-red-50/50 hover:bg-red-50 px-3 py-1.5 rounded transition-all"
                   >
                     Report

@@ -13,10 +13,11 @@ import {
 import { Button, Input } from '../../components/common';
 
 export const UserAuth = () => {
-  const { login } = useAuth();
+  const { login, register, logout } = useAuth();
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   // Form Fields - Login
   const [loginEmail, setLoginEmail] = useState('');
@@ -41,18 +42,31 @@ export const UserAuth = () => {
       setErrorMessage("Please enter both email address and password.");
       return;
     }
+    setLoading(true);
     try {
-      await login('user');
-      navigate('/choose-experience');
+      const res = await login({ email: loginEmail, password: loginPassword });
+      if (res.success) {
+        if (res.user.role !== 'user') {
+          logout();
+          const roleTitle = res.user.role === 'admin' ? 'Platform Admin' : 'Gym Owner';
+          setErrorMessage(`Access denied. Your account role is ${roleTitle}. Please use the ${roleTitle} login portal.`);
+        } else {
+          navigate('/user/dashboard');
+        }
+      } else {
+        setErrorMessage(res.message || "Authentication failed. Please check your credentials.");
+      }
     } catch (err) {
-      setErrorMessage("Authentication failed. Please check your credentials.");
+      setErrorMessage("Authentication error. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage(null);
-    if (!regName || !regEmail || !regPhone || !regPassword || !regConfirmPassword) {
+    if (!regName || !regEmail || !regPassword || !regConfirmPassword) {
       setErrorMessage("Please fill in all registration fields.");
       return;
     }
@@ -61,14 +75,21 @@ export const UserAuth = () => {
       return;
     }
     if (!agreeTerms) {
-      setErrorMessage("You must agree to the Terms & Privacy Policy.");
+      setErrorMessage("Please accept terms of service.");
       return;
     }
+    setLoading(true);
     try {
-      await login('user');
-      navigate('/choose-experience');
+      const res = await register({ name: regName, email: regEmail, password: regPassword, role: 'user' });
+      if (res.success) {
+        navigate('/user/onboarding');
+      } else {
+        setErrorMessage(res.message || "Registration failed. Please try again.");
+      }
     } catch (err) {
-      setErrorMessage("Registration failed. Please try again.");
+      setErrorMessage("Registration server error. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 

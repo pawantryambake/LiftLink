@@ -13,7 +13,7 @@ export const Badge = ({
     error: 'bg-red-50 text-red-700 border-red-200',
     info: 'bg-cyan-50 text-cyan-700 border-cyan-200',
     neutral: 'bg-white text-lift-dark border-[#E5E5E5]',
-    accent: 'bg-lift-accent/15 text-lift-dark border-lift-accent font-extrabold',
+    accent: 'bg-[#FFF4EF] text-[#FF6B35] border border-[#FF6B35]/30 font-extrabold',
   };
 
   return (

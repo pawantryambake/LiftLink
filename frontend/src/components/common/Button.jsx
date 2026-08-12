@@ -15,7 +15,8 @@ export const Button = ({
   const baseClasses = 'inline-flex items-center justify-center font-sans font-semibold tracking-tight transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#FF6B35] disabled:opacity-50 disabled:cursor-not-allowed select-none border rounded-[8px] active:scale-[0.98]';
   
   const variantClasses = {
-    primary: 'bg-lift-accent border-lift-accent/10 text-lift-dark hover:bg-lift-accent-hover shadow-sm hover:shadow',
+    primary: 'bg-[#FF6B35] border-[#FF6B35] text-white hover:bg-[#E85C27] shadow-sm hover:shadow',
+    faint: 'bg-[#FFF4EF] border-[#FF6B35]/30 text-[#FF6B35] hover:bg-[#FFE8DE] shadow-xs',
     dark: 'bg-lift-dark border-lift-dark text-white hover:bg-black hover:border-black shadow-sm hover:shadow',
     outline: 'border-[#E5E5E5] bg-transparent text-lift-dark hover:bg-gray-50',
     ghost: 'border-transparent bg-transparent text-lift-dark hover:bg-gray-100',

@@ -26,9 +26,10 @@ const GoogleIcon = () => (
 );
 
 export default function LoginPage({ defaultIsLogin = true }) {
-  const { login } = useAuth();
+  const { login, register } = useAuth();
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(defaultIsLogin);
+  const [error, setError] = useState('');
 
   // Form Fields - Login
   const [loginEmail, setLoginEmail] = useState('');
@@ -43,42 +44,55 @@ export default function LoginPage({ defaultIsLogin = true }) {
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     if (!loginEmail || !loginPassword) {
-      alert("Please enter both email and password.");
+      setError('Please enter both email and password.');
       return;
     }
     try {
-      await login('user');
-      navigate('/choose-experience');
+      const res = await login({ email: loginEmail, password: loginPassword });
+      if (res.success) {
+        if (res.user.role === 'admin') navigate('/admin/dashboard');
+        else if (res.user.role === 'gymOwner' || res.user.role === 'gym-owner') navigate('/owner/dashboard');
+        else navigate('/user/dashboard');
+      } else {
+        setError(res.message || 'Authentication failed. Please try again.');
+      }
     } catch (err) {
-      alert("Authentication failed.");
+      setError('Authentication failed. Please try again.');
     }
   };
 
   const handleRegisterSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     if (!regName || !regEmail || !regPassword || !regConfirmPassword) {
-      alert("Please fill in all details.");
+      setError('Please fill in all fields.');
       return;
     }
     if (regPassword !== regConfirmPassword) {
-      alert("Passwords do not match.");
+      setError('Passwords do not match.');
       return;
     }
     try {
-      await login('user');
-      navigate('/choose-experience');
+      const res = await register({ name: regName, email: regEmail, password: regPassword, role: 'user' });
+      if (res.success) {
+        navigate('/user/onboarding');
+      } else {
+        setError(res.message || 'Registration failed. Please try again.');
+      }
     } catch (err) {
-      alert("Registration failed.");
+      setError('Registration failed. Please try again.');
     }
   };
 
   const handleGoogleLogin = async () => {
+    setError('');
     try {
       await login('user');
       navigate('/choose-experience');
     } catch (err) {
-      alert("Google login failed.");
+      setError('Google sign-in failed. Please try again.');
     }
   };
 
@@ -112,6 +126,16 @@ export default function LoginPage({ defaultIsLogin = true }) {
                   Continue your fitness journey. Find workout partners, discover verified gyms, and train smarter with AI.
                 </p>
               </div>
+
+              {/* Inline error banner */}
+              {error && isLogin && (
+                <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-2.5 rounded-[10px]">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                  {error}
+                </div>
+              )}
 
               <form onSubmit={handleLoginSubmit} className="space-y-3.5">
                 {/* Inputs */}
@@ -204,6 +228,16 @@ export default function LoginPage({ defaultIsLogin = true }) {
                   Join the LiftLink fitness community. Connect with workout partners, discover gyms, and train with AI.
                 </p>
               </div>
+
+              {/* Inline error banner */}
+              {error && !isLogin && (
+                <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-2.5 rounded-[10px]">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                  </svg>
+                  {error}
+                </div>
+              )}
 
               <form onSubmit={handleRegisterSubmit} className="space-y-3">
                 {/* Inputs */}
@@ -300,7 +334,7 @@ export default function LoginPage({ defaultIsLogin = true }) {
             <span>
               New to LiftLink?{' '}
               <button
-                onClick={() => setIsLogin(false)}
+                onClick={() => { setIsLogin(false); setError(''); }}
                 className="font-bold text-[#FC4C02] hover:text-[#E64500] cursor-pointer outline-none transition-colors ml-1"
               >
                 Create Account →
@@ -310,7 +344,7 @@ export default function LoginPage({ defaultIsLogin = true }) {
             <span>
               Already have an account?{' '}
               <button
-                onClick={() => setIsLogin(true)}
+                onClick={() => { setIsLogin(true); setError(''); }}
                 className="font-bold text-[#FC4C02] hover:text-[#E64500] cursor-pointer outline-none transition-colors ml-1"
               >
                 Sign In

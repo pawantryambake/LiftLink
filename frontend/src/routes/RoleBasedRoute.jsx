@@ -14,9 +14,25 @@ export const RoleBasedRoute = ({ children, allowedRoles }) => {
     );
   }
 
-  if (!user || !allowedRoles.includes(user.role)) {
-    // Role not allowed, redirect to unauthorized error page
-    return <Navigate to="/unauthorized" replace />;
+  if (!user) {
+    return <Navigate to="/choose-experience" replace />;
+  }
+
+  // Normalize role matching (gymOwner vs gym-owner)
+  const normalizedUserRole = user.role === 'gymOwner' ? 'gym-owner' : user.role;
+  const isAllowed = allowedRoles.some(
+    (role) => role === user.role || role === normalizedUserRole || (role === 'gymOwner' && user.role === 'gym-owner')
+  );
+
+  if (!isAllowed) {
+    // Redirect user to their designated module dashboard
+    if (user.role === 'admin') {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+    if (user.role === 'gymOwner' || user.role === 'gym-owner') {
+      return <Navigate to="/owner/dashboard" replace />;
+    }
+    return <Navigate to="/user/dashboard" replace />;
   }
 
   return children;

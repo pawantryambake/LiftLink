@@ -56,7 +56,7 @@ export const UserLayout = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate('/choose-experience');
   };
 
   // Close dropdowns on click outside
@@ -158,9 +158,14 @@ export const UserLayout = () => {
             >
               <Menu className="h-4.5 w-4.5" />
             </button>
-            <h1 className="text-3xl font-heading tracking-widest text-lift-dark">
-              {menuItems.find((item) => item.path === location.pathname)?.name || 'User Dashboard'}
-            </h1>
+            {/* Active page breadcrumb — subtle, not a duplicate title */}
+            <div className="hidden sm:flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">
+              <span>LiftLink</span>
+              <span>/</span>
+              <span className="text-[#FF6B35]">
+                {menuItems.find((item) => item.path === location.pathname)?.name || 'Dashboard'}
+              </span>
+            </div>
           </div>
 
           {/* Action Tools */}

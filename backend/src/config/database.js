@@ -1,4 +1,15 @@
 const mongoose = require('mongoose');
+const dns = require('dns');
+
+// Fix for Node.js Windows DNS SRV resolution to MongoDB Atlas
+try {
+  dns.setServers(['8.8.8.8', '1.1.1.1', '8.8.4.4']);
+  if (dns.setDefaultResultOrder) {
+    dns.setDefaultResultOrder('ipv4first');
+  }
+} catch (e) {
+  console.warn('DNS configuration warning:', e.message);
+}
 
 /**
  * Connect to MongoDB database using Mongoose

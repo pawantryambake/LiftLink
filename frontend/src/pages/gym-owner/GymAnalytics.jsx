@@ -21,11 +21,19 @@ import {
   Check,
   Sparkles,
   ArrowUpRight,
-  TrendingDown
+  TrendingDown,
+  CheckCircle
 } from 'lucide-react';
 import { Button, Card } from '../../components/common';
 
 export const GymAnalytics = () => {
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
   // Chart Mock Data
   const monthlyRevenueData = [
     { name: 'Jan', revenue: 45000 },
@@ -98,8 +106,16 @@ export const GymAnalytics = () => {
   const [dateRange, setDateRange] = useState('Last 12 Months');
 
   return (
-    <div className="space-y-10 p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428]">
+    <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
       
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* 1. HEADER SECTION & TOP ACTIONS */}
       <div className="flex flex-col justify-between items-start gap-4 border-b border-gray-200 pb-8 sm:flex-row sm:items-center">
         <div className="text-left space-y-1">
@@ -127,14 +143,14 @@ export const GymAnalytics = () => {
           </div>
 
           <Button 
-            onClick={() => alert("Generating monthly performance PDF board...")}
+            onClick={() => showToast("Generating monthly performance PDF board...")}
             className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all duration-300"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Download Report</span>
           </Button>
           <Button 
-            onClick={() => alert("Exporting all raw metrics splits CSV...")}
+            onClick={() => showToast("Exporting all raw metrics splits CSV...")}
             className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all"
           >
             <FileText className="h-3.5 w-3.5" />

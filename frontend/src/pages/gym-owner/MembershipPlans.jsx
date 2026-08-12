@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { 
   Plus, 
   FileText, 
@@ -9,7 +10,8 @@ import {
   X, 
   TrendingUp, 
   Activity,
-  Award
+  Award,
+  CheckCircle
 } from 'lucide-react';
 import { Button, Input, Card, Badge } from '../../components/common';
 
@@ -27,61 +29,65 @@ const CheckboxField = ({ label, checked, onChange }) => (
 );
 
 export const MembershipPlans = () => {
-  // State for Create Plan Modal
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const location = useLocation();
+  const [toastMessage, setToastMessage] = useState(null);
 
-  // Mock Membership Plans List
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  useEffect(() => {
+    if (location.state?.openAddPlan) {
+      setIsModalOpen(true);
+    }
+  }, [location.state]);
+
+  // Mock Plans List
   const [plans, setPlans] = useState([
-    { 
-      id: 'p-1', 
-      name: 'Monthly Standard', 
-      price: '2500', 
-      duration: '1 Month', 
-      features: ['Unlimited Gym Access', 'Locker Room Access', 'Standard Wi-Fi'], 
-      maxMembers: 200, 
-      status: 'Active', 
-      enrolled: 142 
+    {
+      id: 'p-1',
+      name: 'Standard Monthly',
+      price: '₹2,500',
+      duration: '1 Month',
+      features: ['Unlimited Gym Access', 'Personal Locker Included', 'Hydration Station Access'],
+      maxMembers: 150,
+      status: 'Active',
+      enrolled: 42
     },
-    { 
-      id: 'p-2', 
-      name: 'Quarterly Pro', 
-      price: '6500', 
-      duration: '3 Months', 
-      features: ['Unlimited Gym Access', 'Locker Room Access', 'Diet Plan Included', 'Steam Bath Access'], 
-      maxMembers: 150, 
-      status: 'Active', 
-      enrolled: 428 
+    {
+      id: 'p-2',
+      name: 'Quarterly Pro',
+      price: '₹6,500',
+      duration: '3 Months',
+      features: ['Unlimited Gym Access', '1 Session with Personal Trainer', 'Custom Diet Chart', 'Locker Included'],
+      maxMembers: 100,
+      status: 'Active',
+      enrolled: 78
     },
-    { 
-      id: 'p-3', 
-      name: 'Half-Yearly Elite', 
-      price: '11000', 
-      duration: '6 Months', 
-      features: ['Unlimited Gym Access', 'Locker Room Access', 'Personal Trainer (2 sessions/mo)', 'Diet Plan Included', 'Parking Slot'], 
-      maxMembers: 100, 
-      status: 'Active', 
-      enrolled: 235 
-    },
-    { 
-      id: 'p-4', 
-      name: 'Annual Legacy', 
-      price: '18000', 
-      duration: '12 Months', 
-      features: ['24/7 VIP Gym Access', 'Premium Locker', 'Personal Trainer (Weekly)', 'Tailored Diet Plan', 'Free Parking', 'Steam Bath & Sauna'], 
-      maxMembers: 50, 
-      status: 'Active', 
-      enrolled: 432 
+    {
+      id: 'p-3',
+      name: 'Annual Elite Legacy',
+      price: '₹18,000',
+      duration: '12 Months',
+      features: ['24/7 VIP Gym Access', 'Monthly Trainer Consultation', 'Free Merchandise Kit', 'Sauna & Steam Bath Pass'],
+      maxMembers: 50,
+      status: 'Active',
+      enrolled: 31
     }
   ]);
 
-  // Form States for New Plan
+  // Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Form Fields State
   const [newPlanName, setNewPlanName] = useState('');
   const [newPlanPrice, setNewPlanPrice] = useState('');
-  const [newPlanDuration, setNewPlanDuration] = useState('3 Months');
+  const [newPlanDuration, setNewPlanDuration] = useState('1 Month');
   const [newPlanDesc, setNewPlanDesc] = useState('');
   const [newPlanMaxMembers, setNewPlanMaxMembers] = useState('');
   const [newPlanStatus, setNewPlanStatus] = useState('Active');
-  
+
   // Benefit Toggles
   const [trainerIncluded, setTrainerIncluded] = useState(false);
   const [dietIncluded, setDietIncluded] = useState(false);
@@ -92,7 +98,7 @@ export const MembershipPlans = () => {
   const handleSavePlan = (e) => {
     e.preventDefault();
     if (!newPlanName || !newPlanPrice) {
-      alert("Please fill in Plan Name and Price.");
+      showToast("Please fill in Plan Name and Price.");
       return;
     }
 
@@ -114,6 +120,7 @@ export const MembershipPlans = () => {
     };
 
     setPlans(prev => [createdPlan, ...prev]);
+    showToast(`New membership plan "${newPlanName}" created!`);
     
     // Reset States & Close Modal
     setNewPlanName('');
@@ -129,9 +136,8 @@ export const MembershipPlans = () => {
 
   // Plan actions
   const handleDeletePlan = (id) => {
-    if (window.confirm("Are you sure you want to delete this membership plan?")) {
-      setPlans(prev => prev.filter(plan => plan.id !== id));
-    }
+    setPlans(prev => prev.filter(plan => plan.id !== id));
+    showToast("Membership plan removed.");
   };
 
   const handleToggleStatus = (id) => {
@@ -141,6 +147,7 @@ export const MembershipPlans = () => {
       }
       return plan;
     }));
+    showToast("Plan status updated.");
   };
 
   const handleDuplicatePlan = (planToCopy) => {
@@ -151,10 +158,19 @@ export const MembershipPlans = () => {
       enrolled: 0
     };
     setPlans(prev => [duplicated, ...prev]);
+    showToast(`Duplicated plan: ${duplicated.name}`);
   };
 
   return (
-    <div className="space-y-10 p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428]">
+    <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       
       {/* 1. HEADER & TOP ACTIONS */}
       <div className="flex flex-col justify-between items-start gap-4 border-b border-gray-200 pb-8 sm:flex-row sm:items-center">
@@ -171,16 +187,16 @@ export const MembershipPlans = () => {
         <div className="flex gap-3 font-heading">
           <Button 
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all duration-300"
+            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-wider h-10 px-4.5 rounded-[12px] transition-all duration-300 shadow-sm cursor-pointer whitespace-nowrap"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-4 w-4" />
             <span>Create New Plan</span>
           </Button>
           <Button 
-            onClick={() => alert("Exporting plan spreadsheets...")}
-            className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all duration-300"
+            onClick={() => showToast("Exporting plan spreadsheets...")}
+            className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-wider h-10 px-4.5 rounded-[12px] transition-all duration-300 shadow-sm cursor-pointer whitespace-nowrap"
           >
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-4 w-4" />
             <span>Export Plans</span>
           </Button>
         </div>
@@ -291,7 +307,7 @@ export const MembershipPlans = () => {
                     <span className="truncate">Duplicate</span>
                   </button>
                   <button 
-                    onClick={() => alert(`View details for: ${plan.name}`)}
+                    onClick={() => showToast(`Plan details for: ${plan.name}`)}
                     className="border border-[#E5E5E5] hover:border-[#242428] hover:bg-gray-50 text-[#242428] h-9 px-2 text-[11px] rounded-[6px] transition-colors flex items-center justify-center truncate"
                   >
                     View Details

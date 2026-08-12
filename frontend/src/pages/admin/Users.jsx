@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Button, Card, Table, Badge, SearchBar, EmptyState, Modal, Input } from '../../components/common';
+import adminService from '../../services/adminService';
 import {
   Users as UsersIcon,
   UserCheck,
@@ -12,18 +14,48 @@ import {
   Trash2,
   ChevronLeft,
   ChevronRight,
-  X
+  X,
+  CheckCircle
 } from 'lucide-react';
 
 export const UsersManagement = () => {
-  // Mock Data Initialization
-  const [usersList, setUsersList] = useState([
-    { id: '1', name: 'Alex Johnson', email: 'alex.j@gmail.com', phone: '+1 (555) 123-4567', membership: 'Premium', partner: 'Sarah Connor', status: 'Active', regDate: '2026-01-15', avatar: 'AJ', fitnessGoal: 'Hypertrophy & Strength', preferredGym: 'Gold\'s Gym Downtown', workoutHistory: '12 workouts logged this month' },
-    { id: '2', name: 'Sarah Connor', email: 's.connor@cyberdyne.com', phone: '+1 (555) 987-6543', membership: 'Premium', partner: 'Alex Johnson', status: 'Active', regDate: '2026-02-10', avatar: 'SC', fitnessGoal: 'Cardio & Tactical Endurance', preferredGym: 'Iron Forge Club', workoutHistory: '24 workouts logged this month' },
-    { id: '3', name: 'John Miller', email: 'john.m@outlook.com', phone: '+1 (555) 456-7890', membership: 'Basic', partner: 'None', status: 'Pending', regDate: '2026-07-28', avatar: 'JM', fitnessGoal: 'Fat Loss', preferredGym: 'Powerhouse Fitness', workoutHistory: '0 workouts logged this month' },
-    { id: '4', name: 'Elena Rostova', email: 'elena.r@yandex.ru', phone: '+1 (555) 789-0123', membership: 'Free', partner: 'None', status: 'Suspended', regDate: '2025-11-05', avatar: 'ER', fitnessGoal: 'Core Stability & Tone', preferredGym: 'Vantage Cardio Center', workoutHistory: '8 workouts logged last month' },
-    { id: '5', name: 'David Beckham', email: 'david.b@realmadrid.com', phone: '+1 (555) 345-6789', membership: 'Premium', partner: 'None', status: 'Active', regDate: '2026-03-22', avatar: 'DB', fitnessGoal: 'Agility & Conditioning', preferredGym: 'Peak Performance Gym', workoutHistory: '18 workouts logged this month' },
-  ]);
+  const location = useLocation();
+
+  // Real Data State
+  const [usersList, setUsersList] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchUsers = async () => {
+    setLoading(true);
+    try {
+      const res = await adminService.getUsers({ role: 'user' });
+      if (res.success && res.data) {
+        const formatted = res.data.map((u) => ({
+          id: u._id,
+          name: u.name,
+          email: u.email,
+          phone: u.phone || 'N/A',
+          membership: 'Basic',
+          partner: 'None',
+          status: u.isActive ? 'Active' : 'Suspended',
+          regDate: u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : '2026-01-01',
+          avatar: u.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2),
+          fitnessGoal: u.fitnessGoals?.join(', ') || 'Fitness & Health',
+          preferredGym: u.gym?.name || 'General Gym',
+          workoutHistory: 'Active Member',
+        }));
+        setUsersList(formatted);
+      }
+    } catch (err) {
+      console.error('Failed to fetch users', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
   // UI Control States
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,6 +72,12 @@ export const UsersManagement = () => {
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editUserTarget, setEditUserTarget] = useState(null);
+
+  useEffect(() => {
+    if (location.state?.openAddUser) {
+      setShowAddModal(true);
+    }
+  }, [location.state]);
 
   // New User Form States
   const [newUserName, setNewUserName] = useState('');
@@ -175,7 +213,7 @@ export const UsersManagement = () => {
     });
 
   return (
-    <div className="space-y-8 font-sans relative min-h-screen pb-20">
+    <div className="space-y-8 font-sans relative pb-12">
       
       {/* 1. Page Title & Subtitle */}
       <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
@@ -251,9 +289,9 @@ export const UsersManagement = () => {
       </div>
 
       {/* 3. Top Toolbar */}
-      <div className="flex flex-col gap-4 border border-[#E5E5E5] bg-white p-4 rounded-[12px] shadow-sm md:flex-row md:items-center">
+      <div className="flex flex-wrap items-center gap-3.5 border border-[#E5E5E5] bg-white p-4 rounded-[12px] shadow-sm overflow-hidden">
         {/* Search */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-[240px]">
           <SearchBar
             value={searchQuery}
             onChange={setSearchQuery}
@@ -365,7 +403,7 @@ export const UsersManagement = () => {
                     </Table.Cell>
                     {/* Info (Avatar + Name) */}
                     <Table.Cell className="flex items-center space-x-3.5">
-                      <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-lift-dark/10 bg-lift-accent text-lift-dark rounded-[8px]">
+                      <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[8px]">
                         {user.avatar}
                       </div>
                       <div>
@@ -478,7 +516,7 @@ export const UsersManagement = () => {
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Prev</span>
               </Button>
-              <span className="text-xs font-bold px-3 py-1 border border-lift-dark bg-lift-accent text-lift-dark rounded-[6px]">1</span>
+              <span className="text-xs font-bold px-3 py-1 border border-[#FF6B35] bg-[#FF6B35] text-white rounded-[6px]">1</span>
               <Button variant="outline" size="sm" className="px-3.5 py-1.5 text-xs flex items-center space-x-1">
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -526,7 +564,7 @@ export const UsersManagement = () => {
 
             {/* Profile Avatar Card */}
             <div className="flex flex-col items-center text-center pb-6 border-b border-gray-100 mb-6">
-              <div className="flex h-20 w-20 items-center justify-center font-heading font-extrabold text-3xl border-2 border-lift-dark/10 bg-lift-accent text-lift-dark rounded-[16px] mb-3">
+              <div className="flex h-20 w-20 items-center justify-center font-heading font-extrabold text-3xl border-2 border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[16px] mb-3">
                 {selectedUserProfile.avatar}
               </div>
               <h4 className="text-xl font-bold text-lift-dark">{selectedUserProfile.name}</h4>

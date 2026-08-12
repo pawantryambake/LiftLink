@@ -11,9 +11,14 @@ export const PublicLayout = () => {
 
   const handleDashboardRedirect = () => {
     if (!user) return;
-    if (user.role === 'admin') navigate('/admin');
-    else if (user.role === 'gym-owner') navigate('/gym-owner');
-    else navigate('/dashboard');
+    if (user.role === 'admin') navigate('/admin/dashboard');
+    else if (user.role === 'gymOwner' || user.role === 'gym-owner') navigate('/owner/dashboard');
+    else navigate('/user/dashboard');
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/choose-experience');
   };
 
   return (
@@ -61,7 +66,7 @@ export const PublicLayout = () => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={logout}
+                  onClick={handleLogout}
                   className="flex items-center space-x-1.5 border border-transparent text-red-600 hover:bg-red-50 hover:text-red-700"
                 >
                   <LogOut className="h-4 w-4" />
@@ -70,10 +75,10 @@ export const PublicLayout = () => {
               </div>
             ) : (
               <>
-                <Link to="/login">
+                <Link to="/choose-experience">
                   <Button variant="ghost" size="sm">Login</Button>
                 </Link>
-                <Link to="/login">
+                <Link to="/choose-experience">
                   <Button variant="primary" size="sm" icon={<ArrowRight className="h-4 w-4" />} iconPosition="right">
                     Join Now
                   </Button>
@@ -161,29 +166,65 @@ export const PublicLayout = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-[#E5E5E5] bg-white py-12 text-lift-dark">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
-            <div className="flex items-center space-x-2.5 text-2xl font-bold">
-              <div className="flex h-8 w-8 items-center justify-center border border-[#E5E5E5] bg-lift-accent text-lift-dark rounded-[6px]">
-                <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 2L2 7l10 5 10-5-10-5Z" />
-                  <path d="M2 17l10 5 10-5" />
-                  <path d="M2 12l10 5 10-5" />
-                </svg>
+      <footer className="border-t border-[#E5E5E5] bg-white text-lift-dark">
+        <div className="mx-auto max-w-7xl px-6 py-10">
+          {/* Top row */}
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-10 pb-8 border-b border-[#E5E5E5]">
+            {/* Brand */}
+            <div className="space-y-3">
+              <div className="flex items-center space-x-2.5">
+                <div className="flex h-8 w-8 items-center justify-center border border-[#E5E5E5] bg-lift-accent text-lift-dark rounded-[6px]">
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5Z" />
+                    <path d="M2 17l10 5 10-5" />
+                    <path d="M2 12l10 5 10-5" />
+                  </svg>
+                </div>
+                <span className="font-heading tracking-widest text-2xl pt-0.5">LIFT<span className="text-lift-dark">LINK</span></span>
               </div>
-              <span className="font-heading tracking-widest text-2xl pt-0.5">LIFT<span className="text-lift-dark">LINK</span></span>
+              <p className="text-xs text-gray-500 max-w-[220px] leading-relaxed">
+                The all-in-one fitness platform for partners, gyms, and certified coaches.
+              </p>
             </div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-              &copy; {new Date().getFullYear()} LIFT LINK. EDITORIAL DESIGN SYSTEM. ALL RIGHTS RESERVED.
+
+            {/* Nav columns */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 text-xs font-bold uppercase tracking-wider">
+              <div className="space-y-3">
+                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-4">Platform</p>
+                <Link to="/about" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">About</Link>
+                <Link to="/features" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">Features</Link>
+                <Link to="/gyms" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">Gyms</Link>
+                <Link to="/trainers" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">Trainers</Link>
+                <Link to="/community" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">Community</Link>
+              </div>
+              <div className="space-y-3">
+                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-4">Portals</p>
+                <Link to="/login" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">Athlete Login</Link>
+                <Link to="/owner/login" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">Gym Owners</Link>
+                <Link to="/admin/login" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">Admin</Link>
+                <Link to="/login" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">Get Started</Link>
+              </div>
+              <div className="space-y-3">
+                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-4">Company</p>
+                <Link to="/contact" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">Contact</Link>
+                <a href="#" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">Privacy Policy</a>
+                <a href="#" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">Terms of Service</a>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom row */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-6">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+              &copy; {new Date().getFullYear()} LiftLink. All rights reserved. Pune, India.
             </p>
-            <div className="flex space-x-6 text-xs font-bold uppercase tracking-wider">
-              <a href="#" className="hover:text-gray-500">Privacy Policy</a>
-              <a href="#" className="hover:text-gray-500">Terms of Service</a>
-            </div>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+              Built for athletes. Powered by community.
+            </p>
           </div>
         </div>
       </footer>
+
     </div>
   );
 };

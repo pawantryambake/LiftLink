@@ -213,7 +213,7 @@ export const AdminSettings = () => {
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-[8px] text-xs font-bold uppercase tracking-wider transition-all text-left ${
                     isActive
-                      ? 'bg-lift-accent text-lift-dark border border-lift-accent/10'
+                      ? 'bg-[#FF6B35] text-white border border-[#FF6B35] shadow-xs'
                       : 'text-lift-dark hover:bg-gray-50 border border-transparent'
                   }`}
                 >
@@ -794,7 +794,7 @@ export const AdminSettings = () => {
                       variant="outline"
                       size="sm"
                       disabled={backup.backingUp}
-                      onClick={() => alert('Restoring backup ledger snapshot...')}
+                      onClick={() => setSuccessMessage('Restoring backup ledger snapshot...')}
                       className="border border-lift-dark"
                     >
                       Restore Snapshot

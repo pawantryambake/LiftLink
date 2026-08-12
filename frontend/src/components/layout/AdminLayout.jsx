@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
-
   LayoutDashboard,
   Users,
   Settings,
@@ -18,7 +17,6 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import Button from '../common/Button';
-import SearchBar from '../common/SearchBar';
 
 export const AdminLayout = () => {
   const { user, logout } = useAuth();
@@ -27,7 +25,6 @@ export const AdminLayout = () => {
 
   // Layout Drawer States
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [searchText, setSearchText] = useState('');
 
   // Dropdown States
   const [showNotifications, setShowNotifications] = useState(false);
@@ -40,7 +37,7 @@ export const AdminLayout = () => {
   const base = isPreview ? '/admin-preview' : '/admin';
 
   const menuItems = [
-    { name: 'Dashboard', path: isPreview ? `${base}/dashboard` : base, icon: LayoutDashboard },
+    { name: 'Dashboard', path: `${base}/dashboard`, icon: LayoutDashboard },
     { name: 'Users', path: `${base}/users`, icon: Users },
     { name: 'Gym Owners', path: `${base}/gym-owners`, icon: Building },
     { name: 'Gyms', path: `${base}/gyms`, icon: Activity },
@@ -52,7 +49,7 @@ export const AdminLayout = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate('/choose-experience');
   };
 
   // Close menus on outside click
@@ -69,13 +66,9 @@ export const AdminLayout = () => {
     return () => document.removeEventListener('mousedown', clickOutside);
   }, []);
 
-  const handleSearchSubmit = (val) => {
-    console.log('Admin searching platform for:', val);
-  };
-
   return (
     <div className="flex h-screen overflow-hidden bg-lift-bg text-lift-dark font-sans select-none">
-      {/* Mobile Sidebar overlay backdrop */}
+      {/* Mobile Drawer Backdrop */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-lift-dark/30 backdrop-blur-sm lg:hidden"
@@ -83,16 +76,16 @@ export const AdminLayout = () => {
         />
       )}
 
-      {/* Sidebar for Desktop & Mobile */}
+      {/* Sidebar navigation */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-[#E5E5E5] bg-white transition-transform duration-200 lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Brand Logo Header */}
+        {/* Brand Header */}
         <div className="flex h-16 items-center justify-between border-b border-[#E5E5E5] px-5">
           <Link to="/" className="flex items-center space-x-2.5 text-xl font-bold">
-            <div className="flex h-8 w-8 items-center justify-center border border-[#E5E5E5] bg-lift-accent text-lift-dark rounded-[8px]">
+            <div className="flex h-8 w-8 items-center justify-center border border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[8px]">
               <svg className="h-4.5 w-4.5 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2L2 7l10 5 10-5-10-5Z" />
                 <path d="M2 17l10 5 10-5" />
@@ -103,15 +96,15 @@ export const AdminLayout = () => {
               LIFT<span className="text-lift-dark">LINK</span>
             </span>
           </Link>
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden border border-lift-dark p-1 hover:bg-gray-100 rounded-[8px]">
+          <button onClick={() => setSidebarOpen(false)} className="lg:hidden border border-[#E5E5E5] p-1 hover:bg-gray-100 rounded-[8px]">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Secure Admin Badge Panel */}
         <div className="border-b border-gray-100 bg-gray-50/50 px-5 py-3 text-left">
-          <p className="text-[10px] font-extrabold uppercase tracking-widest text-red-600">Secure Area</p>
-          <p className="text-xs font-bold text-gray-500 uppercase mt-0.5">Platform Admin Secure</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#FF6B35]">Control Center</p>
+          <p className="text-xs font-bold text-gray-500 uppercase mt-0.5">Platform Admin Terminal</p>
         </div>
 
         {/* Navigation list */}
@@ -126,7 +119,7 @@ export const AdminLayout = () => {
                 onClick={() => setSidebarOpen(false)}
                 className={`group flex items-center rounded-[8px] transition-all py-2.5 text-xs font-extrabold uppercase tracking-wider ${
                   isActive
-                    ? 'bg-[#FF6B35]/8 text-[#FF6B35] border-l-2 border-l-[#FF6B35] pl-2.5 pr-3 font-extrabold'
+                    ? 'bg-[#FF6B35]/8 text-[#FF6B35] border-l-2 border-l-[#FF6B35] pl-2.5 pr-3 font-extrabold shadow-sm'
                     : 'text-lift-dark hover:text-[#FF6B35] hover:bg-[#FF6B35]/4 pl-3 pr-3 border-l-2 border-l-transparent cursor-pointer'
                 }`}
               >
@@ -142,7 +135,7 @@ export const AdminLayout = () => {
           <Button
             variant="outline"
             onClick={handleLogout}
-            className="w-full py-2 flex items-center justify-center space-x-2 border-red-500/20 text-red-600 hover:bg-red-50 hover:border-red-500"
+            className="w-full py-2 flex items-center justify-center space-x-2 border-red-500/20 text-red-600 hover:bg-red-50 hover:border-red-500 rounded-[8px]"
           >
             <LogOut className="h-4 w-4" />
             <span>Logout</span>
@@ -154,22 +147,21 @@ export const AdminLayout = () => {
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Top Navbar */}
         <header className="flex h-16 items-center justify-between border-b border-[#E5E5E5] bg-white px-6 gap-6">
-          <div className="flex flex-1 items-center space-x-4">
+          <div className="flex items-center space-x-4">
             <button
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden border border-[#E5E5E5] p-2 hover:bg-gray-100 focus:outline-none rounded-[8px]"
             >
               <Menu className="h-4.5 w-4.5" />
             </button>
-            
-            {/* Integrated Custom Search Bar (only for screens wider than mobile) */}
-            <div className="hidden max-w-md w-full md:block">
-              <SearchBar
-                value={searchText}
-                onChange={setSearchText}
-                onSubmit={handleSearchSubmit}
-                placeholder="Audit logs, search users, gyms..."
-              />
+
+            {/* Breadcrumb */}
+            <div className="hidden sm:flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">
+              <span>LiftLink</span>
+              <span>/</span>
+              <span className="text-[#FF6B35]">
+                {menuItems.find((item) => item.path === location.pathname)?.name || 'Dashboard'}
+              </span>
             </div>
           </div>
 
@@ -180,10 +172,10 @@ export const AdminLayout = () => {
             <div className="relative" ref={notifRef}>
               <button
                 onClick={() => setShowNotifications(!showNotifications)}
-                className="relative rounded-[8px] border border-[#E5E5E5] p-2 hover:bg-gray-50 transition-colors"
+                className="relative rounded-[8px] border border-[#E5E5E5] p-2 hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 <Bell className="h-4.5 w-4.5" />
-                <span className="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-lift-dark" />
+                <span className="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-[#FF6B35]" />
               </button>
               
               {showNotifications && (
@@ -193,7 +185,7 @@ export const AdminLayout = () => {
                   </h4>
                   <div className="space-y-3.5 text-xs text-lift-dark">
                     <div className="border-b border-gray-100 pb-2 hover:bg-gray-50/50 p-1">
-                      <p className="font-bold uppercase tracking-wider text-[10px] text-amber-600">Verification Pending</p>
+                      <p className="font-bold uppercase tracking-wider text-[10px] text-[#FF6B35]">Verification Pending</p>
                       <p className="font-medium mt-0.5">Iron Forge submitted credentials for review.</p>
                     </div>
                     <div className="pb-1 hover:bg-gray-50/50 p-1">
@@ -211,9 +203,9 @@ export const AdminLayout = () => {
                 onClick={() => setShowProfileDropdown(!showProfileDropdown)}
                 className="flex items-center space-x-2 border border-[#E5E5E5] p-1.5 px-3 hover:bg-gray-50 transition-colors cursor-pointer rounded-[8px]"
               >
-                <UserIcon className="h-4 w-4" />
+                <UserIcon className="h-4 w-4 text-[#FF6B35]" />
                 <span className="hidden text-xs font-bold uppercase tracking-wider sm:inline">
-                  {user?.name || 'Administrator'}
+                  {user?.name || 'Demo Admin'}
                 </span>
               </button>
 
@@ -234,7 +226,7 @@ export const AdminLayout = () => {
                     </Link>
                     <button
                       onClick={() => { handleLogout(); setShowProfileDropdown(false); }}
-                      className="flex w-full items-center space-x-2 text-xs font-bold uppercase tracking-wider text-red-600 hover:text-red-700 py-1 text-left transition-colors border-t border-gray-100 pt-2"
+                      className="flex w-full items-center space-x-2 text-xs font-bold uppercase tracking-wider text-red-600 hover:text-red-700 py-1 text-left transition-colors border-t border-gray-100 pt-2 cursor-pointer"
                     >
                       <LogOut className="h-4 w-4" />
                       <span>Logout</span>
@@ -249,15 +241,6 @@ export const AdminLayout = () => {
 
         {/* Content Area */}
         <main className="flex-grow overflow-y-auto p-6 bg-lift-bg">
-          {/* Mobile search bar visible only on small screens */}
-          <div className="mb-4 md:hidden">
-            <SearchBar
-              value={searchText}
-              onChange={setSearchText}
-              onSubmit={handleSearchSubmit}
-              placeholder="Audit logs, search users..."
-            />
-          </div>
           <Outlet />
         </main>
       </div>

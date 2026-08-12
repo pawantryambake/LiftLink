@@ -18,7 +18,9 @@ import {
   Clock, 
   Activity, 
   UserCheck, 
-  ShieldAlert
+  ShieldAlert,
+  CheckCircle,
+  X
 } from 'lucide-react';
 import { Button, Input, Card, Badge } from '../../components/common';
 
@@ -113,21 +115,86 @@ export const AttendanceManagement = () => {
     { name: 'Simran Kaur', time: '40 mins ago', action: 'Checked-in' }
   ];
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  // State for Checkin Search & Filter
+  const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('All');
 
-  // Filter Logic
-  const filteredLogs = attendanceLogs.filter(log => {
-    const matchesSearch = log.name.toLowerCase().includes(searchQuery.toLowerCase());
+  // Mark Attendance Modal State
+  const [isCheckinModalOpen, setIsCheckinModalOpen] = useState(false);
+  const [checkinName, setCheckinName] = useState('');
+  const [checkinRole, setCheckinRole] = useState('Member');
+
+  // Mock Attendance Logs Database
+  const [logs, setLogs] = useState([
+    { id: 'att-1', name: 'Rahul Sharma', role: 'Member', time: '08:30 AM', date: '2026-08-12', status: 'On-Time', plan: 'Quarterly Pro' },
+    { id: 'att-2', name: 'Vikram Malhotra', role: 'Trainer', time: '08:45 AM', date: '2026-08-12', status: 'On-Time', plan: 'Staff' },
+    { id: 'att-3', name: 'Pooja Verma', role: 'Member', time: '09:15 AM', date: '2026-08-12', status: 'Late', plan: 'Monthly Standard' },
+    { id: 'att-4', name: 'Ananya Roy', role: 'Trainer', time: '09:30 AM', date: '2026-08-12', status: 'On-Time', plan: 'Staff' },
+    { id: 'att-5', name: 'Amit Patel', role: 'Member', time: '10:05 AM', date: '2026-08-12', status: 'On-Time', plan: 'Annual Elite' },
+    { id: 'att-6', name: 'Siddharth Rao', role: 'Trainer', time: '10:30 AM', date: '2026-08-12', status: 'Late', plan: 'Staff' }
+  ]);
+
+  const handleMarkAttendanceSubmit = (e) => {
+    e.preventDefault();
+    if (!checkinName.trim()) return;
+
+    const timeNow = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    const today = new Date().toISOString().split('T')[0];
+
+    const newLog = {
+      id: `att-${Date.now()}`,
+      name: checkinName,
+      role: checkinRole,
+      time: timeNow,
+      date: today,
+      status: 'On-Time',
+      plan: checkinRole === 'Trainer' ? 'Staff' : 'Quarterly Pro'
+    };
+
+    setLogs([newLog, ...logs]);
+    setIsCheckinModalOpen(false);
+    setCheckinName('');
+    showToast(`Attendance marked for ${checkinName} (${checkinRole}) at ${timeNow}!`);
+  };
+
+  // Hourly Density Peak Stats
+  const peakData = [
+    { hour: '06 AM', count: 42 },
+    { hour: '07 AM', count: 85 },
+    { hour: '08 AM', count: 120 },
+    { hour: '09 AM', count: 95 },
+    { hour: '10 AM', count: 45 },
+    { hour: '05 PM', count: 110 },
+    { hour: '06 PM', count: 145 },
+    { hour: '07 PM', count: 130 },
+    { hour: '08 PM', count: 75 }
+  ];
+
+  const filteredLogs = logs.filter(log => {
+    const matchesSearch = log.name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = filterType === 'All' || 
-                          (filterType === 'Present' && (log.status === 'Present' || log.status === 'Late')) ||
-                          (filterType === 'Absent' && log.status === 'Absent') ||
+                          (filterType === 'Member' && log.role === 'Member') ||
+                          (filterType === 'Trainer' && log.role === 'Trainer') ||
                           (filterType === 'Late' && log.status === 'Late');
     return matchesSearch && matchesStatus;
   });
 
   return (
-    <div className="space-y-10 p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428]">
+    <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
       
       {/* 1. HEADER SECTION & TOP ACTIONS */}
       <div className="flex flex-col justify-between items-start gap-4 border-b border-gray-200 pb-8 sm:flex-row sm:items-center">
@@ -143,24 +210,24 @@ export const AttendanceManagement = () => {
         
         <div className="flex gap-3 font-heading">
           <Button 
-            onClick={() => alert("Launching manual attendance checkin terminal...")}
-            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all duration-300"
+            onClick={() => setIsCheckinModalOpen(true)}
+            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all duration-300 shadow-sm cursor-pointer"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-4 w-4" />
             <span>Mark Attendance</span>
           </Button>
           <Button 
-            onClick={() => alert("Exporting current daily logs CSV spreadsheet...")}
-            className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all"
+            onClick={() => showToast("Exporting daily logs CSV...")}
+            className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all shadow-sm cursor-pointer"
           >
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-4 w-4" />
             <span>Export CSV</span>
           </Button>
           <Button 
-            onClick={() => alert("Generating monthly analytics PDF statement...")}
-            className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all"
+            onClick={() => showToast("Generating monthly analytics PDF statement...")}
+            className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all shadow-sm cursor-pointer"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-4 w-4" />
             <span>Download Report</span>
           </Button>
         </div>
@@ -268,8 +335,8 @@ export const AttendanceManagement = () => {
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider">
                 <div className="relative">
                   <Input 
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search member..."
                     className="pl-9 h-9.5 rounded-[6px] text-xs"
                   />
@@ -445,6 +512,71 @@ export const AttendanceManagement = () => {
         </div>
 
       </div>
+
+      {/* MARK ATTENDANCE MODAL */}
+      {isCheckinModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setIsCheckinModalOpen(false)} />
+          
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] max-w-md w-full p-6 relative z-10 shadow-lg text-left space-y-4 animate-in fade-in zoom-in-95 duration-200 font-sans">
+            <div className="flex justify-between items-center border-b border-gray-150 pb-3">
+              <div>
+                <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#FF6B35] block">Quick Terminal</span>
+                <h3 className="text-xl font-black font-heading uppercase text-[#242428] leading-none">Mark Attendance Check-in</h3>
+              </div>
+              <button 
+                onClick={() => setIsCheckinModalOpen(false)}
+                className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black transition-colors cursor-pointer"
+              >
+                <X className="h-4.5 w-4.5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleMarkAttendanceSubmit} className="space-y-3.5 text-xs">
+              <div className="space-y-1">
+                <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Name (Member or Trainer)</label>
+                <input 
+                  type="text"
+                  required
+                  value={checkinName}
+                  onChange={(e) => setCheckinName(e.target.value)}
+                  placeholder="e.g. Rahul Sharma"
+                  className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold text-xs"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Role</label>
+                <select 
+                  value={checkinRole}
+                  onChange={(e) => setCheckinRole(e.target.value)}
+                  className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold text-xs"
+                >
+                  <option value="Member">Member</option>
+                  <option value="Trainer">Trainer / Staff</option>
+                </select>
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2.5">
+                <Button 
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsCheckinModalOpen(false)}
+                  className="border border-[#E5E5E5] text-[#242428] text-xs font-bold uppercase tracking-wider h-9 px-4 rounded-[6px]"
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit"
+                  className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] text-xs font-bold uppercase tracking-wider h-9 px-6 rounded-[6px]"
+                >
+                  Record Check-in
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );

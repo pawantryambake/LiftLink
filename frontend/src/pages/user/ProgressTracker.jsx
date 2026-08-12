@@ -82,7 +82,7 @@ export const ProgressTracker = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9F9F9] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-12">
+    <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-12">
       
       {/* Toast notification overlay */}
       {toastMessage && (

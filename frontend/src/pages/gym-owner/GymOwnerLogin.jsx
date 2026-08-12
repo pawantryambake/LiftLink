@@ -14,7 +14,7 @@ const LogoIcon = ({ className }) => (
 );
 
 export const GymOwnerLogin = () => {
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
   const navigate = useNavigate();
 
   // Form States
@@ -33,11 +33,20 @@ export const GymOwnerLogin = () => {
     setError('');
     setLoading(true);
     try {
-      // Mock login as gym-owner role and route to dashboard
-      await login('gym-owner');
-      navigate('/owner/dashboard');
+      const res = await login({ email, password });
+      if (res.success) {
+        if (res.user.role !== 'gymOwner' && res.user.role !== 'gym-owner') {
+          logout();
+          const roleTitle = res.user.role === 'admin' ? 'Platform Admin' : 'Regular User';
+          setError(`Access denied. Your account role is ${roleTitle}. The Gym Owner portal requires Gym Owner credentials.`);
+        } else {
+          navigate('/owner/dashboard');
+        }
+      } else {
+        setError(res.message || 'Authentication failed. Please verify owner credentials.');
+      }
     } catch (err) {
-      setError('Authentication failed. Please verify owner credentials.');
+      setError('Authentication server error. Please try again.');
     } finally {
       setLoading(false);
     }

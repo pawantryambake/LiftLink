@@ -7,15 +7,18 @@ export default function ForgotPasswordPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!email) {
-      alert("Please enter your email address.");
+    setError('');
+    if (!email.trim()) {
+      setError("Please enter your email address.");
       return;
     }
     setSubmitted(true);
   };
+
 
   return (
     <div className="flex h-screen w-screen bg-[#FFFFFF] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] overflow-hidden justify-center items-center">
@@ -39,6 +42,12 @@ export default function ForgotPasswordPage() {
             Enter your registered email below, and we'll transmit a secure reset code key directly to your inbox.
           </p>
         </div>
+
+        {error && (
+          <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-2.5 rounded-[10px]">
+            <span>{error}</span>
+          </div>
+        )}
 
         {submitted ? (
           <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-[12px] text-emerald-800 text-xs space-y-2">

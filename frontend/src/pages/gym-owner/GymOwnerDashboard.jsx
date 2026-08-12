@@ -25,17 +25,37 @@ import {
   TrendingUp,
   Award,
   ChevronRight,
-  Star
+  Star,
+  CheckCircle
 } from 'lucide-react';
 import { Button, Badge } from '../../components/common';
+import { useNavigate } from 'react-router-dom';
 
 // Charts Colors
 const COLORS = ['#242428', '#FF6B35', '#9CA3AF'];
 
 export const GymOwnerDashboard = () => {
-  // Dummy Action Handlers
+  const navigate = useNavigate();
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  // Action Handlers with routing
   const handleAction = (action) => {
-    alert(`Action Triggered: ${action}`);
+    if (action === 'Add Member') {
+      navigate('/owner/members', { state: { openAddMember: true } });
+    } else if (action === 'Add Trainer') {
+      navigate('/owner/trainers', { state: { openAddTrainer: true } });
+    } else if (action === 'Create Membership' || action === 'Create Plan') {
+      navigate('/owner/memberships', { state: { openAddPlan: true } });
+    } else if (action === 'View Reports') {
+      navigate('/owner/analytics');
+    } else {
+      showToast(`Action Triggered: ${action}`);
+    }
   };
 
   // State for Gym Status toggle
@@ -69,7 +89,14 @@ export const GymOwnerDashboard = () => {
   ];
 
   return (
-    <div className="space-y-6 sm:space-y-10 p-3 sm:p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35] max-w-full overflow-x-hidden">
+    <div className="space-y-6 sm:space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] max-w-full overflow-x-hidden pb-12">
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
       
       {/* 1. HEADER & TOP ACTIONS */}
       <div className="flex flex-col justify-between items-start gap-4 sm:gap-6 border-b border-gray-200 pb-6 sm:pb-8 xl:flex-row xl:items-center w-full max-w-full">
@@ -87,34 +114,34 @@ export const GymOwnerDashboard = () => {
         </div>
 
         {/* Quick Actions Panel */}
-        <div className="grid grid-cols-2 xs:flex xs:flex-wrap gap-2 sm:gap-3 font-heading w-full xl:w-auto">
+        <div className="flex flex-wrap gap-2.5 sm:gap-3 font-heading w-full xl:w-auto">
           <Button
             onClick={() => handleAction('Add Member')}
-            className="flex items-center justify-center space-x-1 sm:space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest h-9 sm:h-10 px-2 sm:px-4 rounded-[6px] transition-all duration-300 w-full xs:w-auto text-center"
+            className="flex items-center justify-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-wider h-10 px-4.5 rounded-[12px] transition-all duration-300 shadow-sm cursor-pointer whitespace-nowrap"
           >
-            <Plus className="h-3.5 w-3.5 flex-shrink-0" />
-            <span className="truncate">Add Member</span>
+            <Plus className="h-4 w-4 shrink-0" />
+            <span>Add Member</span>
           </Button>
           <Button
             onClick={() => handleAction('Add Trainer')}
-            className="flex items-center justify-center space-x-1 sm:space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest h-9 sm:h-10 px-2 sm:px-4 rounded-[6px] transition-all duration-300 w-full xs:w-auto text-center"
+            className="flex items-center justify-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-wider h-10 px-4.5 rounded-[12px] transition-all duration-300 shadow-sm cursor-pointer whitespace-nowrap"
           >
-            <Plus className="h-3.5 w-3.5 flex-shrink-0" />
-            <span className="truncate">Add Trainer</span>
+            <Plus className="h-4 w-4 shrink-0" />
+            <span>Add Trainer</span>
           </Button>
           <Button
             onClick={() => handleAction('Create Membership')}
-            className="flex items-center justify-center space-x-1 sm:space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest h-9 sm:h-10 px-2 sm:px-4 rounded-[6px] transition-all duration-300 w-full xs:w-auto text-center"
+            className="flex items-center justify-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-wider h-10 px-4.5 rounded-[12px] transition-all duration-300 shadow-sm cursor-pointer whitespace-nowrap"
           >
-            <CreditCard className="h-3.5 w-3.5 flex-shrink-0" />
-            <span className="truncate">Create Plan</span>
+            <CreditCard className="h-4 w-4 shrink-0" />
+            <span>Create Plan</span>
           </Button>
           <Button
             onClick={() => handleAction('View Reports')}
-            className="flex items-center justify-center space-x-1 sm:space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest h-9 sm:h-10 px-2 sm:px-4 rounded-[6px] transition-all duration-300 w-full xs:w-auto text-center"
+            className="flex items-center justify-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-wider h-10 px-4.5 rounded-[12px] transition-all duration-300 shadow-sm cursor-pointer whitespace-nowrap"
           >
-            <FileText className="h-3.5 w-3.5 flex-shrink-0" />
-            <span className="truncate">View Reports</span>
+            <FileText className="h-4 w-4 shrink-0" />
+            <span>View Reports</span>
           </Button>
         </div>
       </div>

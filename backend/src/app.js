@@ -1,25 +1,55 @@
 /**
  * @file app.js
  * @description Global Express application configuration.
- * Declares global middlewares (CORS, body-parsers) and maps modular API routes.
+ * Declares global middlewares (CORS, body-parsers) and mounts all API routes.
  */
 
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const errorMiddleware = require('./middleware/errorMiddleware');
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// ─── CORS ────────────────────────────────────────────────────────
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
 
-// Routing mounts placeholders
-// app.use('/api/user', require('./routes/userRoutes'));
-// app.use('/api/admin', require('./routes/adminRoutes'));
+// ─── BODY PARSING ────────────────────────────────────────────────
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Global Error handling middleware
+// ─── STATIC FILE SERVING (uploads) ───────────────────────────────
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
+// ─── API HEALTH CHECK ─────────────────────────────────────────────
+app.get('/api/health', (req, res) => {
+  res.json({ success: true, message: 'LiftLink API is running.', timestamp: new Date().toISOString() });
+});
+
+// ─── ROUTE MOUNTS ─────────────────────────────────────────────────
+// Auth + User module (handles /api/auth/* and /api/user/*)
+app.use('/api', require('./routes/userRoutes'));
+
+// Gym browsing (public) + Gym owner management
+app.use('/api', require('./routes/gymRoutes'));
+
+// Admin module
+app.use('/api/admin', require('./routes/adminRoutes'));
+
+// Trainer public routes
+app.use('/api', require('./routes/trainerRoutes'));
+
+// ─── GLOBAL ERROR HANDLING ────────────────────────────────────────
 app.use(errorMiddleware);
 
-module.exports = app;
+// 404 fallback
+app.use('*', (req, res) => {
+  res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found.` });
+});
 
+module.exports = app;

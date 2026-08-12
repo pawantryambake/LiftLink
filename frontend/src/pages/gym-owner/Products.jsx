@@ -10,11 +10,19 @@ import {
   Package, 
   AlertTriangle, 
   CheckCircle2, 
+  CheckCircle,
   ShoppingBag 
 } from 'lucide-react';
 import { Button, Input, Badge } from '../../components/common';
 
 export const Products = () => {
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
   // Mock Products Database
   const [products, setProducts] = useState([
     {
@@ -170,7 +178,7 @@ export const Products = () => {
   const handleSaveProduct = (e) => {
     e.preventDefault();
     if (!formName || !formPrice || formStock === '') {
-      alert("Please fill all required inputs.");
+      showToast("Please fill all required inputs.");
       return;
     }
 
@@ -190,8 +198,10 @@ export const Products = () => {
         id: `p-${Date.now()}`
       };
       setProducts(prev => [newProduct, ...prev]);
+      showToast(`Added product "${formName}" to inventory.`);
     } else if (modalMode === 'edit' && activeProduct) {
       setProducts(prev => prev.map(p => p.id === activeProduct.id ? { ...p, ...payload } : p));
+      showToast(`Updated product "${formName}".`);
     }
 
     setIsModalOpen(false);
@@ -224,9 +234,8 @@ export const Products = () => {
   };
 
   const handleDeleteProduct = (id) => {
-    if (window.confirm("Are you sure you want to remove this product from the inventory ledger?")) {
-      setProducts(prev => prev.filter(p => p.id !== id));
-    }
+    setProducts(prev => prev.filter(p => p.id !== id));
+    showToast("Product removed from inventory.");
   };
 
   const resetForm = () => {
@@ -241,7 +250,14 @@ export const Products = () => {
   };
 
   return (
-    <div className="space-y-10 p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428]">
+    <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
       
       {/* 1. HEADER SECTION & TOP ACTIONS */}
       <div className="flex flex-col justify-between items-start gap-4 border-b border-gray-200 pb-8 sm:flex-row sm:items-center">
@@ -264,11 +280,11 @@ export const Products = () => {
             <span>Add Product</span>
           </Button>
           <Button 
-            onClick={() => alert("Exporting product inventory ledger CSV...")}
+            onClick={() => showToast("Exporting product inventory ledger...")}
             className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>Export Products</span>
+            <span>Export Inventory</span>
           </Button>
         </div>
       </div>

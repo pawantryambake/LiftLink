@@ -65,7 +65,7 @@ export const GymOwnerLayout = () => {
 
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate('/choose-experience');
   };
 
   // Close dropdowns on outside click
@@ -174,6 +174,15 @@ export const GymOwnerLayout = () => {
               <Menu className="h-4.5 w-4.5" />
             </button>
 
+            {/* Breadcrumb */}
+            <div className="hidden sm:flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">
+              <span>LiftLink</span>
+              <span>/</span>
+              <span className="text-[#FF6B35]">
+                {menuItems.find((item) => item.path === location.pathname)?.name || 'Dashboard'}
+              </span>
+            </div>
+
             {/* GYM SWITCHER DROPDOWN */}
             <div className="relative z-30 min-w-0" ref={switcherRef}>
               <button
@@ -200,7 +209,7 @@ export const GymOwnerLayout = () => {
                         }}
                         className={`flex w-full items-center rounded-[8px] px-3 py-2 text-left text-xs font-bold uppercase tracking-wider transition-colors ${
                           currentGym.id === gym.id
-                            ? 'bg-lift-accent text-lift-dark'
+                            ? 'bg-[#FF6B35] text-white'
                             : 'hover:bg-gray-50 text-lift-dark'
                         }`}
                       >

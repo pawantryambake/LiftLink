@@ -1,6 +1,7 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button, Table, Badge } from '../../components/common';
+import adminService from '../../services/adminService';
 import {
   Users,
   Building,
@@ -17,9 +18,31 @@ import {
   UserX,
   FileMinus,
   Settings,
+  Plus,
+  FileText
 } from 'lucide-react';
 
 export const AdminDashboard = () => {
+  const navigate = useNavigate();
+  const [dbStats, setDbStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await adminService.getDashboard();
+        if (res.success) {
+          setDbStats(res.data);
+        }
+      } catch (err) {
+        console.error('Failed to load admin stats', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
+
   // Current date formatting
   const currentDate = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -31,12 +54,12 @@ export const AdminDashboard = () => {
   // Reusable card shadow and border style matching design system
   const cardStyle = "bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm";
 
-  // Statistics Mock Data
+  // Statistics Data
   const stats = [
     {
       id: 'stat-1',
       label: 'Total Users',
-      value: '4,528',
+      value: dbStats ? dbStats.totalUsers.toLocaleString() : '4,528',
       change: '+12.4%',
       isPositive: true,
       icon: <Users className="h-5 w-5 text-lift-dark" />,
@@ -44,7 +67,7 @@ export const AdminDashboard = () => {
     {
       id: 'stat-2',
       label: 'Total Gym Owners',
-      value: '324',
+      value: dbStats ? dbStats.totalGymOwners.toLocaleString() : '324',
       change: '+8.2%',
       isPositive: true,
       icon: <Building className="h-5 w-5 text-lift-dark" />,
@@ -52,7 +75,7 @@ export const AdminDashboard = () => {
     {
       id: 'stat-3',
       label: 'Total Gyms',
-      value: '312',
+      value: dbStats ? dbStats.totalGyms.toLocaleString() : '312',
       change: '+5.1%',
       isPositive: true,
       icon: <Activity className="h-5 w-5 text-lift-dark" />,
@@ -60,7 +83,7 @@ export const AdminDashboard = () => {
     {
       id: 'stat-4',
       label: 'Total Trainers',
-      value: '154',
+      value: dbStats ? dbStats.totalTrainers.toLocaleString() : '154',
       change: '+15.3%',
       isPositive: true,
       icon: <UserCheck className="h-5 w-5 text-lift-dark" />,
@@ -68,7 +91,7 @@ export const AdminDashboard = () => {
     {
       id: 'stat-5',
       label: 'Active Memberships',
-      value: '2,890',
+      value: dbStats ? dbStats.totalMemberships.toLocaleString() : '2,890',
       change: '-1.2%',
       isPositive: false,
       icon: <CreditCard className="h-5 w-5 text-lift-dark" />,
@@ -76,9 +99,9 @@ export const AdminDashboard = () => {
     {
       id: 'stat-6',
       label: 'Reports Pending',
-      value: '12',
+      value: dbStats ? dbStats.pendingReports.toLocaleString() : '12',
       change: '-25.0%',
-      isPositive: true, // fewer pending reports is positive
+      isPositive: true,
       icon: <AlertTriangle className="h-5 w-5 text-lift-dark" />,
     },
   ];
@@ -132,8 +155,8 @@ export const AdminDashboard = () => {
   return (
     <div className="space-y-8 font-sans">
       
-      {/* 1. Header (Welcome back, Admin & Date) */}
-      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
+      {/* 1. Header & Quick Actions */}
+      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 lg:flex-row lg:items-center gap-4">
         <div>
           <h2 className="text-4xl font-extrabold tracking-wide text-lift-dark font-heading">
             Welcome Back, Admin
@@ -142,10 +165,37 @@ export const AdminDashboard = () => {
             {currentDate}
           </p>
         </div>
-        <div className="mt-4 sm:mt-0">
-          <Badge variant="accent" className="px-4 py-1.5 text-xs font-bold tracking-widest">
-            Security Clearance Level 1
-          </Badge>
+
+        {/* Quick Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2.5 font-heading">
+          <button
+            onClick={() => navigate('/admin/gym-owners', { state: { openAddOwner: true } })}
+            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all shadow-sm cursor-pointer whitespace-nowrap border-0"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Gym Owner</span>
+          </button>
+          <button
+            onClick={() => navigate('/admin/users', { state: { openAddUser: true } })}
+            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all shadow-sm cursor-pointer whitespace-nowrap border-0"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add User</span>
+          </button>
+          <button
+            onClick={() => navigate('/admin/gyms')}
+            className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all shadow-sm cursor-pointer whitespace-nowrap"
+          >
+            <Building className="h-4 w-4 text-[#FF6B35]" />
+            <span>Gyms Registry</span>
+          </button>
+          <button
+            onClick={() => navigate('/admin/reports')}
+            className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all shadow-sm cursor-pointer whitespace-nowrap"
+          >
+            <FileText className="h-4 w-4 text-[#FF6B35]" />
+            <span>Audit Reports</span>
+          </button>
         </div>
       </div>
 

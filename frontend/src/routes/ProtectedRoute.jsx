@@ -16,8 +16,7 @@ export const ProtectedRoute = ({ children }) => {
   }
 
   if (!isAuthenticated) {
-    // Redirect to login page and save location context
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to="/choose-experience" state={{ from: location }} replace />;
   }
 
   return children;

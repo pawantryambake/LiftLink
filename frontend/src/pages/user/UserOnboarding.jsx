@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowRight, 
@@ -14,9 +15,10 @@ import {
   Trophy,
   CheckCircle2
 } from 'lucide-react';
-import { Button, Input } from '../../components/common';
+import userService from '../../services/userService';
 
 export const UserOnboarding = () => {
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
 
   // Form State Values
@@ -43,11 +45,22 @@ export const UserOnboarding = () => {
     );
   };
 
-  const handleNextStep = () => {
+  const handleNextStep = async () => {
     if (step < 7) {
       setStep(prev => prev + 1);
     } else {
-      window.location.href = '/user/dashboard';
+      try {
+        await userService.completeOnboarding({
+          fitnessLevel: level,
+          fitnessGoals: [goal].filter(Boolean),
+          preferredWorkoutTypes: styles,
+          height: Number(height) || undefined,
+          weight: Number(weight) || undefined,
+        });
+      } catch (e) {
+        console.error('Failed to complete onboarding on server', e);
+      }
+      navigate('/user/dashboard');
     }
   };
 

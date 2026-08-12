@@ -149,7 +149,7 @@ export const ReportsManagement = () => {
   ];
 
   return (
-    <div className="space-y-8 font-sans relative min-h-screen pb-20">
+    <div className="space-y-8 font-sans relative pb-12">
       
       {/* 1. Page Title & Subtitle */}
       <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
@@ -272,9 +272,9 @@ export const ReportsManagement = () => {
       )}
 
       {/* 4. Top Toolbar Filters */}
-      <div className="flex flex-col gap-4 border border-[#E5E5E5] bg-white p-4 rounded-[12px] shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-wrap items-center gap-3.5 border border-[#E5E5E5] bg-white p-4 rounded-[12px] shadow-sm overflow-hidden">
         {/* Search */}
-        <div className="flex-1 min-w-[280px]">
+        <div className="flex-1 min-w-[240px]">
           <SearchBar
             value={searchQuery}
             onChange={setSearchQuery}
@@ -468,7 +468,7 @@ export const ReportsManagement = () => {
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Prev</span>
               </Button>
-              <span className="text-xs font-bold px-3 py-1 border border-lift-dark bg-lift-accent text-lift-dark rounded-[6px]">1</span>
+              <span className="text-xs font-bold px-3 py-1 border border-[#FF6B35] bg-[#FF6B35] text-white rounded-[6px]">1</span>
               <Button variant="outline" size="sm" className="px-3.5 py-1.5 text-xs flex items-center space-x-1">
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />

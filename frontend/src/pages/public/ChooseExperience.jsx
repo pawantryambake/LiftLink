@@ -1,24 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Dumbbell, Building2, ShieldAlert, Sparkles, ArrowRight } from 'lucide-react';
 import { Button } from '../../components/common';
 
 export const ChooseExperience = () => {
-  const { login } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
-  const [loadingRole, setLoadingRole] = useState(null);
 
-  const handleSelectRole = async (role, destination) => {
-    setLoadingRole(role);
-    try {
-      await login(role);
-      navigate(destination);
-    } catch (err) {
-      alert("Failed to establish session.");
-    } finally {
-      setLoadingRole(null);
+  // If already authenticated, redirect to user's portal dashboard
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      if (user.role === 'admin') {
+        navigate('/admin/dashboard', { replace: true });
+      } else if (user.role === 'gymOwner' || user.role === 'gym-owner') {
+        navigate('/owner/dashboard', { replace: true });
+      } else {
+        navigate('/user/dashboard', { replace: true });
+      }
     }
+  }, [isAuthenticated, user, navigate]);
+
+  const handleSelectRole = (authUrl) => {
+    navigate(authUrl);
   };
 
   const roles = [
@@ -27,7 +31,7 @@ export const ChooseExperience = () => {
       title: 'Workout Partner App',
       description: 'Connect with local partners, book verified gym passes, monitor fitness metrics, and schedule workout planners.',
       icon: <Dumbbell className="h-6 w-6 text-lift-dark" />,
-      destination: '/user/dashboard',
+      authUrl: '/user/login',
       color: 'hover:border-lift-accent hover:shadow-lift-accent/10',
     },
     {
@@ -35,7 +39,7 @@ export const ChooseExperience = () => {
       title: 'Gym Owner Workspace',
       description: 'Manage gym memberships, list products, track daily check-in attendance, monitor reviews, and view business analytics.',
       icon: <Building2 className="h-6 w-6 text-lift-dark" />,
-      destination: '/owner/dashboard',
+      authUrl: '/owner/login',
       color: 'hover:border-lift-accent hover:shadow-lift-accent/10',
     },
     {
@@ -43,7 +47,7 @@ export const ChooseExperience = () => {
       title: 'Admin Command Center',
       description: 'Oversee the ecosystem, approve gym owners, handle telemetry reports, manage users, and inspect global analytics.',
       icon: <ShieldAlert className="h-6 w-6 text-lift-dark" />,
-      destination: '/admin/dashboard',
+      authUrl: '/admin/login',
       color: 'hover:border-lift-accent hover:shadow-lift-accent/10',
     },
   ];
@@ -78,7 +82,7 @@ export const ChooseExperience = () => {
             <div
               key={role.id}
               className={`bg-white border border-[#E5E5E5] rounded-[24px] p-6 shadow-md hover:border-black text-left flex flex-col justify-between h-72 transition-all duration-300 hover:scale-[1.02] cursor-pointer hover:shadow-lg ${role.color}`}
-              onClick={() => handleSelectRole(role.id, role.destination)}
+              onClick={() => handleSelectRole(role.authUrl)}
             >
               <div className="space-y-4">
                 {/* Icon Wrapper */}
@@ -98,11 +102,10 @@ export const ChooseExperience = () => {
 
               {/* Action Button */}
               <Button
-                disabled={loadingRole !== null}
                 className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] font-heading text-[9.5px] font-bold uppercase tracking-widest h-9.5 rounded-[6px] transition-colors flex items-center justify-center space-x-1.5 shrink-0"
               >
-                <span>{loadingRole === role.id ? 'Connecting...' : 'Continue'}</span>
-                {loadingRole !== role.id && <ArrowRight className="h-3.5 w-3.5" />}
+                <span>Continue</span>
+                <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </div>
           ))}

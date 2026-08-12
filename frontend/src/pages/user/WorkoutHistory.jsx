@@ -19,7 +19,8 @@ import {
   RefreshCw,
   CheckCircle,
   Copy,
-  Repeat
+  Repeat,
+  Plus
 } from 'lucide-react';
 import { 
   ResponsiveContainer, 
@@ -172,7 +173,7 @@ export const WorkoutHistory = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9F9F9] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-12">
+    <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-12">
       
       {/* Toast notification overlay */}
       {toastMessage && (
@@ -196,11 +197,19 @@ export const WorkoutHistory = () => {
         {/* Action controls */}
         <div className="flex items-center space-x-2 text-[10px] font-heading font-bold uppercase tracking-widest w-full md:w-auto shrink-0 pb-1 md:pb-0 overflow-x-auto">
           <button 
+            onClick={() => navigate('/user/workouts', { state: { openLogger: true } })}
+            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-9 px-3.5 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            <span>+ Log Workout Entry</span>
+          </button>
+
+          <button 
             onClick={handleExportCSV}
             className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
           >
             <Download className="h-4 w-4 text-[#FF6B35]" />
-            <span>Export CSV History</span>
+            <span>Export CSV</span>
           </button>
           
           <button 
@@ -286,11 +295,11 @@ export const WorkoutHistory = () => {
                 <div className="flex space-x-1.5">
                   {row.map((val, cIdx) => {
                     const colorMap = [
-                      'bg-gray-100 border-gray-150',
-                      'bg-[#FF6B35]/25 border-[#FF6B35]/30',
-                      'bg-[#FF6B35]/50 border-[#FF6B35]/60',
-                      'bg-[#FF6B35]/75 border-[#FF6B35]',
-                      'bg-[#FF6B35] border-[#E85C27]'
+                      'bg-gray-100 border-gray-200',
+                      'bg-[#10B981]/25 border-[#10B981]/35 text-emerald-800',
+                      'bg-[#10B981]/50 border-[#10B981]/60',
+                      'bg-[#10B981]/80 border-[#059669]',
+                      'bg-[#10B981] border-[#047857]'
                     ];
                     return (
                       <div 
@@ -308,10 +317,10 @@ export const WorkoutHistory = () => {
           <div className="flex justify-between items-center text-[8.5px] font-mono text-gray-400 pt-3 border-t border-gray-100">
             <span>Less</span>
             <div className="flex space-x-1 items-center">
-              <span className="h-2.5 w-2.5 bg-gray-100 rounded-[2px]" />
-              <span className="h-2.5 w-2.5 bg-[#FF6B35]/30 rounded-[2px]" />
-              <span className="h-2.5 w-2.5 bg-[#FF6B35]/70 rounded-[2px]" />
-              <span className="h-2.5 w-2.5 bg-[#FF6B35] rounded-[2px]" />
+              <span className="h-2.5 w-2.5 bg-gray-100 border border-gray-200 rounded-[2px]" />
+              <span className="h-2.5 w-2.5 bg-[#10B981]/30 rounded-[2px]" />
+              <span className="h-2.5 w-2.5 bg-[#10B981]/70 rounded-[2px]" />
+              <span className="h-2.5 w-2.5 bg-[#10B981] rounded-[2px]" />
             </div>
             <span>More</span>
           </div>

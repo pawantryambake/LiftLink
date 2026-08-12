@@ -5,7 +5,7 @@ import { Button, Input } from '../../components/common';
 import { ShieldCheck, Mail, Lock } from 'lucide-react';
 
 export const AdminLogin = () => {
-  const { login } = useAuth();
+  const { adminLogin } = useAuth();
   const navigate = useNavigate();
 
   // Form States
@@ -24,10 +24,14 @@ export const AdminLogin = () => {
     setError('');
     setLoading(true);
     try {
-      await login('admin');
-      navigate('/admin');
+      const res = await adminLogin({ email, password });
+      if (res.success) {
+        navigate('/admin/dashboard');
+      } else {
+        setError(res.message || 'Authentication failed. Please check credentials.');
+      }
     } catch (err) {
-      setError('Authentication failed. Please check credentials.');
+      setError('Authentication failed. Please check server connection.');
     } finally {
       setLoading(false);
     }
@@ -41,7 +45,7 @@ export const AdminLogin = () => {
         
         {/* LiftLink Logo */}
         <div className="flex items-center space-x-2.5">
-          <div className="flex h-8 w-8 items-center justify-center border border-white/20 bg-lift-accent text-lift-dark rounded-none">
+          <div className="flex h-8 w-8 items-center justify-center border border-white/20 bg-[#FF6B35] text-white rounded-[8px]">
             <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 2L2 7l10 5 10-5-10-5Z" />
               <path d="M2 17l10 5 10-5" />
@@ -91,7 +95,7 @@ export const AdminLogin = () => {
         
         {/* Mobile Header Logo */}
         <div className="flex items-center justify-center space-x-2 md:hidden mb-6">
-          <div className="flex h-8 w-8 items-center justify-center border border-lift-dark/20 bg-lift-accent text-lift-dark rounded-none">
+          <div className="flex h-8 w-8 items-center justify-center border border-lift-dark/20 bg-[#FF6B35] text-white rounded-[8px]">
             <svg className="h-4.5 w-4.5 text-lift-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 2L2 7l10 5 10-5-10-5Z" />
               <path d="M2 17l10 5 10-5" />

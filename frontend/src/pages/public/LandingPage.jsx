@@ -117,6 +117,7 @@ export function LandingPage() {
         footer { display: none !important; }
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+
         .nav-item {
           font-size: 10.5px;
           font-weight: 700;
@@ -375,8 +376,8 @@ export function LandingPage() {
 
         {/* Nav links */}
         <div className="nav-links-desktop" style={{ display: 'flex', gap: 44 }}>
-          {['About', 'Trainers', 'Gyms', 'Community'].map(item => (
-            <a key={item} href={`#${item.toLowerCase()}`} className="nav-item">{item}</a>
+          {[['About', '/about'], ['Trainers', '/trainers'], ['Gyms', '/gyms'], ['Community', '/community']].map(([label, path]) => (
+            <Link key={label} to={path} className="nav-item">{label}</Link>
           ))}
         </div>
 
@@ -506,7 +507,7 @@ export function LandingPage() {
 
       </section>
 
-      {/* ── SECTION 2: LIGHT EDITORIAL COMPOSITION (MATCHING REFERENCE IMAGE LEFT SIDE) ────── */}
+      {/* ── SECTION 2: LIGHT EDITORIAL COMPOSITION ────── */}
       <section className="section-2-canvas" style={{
         width: '100%',
         minHeight: '88vh',
@@ -642,7 +643,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── SECTION 3: EXISTING DARK SECTION (YOUR FITNESS, CONNECTED) ────── */}
+      {/* ── SECTION 3: YOUR FITNESS, CONNECTED ────── */}
       <section
         className="collective-section-container"
         style={{
@@ -787,7 +788,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* ── SECTION 4: ONE PLATFORM. THREE WAYS TO MOVE. (PREMIUM STAIRCASE SHOWCASE) ────── */}
+      {/* ── SECTION 4: ONE PLATFORM. THREE WAYS TO MOVE. ────── */}
       <section className="editorial-gallery-section" style={{
         width: '100%',
         minHeight: '88vh',
@@ -946,7 +947,7 @@ export function LandingPage() {
 
       </section>
 
-      {/* ── SECTION 5: EXHIBITION WARM BURNT ORANGE-RED DUOTONE CAMPAIGN (EXACT 100VH FULL SCREEN) ────── */}
+      {/* ── SECTION 5: EXHIBITION WARM BURNT ORANGE-RED DUOTONE CAMPAIGN ────── */}
       <section className="community-fullscreen-section" style={{
         width: '100%',
         height: '100vh',

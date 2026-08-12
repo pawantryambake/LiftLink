@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { 
   FileText, 
   Users, 
@@ -8,7 +9,8 @@ import {
   Activity, 
   UserPlus,
   ShieldAlert,
-  Flame
+  Flame,
+  CheckCircle
 } from 'lucide-react';
 import { Button, Input, Card, Badge } from '../../components/common';
 
@@ -109,12 +111,75 @@ export const MembersManagement = () => {
     }
   ]);
 
+  const location = useLocation();
+
   // Drawer & Modal States
   const [selectedMember, setSelectedMember] = useState(null);
   const [renewalMember, setRenewalMember] = useState(null);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [sortBy, setSortBy] = useState('Newest');
+
+  // Add Member Form State
+  const [newMemberName, setNewMemberName] = useState('');
+  const [newMemberPhone, setNewMemberPhone] = useState('');
+  const [newMemberEmail, setNewMemberEmail] = useState('');
+  const [newMemberPlan, setNewMemberPlan] = useState('Quarterly Pro');
+  const [newMemberGender, setNewMemberGender] = useState('Male');
+
+  useEffect(() => {
+    if (location.state?.openAddMember) {
+      setIsAddModalOpen(true);
+    }
+  }, [location.state]);
+
+  // Toast state
+  const [toastMessage, setToastMessage] = useState(null);
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  const handleAddMemberSubmit = (e) => {
+    e.preventDefault();
+    if (!newMemberName.trim()) return;
+    
+    const today = new Date().toISOString().split('T')[0];
+    const expiryDate = new Date();
+    expiryDate.setMonth(expiryDate.getMonth() + 3);
+
+    const newM = {
+      id: `m-${Date.now()}`,
+      name: newMemberName,
+      plan: newMemberPlan,
+      joined: today,
+      expiry: expiryDate.toISOString().split('T')[0],
+      phone: newMemberPhone || '+91 98765 99999',
+      email: newMemberEmail || `${newMemberName.toLowerCase().replace(/\s+/g, '')}@gmail.com`,
+      age: 25,
+      gender: newMemberGender,
+      height: '175 cm',
+      weight: '70 kg',
+      goal: 'Fitness & Health',
+      streak: 1,
+      totalVisits: 1,
+      lastCheckin: 'Just now',
+      emergency: 'Family (98765 00000)',
+      payments: [
+        { amt: '₹6,500', method: 'UPI', date: today, status: 'Success' }
+      ],
+      status: 'Active',
+      img: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=128&h=128&q=80'
+    };
+
+    setMembers([newM, ...members]);
+    setIsAddModalOpen(false);
+    setNewMemberName('');
+    setNewMemberPhone('');
+    setNewMemberEmail('');
+    showToast(`Member "${newMemberName}" registered successfully!`);
+  };
 
   // Renewal Form States
   const [renewPlan, setRenewPlan] = useState('Quarterly Pro');
@@ -158,7 +223,7 @@ export const MembersManagement = () => {
       return m;
     }));
     
-    alert(`Membership for ${renewalMember.name} renewed successfully!`);
+    showToast(`Membership for ${renewalMember.name} renewed successfully!`);
     setRenewalMember(null);
   };
 
@@ -170,6 +235,7 @@ export const MembersManagement = () => {
       }
       return m;
     }));
+    showToast("Member status updated.");
   };
 
   const handleDeleteMember = (id) => {
@@ -178,12 +244,21 @@ export const MembersManagement = () => {
       if (selectedMember?.id === id) {
         setSelectedMember(null);
       }
+      showToast("Member record deleted.");
     }
   };
 
   return (
-    <div className="space-y-10 p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428]">
+    <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
       
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* 1. HEADER SECTION & ACTIONS */}
       <div className="flex flex-col justify-between items-start gap-4 border-b border-gray-200 pb-8 sm:flex-row sm:items-center">
         <div className="text-left space-y-1">
@@ -198,14 +273,14 @@ export const MembersManagement = () => {
         
         <div className="flex gap-3 font-heading">
           <Button 
-            onClick={() => alert("Quick register member form coming soon...")}
-            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all duration-300"
+            onClick={() => setIsAddModalOpen(true)}
+            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all duration-300 shadow-sm cursor-pointer"
           >
-            <UserPlus className="h-3.5 w-3.5" />
+            <UserPlus className="h-4 w-4" />
             <span>Add Member</span>
           </Button>
           <Button 
-            onClick={() => alert("Downloading members CSV registry splits...")}
+            onClick={() => showToast("Downloading members CSV registry...")}
             className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all duration-300"
           >
             <FileText className="h-3.5 w-3.5" />
@@ -595,6 +670,111 @@ export const MembersManagement = () => {
 
             </form>
 
+          </div>
+        </div>
+      )}
+
+      {/* ADD MEMBER MODAL */}
+      {isAddModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setIsAddModalOpen(false)} />
+          
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] max-w-md w-full p-6 relative z-10 shadow-lg text-left space-y-4 animate-in fade-in zoom-in-95 duration-200 font-sans">
+            <div className="flex justify-between items-center border-b border-gray-150 pb-3">
+              <div>
+                <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#FF6B35] block">Member Onboarding</span>
+                <h3 className="text-xl font-black font-heading uppercase text-[#242428] leading-none">Register New Member</h3>
+              </div>
+              <button 
+                onClick={() => setIsAddModalOpen(false)}
+                className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black transition-colors cursor-pointer"
+              >
+                <X className="h-4.5 w-4.5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddMemberSubmit} className="space-y-3.5 text-xs">
+              <div className="space-y-1">
+                <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Full Name</label>
+                <input 
+                  type="text"
+                  required
+                  value={newMemberName}
+                  onChange={(e) => setNewMemberName(e.target.value)}
+                  placeholder="e.g. Vikram Singh"
+                  className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold text-xs"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Phone Number</label>
+                  <input 
+                    type="text"
+                    required
+                    value={newMemberPhone}
+                    onChange={(e) => setNewMemberPhone(e.target.value)}
+                    placeholder="+91 98765 00000"
+                    className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold text-xs"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Email Address</label>
+                  <input 
+                    type="email"
+                    value={newMemberEmail}
+                    onChange={(e) => setNewMemberEmail(e.target.value)}
+                    placeholder="member@gmail.com"
+                    className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold text-xs"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Membership Plan</label>
+                  <select 
+                    value={newMemberPlan}
+                    onChange={(e) => setNewMemberPlan(e.target.value)}
+                    className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold text-xs"
+                  >
+                    <option value="Quarterly Pro">Quarterly Pro (₹6,500)</option>
+                    <option value="Monthly Standard">Monthly Standard (₹2,500)</option>
+                    <option value="Annual Legacy">Annual Legacy (₹18,000)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Gender</label>
+                  <select 
+                    value={newMemberGender}
+                    onChange={(e) => setNewMemberGender(e.target.value)}
+                    className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold text-xs"
+                  >
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2.5">
+                <Button 
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="border border-[#E5E5E5] text-[#242428] text-xs font-bold uppercase tracking-wider h-9 px-4 rounded-[6px]"
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  type="submit"
+                  className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] text-xs font-bold uppercase tracking-wider h-9 px-6 rounded-[6px]"
+                >
+                  Register Member
+                </Button>
+              </div>
+            </form>
           </div>
         </div>
       )}

@@ -177,7 +177,7 @@ export const Chat = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#F9F9F9] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-6 flex flex-col">
+    <div className="h-[calc(100vh-6rem)] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-6 flex flex-col">
       
       {/* Toast notification overlay */}
       {toastMessage && (

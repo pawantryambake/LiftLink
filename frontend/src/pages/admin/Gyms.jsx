@@ -168,7 +168,7 @@ export const GymManagement = () => {
     });
 
   return (
-    <div className="space-y-8 font-sans relative min-h-screen pb-20">
+    <div className="space-y-8 font-sans relative pb-12">
       
       {/* 1. Page Title & Subtitle */}
       <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
@@ -244,9 +244,9 @@ export const GymManagement = () => {
       </div>
 
       {/* 3. Top Toolbar Filters */}
-      <div className="flex flex-col gap-4 border border-[#E5E5E5] bg-white p-4 rounded-[12px] shadow-sm md:flex-row md:items-center">
+      <div className="flex flex-wrap items-center gap-3.5 border border-[#E5E5E5] bg-white p-4 rounded-[12px] shadow-sm overflow-hidden">
         {/* Search */}
-        <div className="flex-grow">
+        <div className="flex-1 min-w-[240px]">
           <SearchBar
             value={searchQuery}
             onChange={setSearchQuery}
@@ -336,7 +336,7 @@ export const GymManagement = () => {
                 <Table.Row key={gym.id}>
                   {/* Logo block */}
                   <Table.Cell className="flex items-center space-x-3.5">
-                    <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-lift-dark/10 bg-lift-accent text-lift-dark rounded-[8px]">
+                    <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[8px]">
                       {gym.logo}
                     </div>
                   </Table.Cell>
@@ -450,7 +450,7 @@ export const GymManagement = () => {
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Prev</span>
               </Button>
-              <span className="text-xs font-bold px-3 py-1 border border-lift-dark bg-lift-accent text-lift-dark rounded-[6px]">1</span>
+              <span className="text-xs font-bold px-3 py-1 border border-[#FF6B35] bg-[#FF6B35] text-white rounded-[6px]">1</span>
               <span className="text-xs font-bold px-3 py-1 border border-[#E5E5E5] hover:bg-gray-50 text-lift-dark rounded-[6px] cursor-pointer">2</span>
               <span className="text-xs font-bold px-3 py-1 border border-[#E5E5E5] hover:bg-gray-50 text-lift-dark rounded-[6px] cursor-pointer">3</span>
               <Button variant="outline" size="sm" className="px-3.5 py-1.5 text-xs flex items-center space-x-1">
@@ -507,7 +507,7 @@ export const GymManagement = () => {
 
             {/* Header details with logo initials and rating */}
             <div className="flex flex-col items-center text-center pb-6 border-b border-gray-100 mb-6">
-              <div className="flex h-16 w-16 items-center justify-center font-heading font-extrabold text-2xl border-2 border-lift-dark/10 bg-lift-accent text-lift-dark rounded-[12px] mb-3">
+              <div className="flex h-16 w-16 items-center justify-center font-heading font-extrabold text-2xl border-2 border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[12px] mb-3">
                 {selectedGymDetails.logo}
               </div>
               <h4 className="text-xl font-bold text-lift-dark">{selectedGymDetails.name}</h4>

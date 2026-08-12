@@ -1,29 +1,68 @@
+/**
+ * @file userService.js
+ * @description User module API service — profile, workouts, memberships, notifications.
+ */
 import api from './api';
 
-/**
- * User Module Service
- * Dedicated service layer for feature/user-module branch development.
- */
 export const userService = {
-  async getProfile(userId) {
-    return api.get(`/user/profile/${userId}`);
+  // Profile
+  async getProfile() {
+    return api.get('/user/profile');
+  },
+  async updateProfile(data) {
+    return api.put('/user/profile', data);
+  },
+  async completeOnboarding(data) {
+    return api.post('/user/onboarding', data);
   },
 
-  async updateProfile(userId, profileData) {
-    return api.put(`/user/profile/${userId}`, profileData);
+  // Workouts
+  async getWorkouts(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return api.get(`/user/workouts${query ? `?${query}` : ''}`);
+  },
+  async saveWorkout(workoutData) {
+    return api.post('/user/workouts', workoutData);
+  },
+  async deleteWorkout(id) {
+    return api.delete(`/user/workouts/${id}`);
   },
 
-  async getWorkouts(userId) {
-    return api.get(`/user/workouts?userId=${userId}`);
+  // Memberships
+  async getMemberships() {
+    return api.get('/user/memberships');
   },
 
-  async getPartners(filters = {}) {
-    const query = new URLSearchParams(filters).toString();
-    return api.get(`/user/partners?${query}`);
+  // Notifications
+  async getNotifications() {
+    return api.get('/user/notifications');
+  },
+  async markAllRead() {
+    return api.put('/user/notifications/read-all', {});
   },
 
-  async searchGyms(query = '') {
-    return api.get(`/user/gyms?search=${encodeURIComponent(query)}`);
+  // Gyms (public browse)
+  async getGyms(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return api.get(`/gyms${query ? `?${query}` : ''}`);
+  },
+  async getGymById(id) {
+    return api.get(`/gyms/${id}`);
+  },
+  async joinGym(gymId, planData) {
+    return api.post(`/gyms/${gymId}/join`, planData);
+  },
+  async reviewGym(gymId, reviewData) {
+    return api.post(`/gyms/${gymId}/reviews`, reviewData);
+  },
+
+  // Trainers (public browse)
+  async getTrainers(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return api.get(`/trainers${query ? `?${query}` : ''}`);
+  },
+  async getTrainerById(id) {
+    return api.get(`/trainers/${id}`);
   },
 };
 

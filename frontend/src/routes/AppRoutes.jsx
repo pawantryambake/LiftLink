@@ -58,30 +58,30 @@ const Challenges = lazy(() => import('../pages/user/Challenges'));
 const UserNotifications = lazy(() => import('../pages/user/Notifications'));
 
 // Gym Owner Pages
-const OwnerDashboard = lazy(() => import('../pages/gym-owner/GymOwnerDashboard'));
-const OwnerGym = lazy(() => import('../pages/gym-owner/MyGym'));
-const OwnerMemberships = lazy(() => import('../pages/gym-owner/MembershipPlans'));
-const OwnerMembers = lazy(() => import('../pages/gym-owner/MembersManagement'));
-const OwnerTrainers = lazy(() => import('../pages/gym-owner/TrainersManagement'));
-const OwnerAttendance = lazy(() => import('../pages/gym-owner/AttendanceManagement'));
-const OwnerAnalytics = lazy(() => import('../pages/gym-owner/GymAnalytics'));
-const OwnerReviews = lazy(() => import('../pages/gym-owner/Reviews'));
-const OwnerSettings = lazy(() => import('../pages/gym-owner/GymOwnerSettings'));
-const OwnerProfile = lazy(() => import('../pages/gym-owner/GymOwnerProfile'));
-const OwnerProducts = lazy(() => import('../pages/gym-owner/Products'));
-const GymOwnerLogin = lazy(() => import('../pages/gym-owner/GymOwnerLogin'));
+import OwnerDashboard from '../pages/gym-owner/GymOwnerDashboard';
+import OwnerGym from '../pages/gym-owner/MyGym';
+import OwnerMemberships from '../pages/gym-owner/MembershipPlans';
+import OwnerMembers from '../pages/gym-owner/MembersManagement';
+import OwnerTrainers from '../pages/gym-owner/TrainersManagement';
+import OwnerAttendance from '../pages/gym-owner/AttendanceManagement';
+import OwnerAnalytics from '../pages/gym-owner/GymAnalytics';
+import OwnerReviews from '../pages/gym-owner/Reviews';
+import OwnerSettings from '../pages/gym-owner/GymOwnerSettings';
+import OwnerProfile from '../pages/gym-owner/GymOwnerProfile';
+import OwnerProducts from '../pages/gym-owner/Products';
+import GymOwnerLogin from '../pages/gym-owner/GymOwnerLogin';
 
 // Admin Pages
-const AdminLogin = lazy(() => import('../pages/admin/Login'));
-const AdminDashboard = lazy(() => import('../pages/admin/Dashboard'));
-const AdminUsers = lazy(() => import('../pages/admin/Users'));
-const AdminGymOwners = lazy(() => import('../pages/admin/GymOwners'));
-const AdminGyms = lazy(() => import('../pages/admin/Gyms'));
-const AdminTrainers = lazy(() => import('../pages/admin/Trainers'));
-const AdminReports = lazy(() => import('../pages/admin/Reports'));
-const AdminAnalytics = lazy(() => import('../pages/admin/Analytics'));
-const AdminProfile = lazy(() => import('../pages/admin/AdminProfile'));
-const AdminSettings = lazy(() => import('../pages/admin/Settings'));
+import AdminLogin from '../pages/admin/Login';
+import AdminDashboard from '../pages/admin/Dashboard';
+import AdminUsers from '../pages/admin/Users';
+import AdminGymOwners from '../pages/admin/GymOwners';
+import AdminGyms from '../pages/admin/Gyms';
+import AdminTrainers from '../pages/admin/Trainers';
+import AdminReports from '../pages/admin/Reports';
+import AdminAnalytics from '../pages/admin/Analytics';
+import AdminProfile from '../pages/admin/AdminProfile';
+import AdminSettings from '../pages/admin/Settings';
 
 export const AppRoutes = () => {
   return (
@@ -102,8 +102,8 @@ export const AppRoutes = () => {
         </Route>
 
         {/* AUTHENTICATION GATEWAYS (NO NAVBAR / NO FOOTER) */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/login" element={<Navigate to="/choose-experience" replace />} />
+        <Route path="/signup" element={<Navigate to="/choose-experience" replace />} />
         <Route path="/choose-experience" element={<ChooseExperience />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/admin/login" element={<AdminLogin />} />
@@ -113,11 +113,15 @@ export const AppRoutes = () => {
         {/* User Onboarding route */}
         <Route path="/user/onboarding" element={<UserOnboarding />} />
 
-        {/* USER ROUTES */}
+        {/* USER ROUTES (ProtectedRoute + RoleBasedRoute) */}
         <Route
           path="/user"
           element={
-            <UserLayout />
+            <ProtectedRoute>
+              <RoleBasedRoute allowedRoles={['user']}>
+                <UserLayout />
+              </RoleBasedRoute>
+            </ProtectedRoute>
           }
         >
           <Route index element={<Navigate to="/user/dashboard" replace />} />
@@ -125,6 +129,10 @@ export const AppRoutes = () => {
           <Route path="partners" element={<PartnerMatching />} />
           <Route path="partner-profile" element={<PartnerProfile />} />
           <Route path="workouts" element={<WorkoutPlanner />} />
+          <Route path="workout" element={<WorkoutPlanner />} />
+          <Route path="workout-log" element={<WorkoutPlanner />} />
+          <Route path="workout-logger" element={<WorkoutPlanner />} />
+          <Route path="logger" element={<WorkoutPlanner />} />
           <Route path="history" element={<WorkoutHistory />} />
           <Route path="progress" element={<ProgressTracker />} />
           <Route path="gyms" element={<FindGyms />} />
@@ -143,25 +151,31 @@ export const AppRoutes = () => {
           path="/owner"
           element={
             <ProtectedRoute>
-              <RoleBasedRoute allowedRoles={['gym-owner']}>
+              <RoleBasedRoute allowedRoles={['gymOwner', 'gym-owner']}>
                 <GymOwnerLayout />
               </RoleBasedRoute>
             </ProtectedRoute>
           }
         >
-          {/* Default redirect from /owner to /owner/dashboard */}
           <Route index element={<Navigate to="/owner/dashboard" replace />} />
           <Route path="dashboard" element={<OwnerDashboard />} />
           <Route path="gym" element={<OwnerGym />} />
+          <Route path="my-gym" element={<OwnerGym />} />
+          <Route path="mygym" element={<OwnerGym />} />
           <Route path="memberships" element={<OwnerMemberships />} />
+          <Route path="membership-plans" element={<OwnerMemberships />} />
           <Route path="members" element={<OwnerMembers />} />
           <Route path="trainers" element={<OwnerTrainers />} />
           <Route path="attendance" element={<OwnerAttendance />} />
           <Route path="analytics" element={<OwnerAnalytics />} />
           <Route path="reviews" element={<OwnerReviews />} />
+          <Route path="feedback" element={<OwnerReviews />} />
           <Route path="settings" element={<OwnerSettings />} />
           <Route path="profile" element={<OwnerProfile />} />
+          <Route path="account" element={<OwnerProfile />} />
           <Route path="products" element={<OwnerProducts />} />
+          <Route path="shop" element={<OwnerProducts />} />
+          <Route path="inventory" element={<OwnerProducts />} />
         </Route>
 
         {/* GYM OWNER UNPROTECTED PREVIEW ROUTES */}
@@ -172,15 +186,22 @@ export const AppRoutes = () => {
           <Route index element={<Navigate to="/owner-preview/dashboard" replace />} />
           <Route path="dashboard" element={<OwnerDashboard />} />
           <Route path="gym" element={<OwnerGym />} />
+          <Route path="my-gym" element={<OwnerGym />} />
+          <Route path="mygym" element={<OwnerGym />} />
           <Route path="memberships" element={<OwnerMemberships />} />
+          <Route path="membership-plans" element={<OwnerMemberships />} />
           <Route path="members" element={<OwnerMembers />} />
           <Route path="trainers" element={<OwnerTrainers />} />
           <Route path="attendance" element={<OwnerAttendance />} />
           <Route path="analytics" element={<OwnerAnalytics />} />
           <Route path="reviews" element={<OwnerReviews />} />
+          <Route path="feedback" element={<OwnerReviews />} />
           <Route path="settings" element={<OwnerSettings />} />
           <Route path="profile" element={<OwnerProfile />} />
+          <Route path="account" element={<OwnerProfile />} />
           <Route path="products" element={<OwnerProducts />} />
+          <Route path="shop" element={<OwnerProducts />} />
+          <Route path="inventory" element={<OwnerProducts />} />
         </Route>
 
         {/* ADMIN ROUTES (ProtectedRoute + RoleBasedRoute) */}

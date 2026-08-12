@@ -15,8 +15,10 @@ import {
   Check, 
   Users, 
   Award, 
-  Dumbbell 
+  Dumbbell,
+  CheckCircle 
 } from 'lucide-react';
+import { Button, Input, Card, Badge } from '../../components/common';
 
 // Custom Facebook Icon since lucide-react build is missing the export
 const FacebookIcon = ({ className }) => (
@@ -42,9 +44,15 @@ const GlobeIcon = ({ className }) => (
     <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
   </svg>
 );
-import { Button, Input, Card, Badge } from '../../components/common';
 
 export const MyGym = () => {
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
   // Mock Data States
   const [gymName, setGymName] = useState("Alpha Power Fitness");
   const [ownerName, setOwnerName] = useState("Karan Malhotra");
@@ -105,15 +113,23 @@ export const MyGym = () => {
   ]);
 
   const handleSaveChanges = () => {
-    alert("Alpha Power Fitness profile changes saved successfully!");
+    showToast("Alpha Power Fitness profile changes saved successfully!");
   };
 
   const handlePreviewProfile = () => {
-    alert("Redirecting to public user view for Alpha Power Fitness...");
+    showToast("Redirecting to public user view for Alpha Power Fitness...");
   };
 
   return (
-    <div className="space-y-10 p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428]">
+    <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
+      
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
       
       {/* HEADER SECTION */}
       <div className="flex flex-col justify-between items-start gap-4 border-b border-gray-200 pb-8 sm:flex-row sm:items-center">
@@ -202,14 +218,14 @@ export const MyGym = () => {
             {/* Action Buttons Right-Aligned */}
             <div className="flex flex-wrap sm:flex-nowrap gap-3 font-heading w-full lg:w-auto justify-start lg:justify-end shrink-0 pt-2 lg:pt-0">
               <Button 
-                onClick={() => alert('Editing banner logo...')}
+                onClick={() => showToast('Editing banner logo...')}
                 className="flex items-center justify-center space-x-2 border border-[#E5E5E5] bg-white hover:bg-gray-50 hover:border-[#242428] text-[#242428] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[6px] shadow-sm transition-all whitespace-nowrap"
               >
                 <Edit3 className="h-3.5 w-3.5 text-gray-500" />
                 <span>EDIT DETAILS</span>
               </Button>
               <Button 
-                onClick={() => alert('Profile link copied to clipboard!')}
+                onClick={() => showToast('Profile link copied to clipboard!')}
                 className="flex items-center justify-center space-x-2 border border-[#E5E5E5] bg-white hover:bg-gray-50 hover:border-[#242428] text-[#242428] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[6px] shadow-sm transition-all whitespace-nowrap"
               >
                 <Share2 className="h-3.5 w-3.5 text-gray-500" />
@@ -450,7 +466,7 @@ export const MyGym = () => {
                 <h3 className="text-2xl font-bold font-heading uppercase text-[#242428]">Membership Pricing</h3>
               </div>
               <button 
-                onClick={() => alert('Redirecting to plans creation page...')}
+                onClick={() => showToast('Redirecting to plans creation page...')}
                 className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 hover:text-black flex items-center space-x-1"
               >
                 <span>Edit Plans</span>

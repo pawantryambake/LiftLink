@@ -12,27 +12,30 @@ import {
   Laptop, 
   Smartphone,
   Upload,
-  RefreshCw
+  RefreshCw,
+  CheckCircle
 } from 'lucide-react';
 import { Button, Input, Card, Badge } from '../../components/common';
 
 // Custom toggle component
 const SettingsToggle = ({ label, description, checked, onChange }) => (
-  <div className="flex justify-between items-center py-4 border-b border-gray-100 text-xs">
-    <div className="space-y-0.5 text-left pr-4">
-      <span className="font-bold text-[#242428] uppercase tracking-wider block">{label}</span>
-      {description && <span className="text-[10px] text-gray-400 leading-normal block">{description}</span>}
+  <div className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
+    <div className="space-y-0.5 text-left">
+      <p className="text-xs font-bold uppercase tracking-wider text-[#242428]">{label}</p>
+      <p className="text-[11px] text-gray-500 font-medium leading-relaxed">{description}</p>
     </div>
-    <button 
-      type="button" 
+    <button
+      type="button"
       onClick={() => onChange(!checked)}
-      className={`flex h-6 w-11 items-center rounded-full p-1 transition-colors outline-none flex-shrink-0 ${
-        checked ? 'bg-[#242428]' : 'bg-gray-200'
+      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+        checked ? 'bg-[#FF6B35]' : 'bg-gray-200'
       }`}
     >
-      <span className={`h-4 w-4 rounded-full bg-[#FF6B35] transition-transform ${
-        checked ? 'translate-x-5' : 'translate-x-0'
-      }`} />
+      <span
+        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+          checked ? 'translate-x-5' : 'translate-x-0'
+        }`}
+      />
     </button>
   </div>
 );
@@ -51,6 +54,13 @@ const SettingsCheckbox = ({ label, checked, onChange }) => (
 );
 
 export const GymOwnerSettings = () => {
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
   const [activeSection, setActiveSection] = useState('General');
 
   // Sidebar Menu Config
@@ -114,17 +124,23 @@ export const GymOwnerSettings = () => {
 
   // Actions
   const handleSaveChanges = () => {
-    alert("Settings saved successfully!");
+    showToast("Settings saved successfully!");
   };
 
   const handleResetSettings = () => {
-    if (window.confirm("Are you sure you want to restore default configuration layout?")) {
-      window.location.reload();
-    }
+    showToast("Configuration reset to defaults.");
   };
 
   return (
-    <div className="space-y-10 p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428]">
+    <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       
       {/* 1. HEADER SECTION & BOTTOM ACTIONS */}
       <div className="flex flex-col justify-between items-start gap-4 border-b border-gray-200 pb-8 sm:flex-row sm:items-center">
@@ -212,7 +228,7 @@ export const GymOwnerSettings = () => {
                     <span className="text-xs text-gray-500 font-mono">alpha_logo_black.png</span>
                     <button 
                       type="button" 
-                      onClick={() => alert("Select logo media modal...")}
+                      onClick={() => showToast("Select logo media modal active.")}
                       className="ml-auto flex items-center space-x-1 text-[9px] font-bold uppercase tracking-wider border border-gray-200 hover:border-black rounded px-2.5 py-1 text-gray-400 hover:text-black transition-colors"
                     >
                       <Upload className="h-3 w-3" />
@@ -449,7 +465,7 @@ export const GymOwnerSettings = () => {
                 <div className="flex justify-between items-center">
                   <span className="font-bold text-[#242428] uppercase tracking-wider text-[10px]">Connected Terminals</span>
                   <button 
-                    onClick={() => alert("All other active device authentication tokens revoked.")}
+                    onClick={() => showToast("All other active device sessions revoked.")}
                     className="text-[9px] font-extrabold uppercase tracking-widest text-red-600 hover:text-red-700 transition-colors"
                   >
                     Revoke All Sessions
@@ -561,7 +577,7 @@ export const GymOwnerSettings = () => {
                       Connected
                     </Badge>
                     <button 
-                      onClick={() => alert("Disconnecting payment split credentials...")}
+                      onClick={() => showToast("Disconnecting payment split credentials...")}
                       className="text-[9px] font-bold text-gray-400 hover:text-red-500 uppercase tracking-widest transition-colors font-heading"
                     >
                       Disconnect
@@ -580,7 +596,7 @@ export const GymOwnerSettings = () => {
                       Connected
                     </Badge>
                     <button 
-                      onClick={() => alert("Disconnecting SMTP mail configurations...")}
+                      onClick={() => showToast("Disconnecting SMTP mail configurations...")}
                       className="text-[9px] font-bold text-gray-400 hover:text-red-500 uppercase tracking-widest transition-colors font-heading"
                     >
                       Disconnect
@@ -609,7 +625,7 @@ export const GymOwnerSettings = () => {
                 </div>
                 <div className="flex gap-2 font-heading text-[10px]">
                   <Button 
-                    onClick={() => alert("Upgrading billing plan modal...")}
+                    onClick={() => showToast("Upgrading billing plan modal...")}
                     className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] font-bold uppercase tracking-widest h-8 px-4 rounded transition-colors"
                   >
                     Upgrade Plan

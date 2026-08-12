@@ -1,28 +1,71 @@
+/**
+ * @file gymOwnerService.js
+ * @description Gym Owner module API service.
+ */
 import api from './api';
 
-/**
- * Gym Owner Module Service
- * Dedicated service layer for feature/gym-owner-module branch development.
- */
 export const gymOwnerService = {
-  async getGymProfile(gymId) {
-    return api.get(`/gym-owner/gym/${gymId}`);
+  // Gym profile
+  async getMyGym() {
+    return api.get('/owner/gym');
+  },
+  async createGym(data) {
+    return api.post('/owner/gym', data);
+  },
+  async updateGym(data) {
+    return api.put('/owner/gym', data);
   },
 
-  async updateGymProfile(gymId, gymData) {
-    return api.put(`/gym-owner/gym/${gymId}`, gymData);
+  // Members
+  async getMembers(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return api.get(`/owner/members${query ? `?${query}` : ''}`);
+  },
+  async addMember(data) {
+    return api.post('/owner/members', data);
+  },
+  async updateMember(id, data) {
+    return api.put(`/owner/members/${id}`, data);
   },
 
-  async getMembershipPlans(gymId) {
-    return api.get(`/gym-owner/memberships?gymId=${gymId}`);
+  // Attendance
+  async getAttendance(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return api.get(`/owner/attendance${query ? `?${query}` : ''}`);
+  },
+  async checkIn(data) {
+    return api.post('/owner/attendance/checkin', data);
+  },
+  async checkOut(id) {
+    return api.put(`/owner/attendance/${id}/checkout`, {});
   },
 
-  async getAnalytics(gymId, timeRange = '30d') {
-    return api.get(`/gym-owner/analytics?gymId=${gymId}&range=${timeRange}`);
+  // Products
+  async getProducts(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return api.get(`/owner/products${query ? `?${query}` : ''}`);
+  },
+  async createProduct(data) {
+    return api.post('/owner/products', data);
+  },
+  async updateProduct(id, data) {
+    return api.put(`/owner/products/${id}`, data);
+  },
+  async deleteProduct(id) {
+    return api.delete(`/owner/products/${id}`);
   },
 
-  async getMembers(gymId) {
-    return api.get(`/gym-owner/members?gymId=${gymId}`);
+  // Reviews
+  async getReviews() {
+    return api.get('/owner/reviews');
+  },
+  async replyToReview(id, reply) {
+    return api.post(`/owner/reviews/${id}/reply`, { reply });
+  },
+
+  // Analytics
+  async getAnalytics() {
+    return api.get('/owner/analytics');
   },
 };
 

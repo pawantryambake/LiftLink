@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Sparkles, 
   Plus, 
@@ -7,21 +7,22 @@ import {
   Clock, 
   Trophy, 
   Search, 
-  Play, 
-  PlusCircle,
-  Lock,
+  Play,
+  Pause,
   X,
   CheckCircle,
   Check,
   Dumbbell,
   Timer,
   ChevronRight,
-  Layers
+  RotateCcw,
+  RefreshCw
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 export const WorkoutPlanner = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Interactive state
   const [completedExercises, setCompletedExercises] = useState(['Bench Press', 'Bicep Curl']);
@@ -35,15 +36,50 @@ export const WorkoutPlanner = () => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isCalendarModalOpen, setIsCalendarModalOpen] = useState(false);
   const [isLiveTrackerOpen, setIsLiveTrackerOpen] = useState(false);
+  const [isManualLoggerOpen, setIsManualLoggerOpen] = useState(false);
+
+  // Manual Log Form State
+  const [logWorkoutName, setLogWorkoutName] = useState('Heavy Bench & Chest Split');
+  const [logCategory, setLogCategory] = useState('Strength');
+  const [logSets, setLogSets] = useState('4');
+  const [logReps, setLogReps] = useState('10');
+  const [logWeight, setLogWeight] = useState('65');
+  const [logDuration, setLogDuration] = useState('45 Mins');
+  const [logNotes, setLogNotes] = useState('');
+
+  useEffect(() => {
+    if (location.state?.openTracker) {
+      setIsLiveTrackerOpen(true);
+    } else if (location.state?.openLogger) {
+      setIsManualLoggerOpen(true);
+    }
+  }, [location.state]);
 
   // New Workout Form state
   const [newRoutineName, setNewRoutineName] = useState('');
   const [newRoutineCat, setNewRoutineCat] = useState('Strength');
   const [newRoutineDuration, setNewRoutineDuration] = useState('45 Mins');
 
-  // Live tracker state
+  // Live tracker state — real running timer
   const [trackerTime, setTrackerTime] = useState(0);
   const [trackerActive, setTrackerActive] = useState(false);
+  const intervalRef = useRef(null);
+
+  useEffect(() => {
+    if (trackerActive) {
+      intervalRef.current = setInterval(() => setTrackerTime(t => t + 1), 1000);
+    } else {
+      clearInterval(intervalRef.current);
+    }
+    return () => clearInterval(intervalRef.current);
+  }, [trackerActive]);
+
+  const formatTime = (secs) => {
+    const h = String(Math.floor(secs / 3600)).padStart(2, '0');
+    const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+    const s = String(secs % 60).padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  };
 
   // Toast notification
   const [toastMessage, setToastMessage] = useState(null);
@@ -130,6 +166,18 @@ export const WorkoutPlanner = () => {
     }
   };
 
+  const handleManualLogSubmit = (e) => {
+    e.preventDefault();
+    if (!logWorkoutName.trim()) return;
+    const newEx = {
+      name: logWorkoutName,
+      target: `${logSets} Sets x ${logReps} Reps @ ${logWeight}kg`
+    };
+    setTodaysExercises(prev => [newEx, ...prev]);
+    setIsManualLoggerOpen(false);
+    showToast(`Logged workout entry "${logWorkoutName}" successfully!`);
+  };
+
   const handleCreateRoutineSubmit = (e) => {
     e.preventDefault();
     if (!newRoutineName.trim()) return;
@@ -143,7 +191,7 @@ export const WorkoutPlanner = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#F9F9F9] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-12">
+    <div className="text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-12">
       
       {/* Toast notification overlay */}
       {toastMessage && (
@@ -157,29 +205,21 @@ export const WorkoutPlanner = () => {
       <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="text-left">
           <h2 className="text-5xl font-black tracking-tight uppercase font-heading text-[#242428] leading-none">
-            Workout Planner
+            Workout Logger & Planner
           </h2>
           <p className="text-xs text-gray-500 font-medium tracking-wide mt-1">
-            Build custom routines, track your sets, and train with precision.
+            Log active workout sets, track live sessions, and manage training splits.
           </p>
         </div>
 
         {/* Action Controls */}
         <div className="flex items-center space-x-2 text-[10px] font-heading font-bold uppercase tracking-widest w-full md:w-auto shrink-0 pb-1 md:pb-0 overflow-x-auto">
           <button 
-            onClick={() => setIsCreateModalOpen(true)}
+            onClick={() => setIsManualLoggerOpen(true)}
             className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-9 px-3.5 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>Create Workout</span>
-          </button>
-          
-          <button 
-            onClick={() => setIsCalendarModalOpen(true)}
-            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
-          >
-            <Calendar className="h-4 w-4 text-gray-400" />
-            <span>View Calendar</span>
+            <span>+ Log Workout Entry</span>
           </button>
 
           <button 
@@ -188,6 +228,22 @@ export const WorkoutPlanner = () => {
           >
             <Timer className="h-4 w-4 text-[#FF6B35]" />
             <span>Live Session Tracker</span>
+          </button>
+
+          <button 
+            onClick={() => setIsCreateModalOpen(true)}
+            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
+          >
+            <Dumbbell className="h-4 w-4 text-gray-400" />
+            <span>Custom Routine</span>
+          </button>
+          
+          <button 
+            onClick={() => setIsCalendarModalOpen(true)}
+            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
+          >
+            <Calendar className="h-4 w-4 text-gray-400" />
+            <span>View Calendar</span>
           </button>
         </div>
       </div>
@@ -482,7 +538,7 @@ export const WorkoutPlanner = () => {
       {/* 2. LIVE SESSION TRACKER MODAL */}
       {isLiveTrackerOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={() => setIsLiveTrackerOpen(false)} />
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-xs" onClick={() => { setIsLiveTrackerOpen(false); setTrackerActive(false); }} />
           
           <div className="bg-[#242428] text-white border border-[#E5E5E5] rounded-[12px] max-w-md w-full p-6 relative z-10 shadow-lg text-left space-y-5 animate-in fade-in zoom-in-95 duration-200 font-sans">
             <div className="flex justify-between items-center border-b border-white/10 pb-3">
@@ -491,19 +547,38 @@ export const WorkoutPlanner = () => {
                 <h3 className="text-xl font-black font-heading uppercase text-white leading-none">{aiWorkoutName}</h3>
               </div>
               <button 
-                onClick={() => setIsLiveTrackerOpen(false)}
+                onClick={() => { setIsLiveTrackerOpen(false); setTrackerActive(false); }}
                 className="p-1.5 rounded-[6px] border border-white/20 hover:border-white text-gray-300 hover:text-white transition-colors cursor-pointer"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
             </div>
 
-            <div className="bg-white/5 border border-white/10 p-4 rounded-[12px] text-center space-y-2">
+            <div className="bg-white/5 border border-white/10 p-4 rounded-[12px] text-center space-y-3">
               <div className="text-[9px] font-mono font-bold text-gray-400 uppercase tracking-widest">Elapsed Time</div>
-              <div className="text-4xl font-mono font-black text-[#FF6B35]">
-                00:42:15
+              <div className="text-5xl font-mono font-black text-[#FF6B35] tabular-nums">
+                {formatTime(trackerTime)}
               </div>
-              <div className="text-[10px] text-emerald-400 font-mono font-bold">Active Burn: ~380 Kcal</div>
+              <div className="text-[10px] text-emerald-400 font-mono font-bold">
+                Active Burn: ~{Math.round(trackerTime * 0.15)} Kcal
+              </div>
+              {/* Timer controls */}
+              <div className="flex items-center justify-center gap-3 pt-1">
+                <button
+                  onClick={() => setTrackerActive(!trackerActive)}
+                  className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-4 py-2 rounded-[8px] transition-colors cursor-pointer ${trackerActive ? 'bg-amber-500 hover:bg-amber-600 text-white' : 'bg-[#FF6B35] hover:bg-[#E85C27] text-white'}`}
+                >
+                  {trackerActive ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 fill-current" />}
+                  {trackerActive ? 'Pause' : 'Start'}
+                </button>
+                <button
+                  onClick={() => { setTrackerTime(0); setTrackerActive(false); }}
+                  className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-4 py-2 rounded-[8px] bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Reset
+                </button>
+              </div>
             </div>
 
             <div className="space-y-2 text-xs">
@@ -519,6 +594,8 @@ export const WorkoutPlanner = () => {
             <button
               onClick={() => {
                 setIsLiveTrackerOpen(false);
+                setTrackerActive(false);
+                setTrackerTime(0);
                 showToast("Workout session completed & saved to logs!");
               }}
               className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] uppercase font-bold tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
@@ -574,6 +651,119 @@ export const WorkoutPlanner = () => {
             >
               Close Calendar View
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* 4. MANUAL WORKOUT LOGGER ENTRY MODAL */}
+      {isManualLoggerOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setIsManualLoggerOpen(false)} />
+          
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] max-w-md w-full p-6 relative z-10 shadow-lg text-left space-y-4 animate-in fade-in zoom-in-95 duration-200 font-sans">
+            <div className="flex justify-between items-center border-b border-gray-150 pb-3">
+              <div>
+                <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-[#FF6B35] block">Quick Entry</span>
+                <h3 className="text-xl font-black font-heading uppercase text-[#242428] leading-none">Log Workout Session</h3>
+              </div>
+              <button 
+                onClick={() => setIsManualLoggerOpen(false)}
+                className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black transition-colors cursor-pointer"
+              >
+                <X className="h-4.5 w-4.5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleManualLogSubmit} className="space-y-3.5 text-xs">
+              <div className="space-y-1">
+                <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Workout / Exercise Name</label>
+                <input 
+                  type="text"
+                  required
+                  value={logWorkoutName}
+                  onChange={(e) => setLogWorkoutName(e.target.value)}
+                  placeholder="e.g., Incline Dumbbell Bench Press"
+                  className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Category</label>
+                  <select 
+                    value={logCategory}
+                    onChange={(e) => setLogCategory(e.target.value)}
+                    className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold"
+                  >
+                    <option value="Strength">Strength</option>
+                    <option value="Cardio">Cardio</option>
+                    <option value="HIIT">HIIT</option>
+                    <option value="Yoga">Yoga</option>
+                    <option value="Full Body">Full Body</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Duration</label>
+                  <input 
+                    type="text"
+                    value={logDuration}
+                    onChange={(e) => setLogDuration(e.target.value)}
+                    placeholder="e.g., 45 Mins"
+                    className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Sets</label>
+                  <input 
+                    type="number"
+                    value={logSets}
+                    onChange={(e) => setLogSets(e.target.value)}
+                    className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Reps / Set</label>
+                  <input 
+                    type="number"
+                    value={logReps}
+                    onChange={(e) => setLogReps(e.target.value)}
+                    className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Weight (kg)</label>
+                  <input 
+                    type="text"
+                    value={logWeight}
+                    onChange={(e) => setLogWeight(e.target.value)}
+                    className="w-full border border-[#E5E5E5] rounded-[6px] h-9 px-3 bg-white outline-none focus:border-black font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Session Notes (Optional)</label>
+                <textarea 
+                  value={logNotes}
+                  onChange={(e) => setLogNotes(e.target.value)}
+                  placeholder="e.g., Felt strong, good form on last set..."
+                  className="w-full border border-[#E5E5E5] rounded-[6px] p-2.5 bg-white outline-none focus:border-black font-semibold h-16 resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] uppercase font-bold tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
+              >
+                Log Session Entry
+              </button>
+            </form>
           </div>
         </div>
       )}

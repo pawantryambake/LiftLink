@@ -16,41 +16,62 @@ import {
   User,
   Lock,
   MapPin,
-  Globe
+  Globe,
+  CheckCircle
 } from 'lucide-react';
 import { Button, Input, Card, Badge } from '../../components/common';
 
 // Custom Toggle Row template for notification channels
 const ToggleRow = ({ label, description, icon: Icon, checked, onChange }) => (
   <div className="flex items-center justify-between p-4 rounded-[16px] border border-[#E5E5E5] hover:border-[#FF6B35]/25 hover:bg-[#FF6B35]/2 transition-all duration-300">
-    <div className="flex items-center space-x-3.5 text-left">
-      <div className="flex items-center justify-center h-9 w-9 rounded-[10px] bg-gray-50 border border-gray-150 text-[#FF6B35] shrink-0">
-        <Icon className="h-4.5 w-4.5" />
+    <div className="flex items-center space-x-3.5">
+      <div className="p-2.5 rounded-[12px] bg-gray-50 border border-[#E5E5E5] text-[#242428]">
+        <Icon className="h-4 w-4" />
       </div>
-      <div className="space-y-0.5">
-        <span className="font-bold text-xs text-[#242428] block">{label}</span>
-        <span className="text-[10px] text-gray-500 font-medium block leading-normal mt-0.5">{description}</span>
+      <div className="space-y-0.5 text-left">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#242428]">{label}</p>
+        <p className="text-[11px] text-gray-500 font-medium leading-relaxed">{description}</p>
       </div>
     </div>
-    
-    <button 
+    <button
+      type="button"
       onClick={() => onChange(!checked)}
-      className={`h-6.5 w-11.5 rounded-full p-0.5 transition-colors duration-300 outline-none cursor-pointer shrink-0 ${
+      className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
         checked ? 'bg-[#FF6B35]' : 'bg-gray-200'
       }`}
     >
-      <div className={`h-5.5 w-5.5 bg-white rounded-full shadow transition-transform duration-300 ${
-        checked ? 'translate-x-5' : 'translate-x-0'
-      }`} />
+      <span
+        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+          checked ? 'translate-x-5' : 'translate-x-0'
+        }`}
+      />
     </button>
   </div>
 );
 
 export const GymOwnerProfile = () => {
-  // Mock Personal Data States
-  const [fullName, setFullName] = useState('Karan Malhotra');
-  const [email, setEmail] = useState('karan@alphapower.com');
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  // State Profile Info
+  const [fullName, setFullName] = useState('Vikramaditya Singh');
+  const [email, setEmail] = useState('vikram@alphapower.com');
   const [phone, setPhone] = useState('+91 98765 43210');
+  const [designation, setDesignation] = useState('Founder & Managing Director');
+  const [bio, setBio] = useState('Certified CSCS & former national powerlifting athlete with 12+ years of gym operations experience.');
+  
+  // Account Preferences State
+  const [emailNotif, setEmailNotif] = useState(true);
+  const [smsNotif, setSmsNotif] = useState(false);
+  const [pushNotif, setPushNotif] = useState(true);
+  const [memberAlert, setMemberAlert] = useState(true);
+  const [reviewAlert, setReviewAlert] = useState(true);
+
+  // Other States
   const [dob, setDob] = useState('1992-06-15');
   const [_gender, _setGender] = useState('Male');
   const [address, setAddress] = useState('Plot 12, Phase 3, Okhla Industrial Area');
@@ -71,25 +92,24 @@ export const GymOwnerProfile = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [twoFactor, setTwoFactor] = useState(true);
 
-  // Notification Preferences
-  const [emailNotif, setEmailNotif] = useState(true);
-  const [smsNotif, setSmsNotif] = useState(false);
-  const [pushNotif, setPushNotif] = useState(true);
-  const [memberAlert, setMemberAlert] = useState(true);
-  const [reviewAlert, setReviewAlert] = useState(true);
-
   const handleSaveChanges = () => {
-    alert("Gym Owner Profile settings saved successfully!");
+    showToast("Gym Owner Profile settings saved successfully!");
   };
 
   const handleLogoutAllDevices = () => {
-    if (window.confirm("Are you sure you want to log out from all other active devices?")) {
-      alert("Successfully logged out from all other sessions.");
-    }
+    showToast("Logged out from all other active sessions.");
   };
 
   return (
-    <div className="space-y-10 p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428]">
+    <div className="space-y-8 text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       
       {/* 1. HEADER SECTION & BOTTOM ACTIONS */}
       <div className="flex flex-col justify-between items-start gap-4 border-b border-gray-200 pb-8 sm:flex-row sm:items-center">
@@ -160,14 +180,14 @@ export const GymOwnerProfile = () => {
         <div className="flex gap-2.5 font-heading text-[10px]">
           <Button 
             variant="outline"
-            onClick={() => alert("Photo editor modal under deployment...")}
+            onClick={() => showToast("Photo editor active.")}
             className="border border-[#E5E5E5] hover:border-black bg-white hover:bg-gray-50 text-[#242428] h-8.5 px-3 rounded-[6px] transition-colors"
           >
             Edit Photo
           </Button>
           <Button 
             variant="outline"
-            onClick={() => alert("Public business profile link copied to clipboard!")}
+            onClick={() => showToast("Public business profile link copied to clipboard!")}
             className="border border-[#E5E5E5] hover:border-black bg-white hover:bg-gray-50 text-[#242428] h-8.5 px-3 rounded-[6px] transition-colors"
           >
             Share Profile
@@ -470,7 +490,7 @@ export const GymOwnerProfile = () => {
                       {doc.status}
                     </Badge>
                     <button 
-                      onClick={() => alert(`Replacing document: ${doc.name}`)}
+                      onClick={() => showToast(`Replacing document: ${doc.name}`)}
                       className="p-1 border border-gray-200 hover:border-black rounded-[4px] text-gray-400 hover:text-black transition-colors"
                     >
                       <Upload className="h-3.5 w-3.5" />

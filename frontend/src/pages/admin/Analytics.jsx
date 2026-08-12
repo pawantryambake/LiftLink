@@ -32,9 +32,17 @@ import {
   Globe,
   Star,
   FileText,
+  CheckCircle,
 } from 'lucide-react';
 
-export const AnalyticsDashboard = () => {
+export const AdminAnalytics = () => {
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
   // UI Range State
   const [timeRange, setTimeRange] = useState('Last 30 Days');
   const [showExportModal, setShowExportModal] = useState(false);
@@ -116,7 +124,7 @@ export const AnalyticsDashboard = () => {
   ];
 
   return (
-    <div className="space-y-8 font-sans relative min-h-screen pb-20">
+    <div className="space-y-8 font-sans relative pb-12">
 
       {/* 1. Page Title & Subtitle */}
       <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 sm:flex-row sm:items-center">
@@ -136,7 +144,7 @@ export const AnalyticsDashboard = () => {
               key={range}
               onClick={() => setTimeRange(range)}
               className={`border px-3 py-1.5 text-xs font-bold uppercase tracking-wider rounded-[8px] transition-all duration-150 ${timeRange === range
-                  ? 'border-lift-dark bg-lift-accent text-lift-dark'
+                  ? 'border-[#FF6B35] bg-[#FF6B35] text-white shadow-xs'
                   : 'border-[#E5E5E5] bg-white text-lift-dark hover:bg-gray-50'
                 }`}
             >
@@ -543,7 +551,7 @@ export const AnalyticsDashboard = () => {
                 size="sm"
                 className="flex items-center space-x-1.5 border border-[#E5E5E5] text-xs py-1.5 font-bold tracking-wide uppercase px-4 rounded-[8px]"
                 onClick={() => {
-                  alert('CSV generated. Exporting...');
+                  showToast('CSV generated. Exporting...');
                 }}
               >
                 <Download className="h-3.5 w-3.5 text-gray-400" />
@@ -554,7 +562,7 @@ export const AnalyticsDashboard = () => {
                 size="sm"
                 className="flex items-center space-x-1.5 border border-[#E5E5E5] text-xs py-1.5 font-bold tracking-wide uppercase px-4 rounded-[8px]"
                 onClick={() => {
-                  alert('PDF generated. Building vector charts layout...');
+                  showToast('PDF generated. Building vector charts layout...');
                 }}
               >
                 <Download className="h-3.5 w-3.5 text-gray-400" />
@@ -567,7 +575,8 @@ export const AnalyticsDashboard = () => {
 
       {/* Export Report Modal */}
       <Modal isOpen={showExportModal} onClose={() => setShowExportModal(false)} title="Export Analytics Report Ledger" size="md">
-        <form onSubmit={(e) => { e.preventDefault(); alert('Report ledger exported successfully.'); setShowExportModal(false); }} className="space-y-4">
+        <form onSubmit={(e) => { e.preventDefault(); showToast('Report ledger exported successfully.'); setShowExportModal(false); }} className="space-y-4">
+
           <div className="text-left font-sans text-xs text-gray-500">
             Select file ledger details and range to construct high-resolution metrics summaries.
           </div>
@@ -600,4 +609,4 @@ export const AnalyticsDashboard = () => {
   );
 };
 
-export default AnalyticsDashboard;
+export default AdminAnalytics;
