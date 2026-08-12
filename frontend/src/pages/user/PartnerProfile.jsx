@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   MapPin, 
@@ -15,11 +15,20 @@ import {
   Dumbbell,
   Briefcase,
   Activity,
-  Heart
+  Heart,
+  CheckCircle,
+  X
 } from 'lucide-react';
 
 export const PartnerProfile = () => {
   const navigate = useNavigate();
+  const [toastMessage, setToastMessage] = useState(null);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
 
   // Testimonials/Reviews data
   const testimonials = [
@@ -28,29 +37,37 @@ export const PartnerProfile = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-16">
+    <div className="min-h-screen bg-[#F9F9F9] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-24">
       
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* HEADER ACTION: BACK BUTTON */}
       <div className="mb-6 text-left">
         <button 
           onClick={() => navigate('/user/partners')}
-          className="flex items-center space-x-2 text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-black transition-colors font-heading"
+          className="flex items-center space-x-2 text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-black transition-colors font-heading cursor-pointer"
         >
           <ChevronLeft className="h-4.5 w-4.5" />
           <span>Back to Matches</span>
         </button>
       </div>
 
-      {/* 1. PROFILE COVER & HEADER CARD (Premium LinkedIn-meets-Strava style) */}
-      <div className="bg-white border border-[#E5E5E5] rounded-[24px] overflow-hidden shadow-sm mb-8 text-left">
+      {/* 1. PROFILE COVER & HEADER CARD */}
+      <div className="bg-white border border-[#E5E5E5] rounded-[12px] overflow-hidden shadow-sm mb-8 text-left">
         
         {/* Cover Photo */}
         <div className="h-36 bg-[#242428] relative">
           <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent pointer-events-none" />
         </div>
 
-        {/* Profile Info Details (Relative overlapping photo) */}
-        <div className="p-6 relative pt-0">
+        {/* Profile Info Details */}
+        <div className="p-6 relative pt-0 font-sans">
           <div className="flex flex-col md:flex-row md:items-end justify-between -mt-16 md:-mt-12 gap-4">
             
             {/* Left: Avatar Frame and Info */}
@@ -68,14 +85,14 @@ export const PartnerProfile = () => {
                   <h3 className="text-3xl font-black uppercase font-heading text-[#242428] leading-none">Aryan Kumar, 25</h3>
                   
                   {/* Verified Badge */}
-                  <span className="bg-[#FF6B35] text-[#242428] border border-black/5 font-mono text-[8px] font-extrabold px-2 py-0.5 rounded-full flex items-center space-x-1 shrink-0">
-                    <ShieldCheck className="h-3 w-3 text-[#242428]" />
+                  <span className="bg-[#242428] text-[#FF6B35] border border-white/10 font-mono text-[8px] font-extrabold px-2 py-0.5 rounded-[4px] flex items-center space-x-1 shrink-0">
+                    <ShieldCheck className="h-3 w-3 text-[#FF6B35]" />
                     <span>VERIFIED</span>
                   </span>
                   
                   {/* Online Badge */}
-                  <span className="bg-emerald-50 text-emerald-600 font-mono text-[8px] font-extrabold px-2 py-0.5 rounded-full flex items-center space-x-1 shrink-0">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="bg-emerald-50 text-emerald-700 font-mono text-[8px] font-extrabold px-2 py-0.5 rounded-[4px] border border-emerald-200 flex items-center space-x-1 shrink-0">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
                     <span>ONLINE</span>
                   </span>
                 </div>
@@ -87,7 +104,7 @@ export const PartnerProfile = () => {
               </div>
             </div>
 
-            {/* Right: Compatibility Score (Large SVG circle) & Top Actions */}
+            {/* Right: Compatibility Score & Top Actions */}
             <div className="flex items-center space-x-5 shrink-0 self-start md:self-end pb-2">
               <div className="relative h-16 w-16 flex items-center justify-center">
                 <svg className="w-full h-full transform -rotate-90">
@@ -102,16 +119,16 @@ export const PartnerProfile = () => {
 
               <div className="flex flex-col gap-2 font-heading text-[10px] font-bold uppercase tracking-wider w-28">
                 <button 
-                  onClick={() => { alert("Matching connection request sent."); }}
-                  className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] h-8.5 rounded-[5px] transition-colors"
+                  onClick={() => showToast("Matching connection request sent to Aryan!")}
+                  className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-8.5 rounded-[12px] transition-colors cursor-pointer"
                 >
                   Connect
                 </button>
                 <button 
-                  onClick={() => alert("Initiating chat session...")}
-                  className="w-full border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-8.5 rounded-[5px] transition-colors flex items-center justify-center space-x-1"
+                  onClick={() => navigate('/user/chat')}
+                  className="w-full border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-8.5 rounded-[12px] transition-colors flex items-center justify-center space-x-1 cursor-pointer"
                 >
-                  <MessageSquare className="h-3.5 w-3.5" />
+                  <MessageSquare className="h-3.5 w-3.5 text-[#FF6B35]" />
                   <span>Message</span>
                 </button>
               </div>
@@ -125,14 +142,14 @@ export const PartnerProfile = () => {
       {/* 2. TWO-COLUMN SPLIT GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
-        {/* LEFT COLUMN: About, Fitness details, Match highlights, Availability, Reviews (8/12 span) */}
+        {/* LEFT COLUMN */}
         <div className="lg:col-span-8 space-y-8 text-left">
           
           {/* ABOUT SECTION */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm space-y-4 font-sans">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Biography & Context</span>
             
-            <div className="space-y-3.5 text-xs text-gray-700 font-sans leading-relaxed">
+            <div className="space-y-3.5 text-xs text-gray-700 leading-relaxed">
               <p>
                 "Active lifter looking for a partner to push through heavy push/pull splits. I visit Gold's Gym Okhla 4 times a week. Discipline is key, let's keep each other accountable and hit those PR goals."
               </p>
@@ -162,10 +179,10 @@ export const PartnerProfile = () => {
           </div>
 
           {/* FITNESS DETAILS SECTION */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm space-y-4 font-sans">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Fitness Parameters</span>
             
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-5 text-xs font-sans">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-5 text-xs">
               <div>
                 <div className="text-[9px] text-gray-400 font-bold uppercase tracking-wider font-mono">Height</div>
                 <div className="font-bold text-[#242428] mt-0.5">178 cm</div>
@@ -199,13 +216,13 @@ export const PartnerProfile = () => {
             
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3.5 text-left font-sans text-xs">
               {[
-                { title: 'Same Gym', val: 'Gold\'s Gym', icon: <Dumbbell className="h-4 w-4 text-emerald-500" /> },
-                { title: 'Same Goal', val: 'Muscle Gain', icon: <Target className="h-4.5 w-4.5 text-[#FF6B35] fill-[#242428]" /> },
-                { title: 'Same Time', val: 'Evening Schedule', icon: <Clock className="h-4.5 w-4.5 text-indigo-500" /> },
+                { title: 'Same Gym', val: 'Gold\'s Gym', icon: <Dumbbell className="h-4 w-4 text-emerald-600" /> },
+                { title: 'Same Goal', val: 'Muscle Gain', icon: <Target className="h-4.5 w-4.5 text-[#FF6B35]" /> },
+                { title: 'Same Time', val: 'Evening Schedule', icon: <Clock className="h-4.5 w-4.5 text-indigo-600" /> },
                 { title: 'Nearby Location', val: '1.2 km away', icon: <MapPin className="h-4.5 w-4.5 text-red-500" /> },
                 { title: 'Same Level', val: 'Intermediate', icon: <Activity className="h-4.5 w-4.5 text-amber-500" /> }
               ].map((h, idx) => (
-                <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[16px] p-4 shadow-sm flex flex-col justify-between h-28">
+                <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[12px] p-4 shadow-sm flex flex-col justify-between h-28">
                   {h.icon}
                   <div>
                     <div className="text-[8px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">{h.title}</div>
@@ -217,7 +234,7 @@ export const PartnerProfile = () => {
           </div>
 
           {/* AVAILABILITY CALENDAR */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm space-y-4">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Weekly Availability</span>
             
             <div className="overflow-x-auto">
@@ -246,7 +263,7 @@ export const PartnerProfile = () => {
                       {row.slots.map((avail, sIdx) => (
                         <td key={sIdx} className="py-3">
                           <div className={`h-5 w-5 rounded-[4px] mx-auto flex items-center justify-center font-bold ${
-                            avail ? 'bg-[#FF6B35]/25 text-[#242428] border border-[#FF6B35]' : 'bg-gray-50 border border-gray-150 text-transparent'
+                            avail ? 'bg-[#FF6B35]/20 text-[#FF6B35] border border-[#FF6B35]' : 'bg-gray-50 border border-gray-150 text-transparent'
                           }`}>
                             {avail ? '✓' : '-'}
                           </div>
@@ -260,7 +277,7 @@ export const PartnerProfile = () => {
           </div>
 
           {/* MUTUAL INTERESTS */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-sm space-y-3.5">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm space-y-3.5 font-sans">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Mutual Interests</span>
             
             <div className="flex flex-wrap gap-2 text-[9px] font-heading font-bold uppercase tracking-wider">
@@ -275,9 +292,9 @@ export const PartnerProfile = () => {
               ].map((tag, idx) => (
                 <span 
                   key={idx} 
-                  className={`px-3.5 py-2 rounded-full border ${
+                  className={`px-3.5 py-1.5 rounded-[6px] border ${
                     tag.active 
-                      ? 'border-[#242428] bg-[#242428] text-white' 
+                      ? 'border-[#FF6B35] bg-[#FF6B35] text-white' 
                       : 'border-[#E5E5E5] bg-white text-gray-400'
                   }`}
                 >
@@ -288,7 +305,7 @@ export const PartnerProfile = () => {
           </div>
 
           {/* TESTIMONIAL REVIEWS */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm space-y-4 font-sans">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Partner Endorsements</span>
             
             <div className="space-y-4">
@@ -313,34 +330,34 @@ export const PartnerProfile = () => {
 
         </div>
 
-        {/* RIGHT COLUMN: Achievements, Photo Gallery, Safety panels (4/12 span) */}
-        <div className="lg:col-span-4 space-y-8 text-left">
+        {/* RIGHT COLUMN */}
+        <div className="lg:col-span-4 space-y-8 text-left font-sans">
           
           {/* ACHIEVEMENTS BLOCK */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-4">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Achievements</span>
             
             <div className="grid grid-cols-2 gap-3.5 text-center font-sans text-xs">
-              <div className="border border-gray-100 bg-gray-50/50 p-4 rounded-[16px] space-y-1">
+              <div className="border border-[#E5E5E5] bg-gray-50/50 p-4 rounded-[12px] space-y-1">
                 <Trophy className="h-5 w-5 mx-auto text-amber-500" />
                 <div className="font-black text-[#242428] text-lg">12 Days</div>
                 <div className="text-[9px] text-gray-400 uppercase tracking-widest font-mono">Streak</div>
               </div>
 
-              <div className="border border-gray-100 bg-gray-50/50 p-4 rounded-[16px] space-y-1">
+              <div className="border border-[#E5E5E5] bg-gray-50/50 p-4 rounded-[12px] space-y-1">
                 <Dumbbell className="h-5 w-5 mx-auto text-[#242428]" />
                 <div className="font-black text-[#242428] text-lg">84 Sessions</div>
                 <div className="text-[9px] text-gray-400 uppercase tracking-widest font-mono">Workouts</div>
               </div>
 
-              <div className="border border-gray-100 bg-gray-50/50 p-4 rounded-[16px] space-y-1">
+              <div className="border border-[#E5E5E5] bg-gray-50/50 p-4 rounded-[12px] space-y-1">
                 <Activity className="h-5 w-5 mx-auto text-blue-500" />
                 <div className="font-black text-[#242428] text-lg">8 Done</div>
                 <div className="text-[9px] text-gray-400 uppercase tracking-widest font-mono">Challenges</div>
               </div>
 
-              <div className="border border-gray-100 bg-gray-50/50 p-4 rounded-[16px] space-y-1">
-                <Star className="h-5 w-5 mx-auto text-yellow-500 fill-yellow-50" />
+              <div className="border border-[#E5E5E5] bg-gray-50/50 p-4 rounded-[12px] space-y-1">
+                <Star className="h-5 w-5 mx-auto text-amber-500 fill-current" />
                 <div className="font-black text-[#242428] text-lg">4.9 Star</div>
                 <div className="text-[9px] text-gray-400 uppercase tracking-widest font-mono">Rating</div>
               </div>
@@ -348,49 +365,49 @@ export const PartnerProfile = () => {
           </div>
 
           {/* PHOTO GALLERY */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-3.5">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-3.5">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Photo Gallery</span>
             
             <div className="grid grid-cols-2 gap-2">
-              <img src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=200&q=80" alt="Workout 1" className="h-24 w-full object-cover rounded-[10px]" />
-              <img src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=200&q=80" alt="Workout 2" className="h-24 w-full object-cover rounded-[10px]" />
-              <img src="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=200&q=80" alt="Workout 3" className="h-24 w-full object-cover rounded-[10px]" />
-              <img src="https://images.unsplash.com/photo-1518310383802-640c2de311b2?auto=format&fit=crop&w=200&q=80" alt="Workout 4" className="h-24 w-full object-cover rounded-[10px]" />
+              <img src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=200&q=80" alt="Workout 1" className="h-24 w-full object-cover rounded-[12px]" />
+              <img src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=200&q=80" alt="Workout 2" className="h-24 w-full object-cover rounded-[12px]" />
+              <img src="https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=200&q=80" alt="Workout 3" className="h-24 w-full object-cover rounded-[12px]" />
+              <img src="https://images.unsplash.com/photo-1518310383802-640c2de311b2?auto=format&fit=crop&w=200&q=80" alt="Workout 4" className="h-24 w-full object-cover rounded-[12px]" />
             </div>
           </div>
 
           {/* SAFETY CONTAINER */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-4">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Verification & Safety</span>
             
             <div className="space-y-3 text-xs text-gray-500">
               <div className="flex items-center justify-between text-[#242428] font-bold text-[10.5px]">
                 <div className="flex items-center space-x-2">
-                  <ShieldCheck className="h-4.5 w-4.5 text-emerald-500" />
+                  <ShieldCheck className="h-4.5 w-4.5 text-emerald-600" />
                   <span>Identity Verified</span>
                 </div>
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
               </div>
 
               <div className="flex items-center justify-between text-[#242428] font-bold text-[10.5px]">
                 <div className="flex items-center space-x-2">
-                  <ShieldCheck className="h-4.5 w-4.5 text-emerald-500" />
+                  <ShieldCheck className="h-4.5 w-4.5 text-emerald-600" />
                   <span>Phone Verified</span>
                 </div>
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
               </div>
 
               <div className="border-t border-gray-100 pt-3 space-y-2 text-[9.5px] font-heading font-bold uppercase tracking-wider">
                 <button 
-                  onClick={() => alert("Reporting user for guidelines violation...")}
-                  className="w-full flex items-center justify-center space-x-1.5 border border-red-150 hover:bg-red-50 text-red-600 h-8.5 rounded-[5px] transition-colors"
+                  onClick={() => setIsReportModalOpen(true)}
+                  className="w-full flex items-center justify-center space-x-1.5 border border-red-200 hover:bg-red-50 text-red-600 h-8.5 rounded-[12px] transition-colors cursor-pointer"
                 >
                   <ShieldAlert className="h-3.5 w-3.5" />
                   <span>Report Aryan</span>
                 </button>
                 <button 
-                  onClick={() => alert("User blocked successfully.")}
-                  className="w-full border border-gray-200 hover:bg-gray-50 text-gray-500 h-8.5 rounded-[5px] transition-colors"
+                  onClick={() => showToast("Aryan has been blocked.")}
+                  className="w-full border border-gray-200 hover:bg-gray-50 text-gray-500 h-8.5 rounded-[12px] transition-colors cursor-pointer"
                 >
                   Block Aryan
                 </button>
@@ -403,32 +420,73 @@ export const PartnerProfile = () => {
       </div>
 
       {/* 3. BOTTOM FLOATING BAR ACTIONS */}
-      <div className="fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 p-4 z-40 lg:pl-64 flex justify-between items-center max-w-7xl mx-auto">
+      <div className="fixed bottom-0 inset-x-0 bg-white border-t border-[#E5E5E5] p-4 z-40 lg:pl-64 flex justify-between items-center max-w-7xl mx-auto shadow-md">
         <button 
           onClick={() => navigate('/user/partners')}
-          className="text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-black font-heading hidden sm:inline"
+          className="text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-black font-heading hidden sm:inline cursor-pointer"
         >
           &larr; Back to Matches
         </button>
 
         <div className="flex space-x-3 text-[10px] font-heading font-bold uppercase tracking-widest w-full sm:w-auto">
           <button 
-            onClick={() => alert("Initiating chat session...")}
-            className="w-1/2 sm:w-32 border border-[#E5E5E5] hover:border-black text-[#242428] h-10.5 rounded-[6px] transition-colors bg-white flex items-center justify-center space-x-1.5"
+            onClick={() => navigate('/user/chat')}
+            className="w-1/2 sm:w-32 border border-[#E5E5E5] hover:border-black text-[#242428] h-10.5 rounded-[12px] transition-colors bg-white flex items-center justify-center space-x-1.5 cursor-pointer"
           >
-            <MessageSquare className="h-3.5 w-3.5" />
+            <MessageSquare className="h-3.5 w-3.5 text-[#FF6B35]" />
             <span>Message</span>
           </button>
           
           <button 
-            onClick={() => alert("Success: Connection request sent!")}
-            className="w-1/2 sm:w-48 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] h-10.5 rounded-[6px] transition-colors flex items-center justify-center space-x-1.5"
+            onClick={() => showToast("Workout request sent to Aryan!")}
+            className="w-1/2 sm:w-48 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-10.5 rounded-[12px] transition-colors flex items-center justify-center space-x-1.5 cursor-pointer"
           >
             <Target className="h-3.5 w-3.5" />
             <span>Send Workout Request</span>
           </button>
         </div>
       </div>
+
+      {/* REPORT USER MODAL */}
+      {isReportModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setIsReportModalOpen(false)} />
+          
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] max-w-md w-full p-6 relative z-10 shadow-lg text-left space-y-4 animate-in fade-in zoom-in-95 duration-200 font-sans">
+            <div className="flex justify-between items-center border-b border-gray-150 pb-3">
+              <div>
+                <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-red-600 block">Trust & Safety Report</span>
+                <h3 className="text-xl font-black font-heading uppercase text-[#242428] leading-none">Report Account Violation</h3>
+              </div>
+              <button 
+                onClick={() => setIsReportModalOpen(false)}
+                className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black transition-colors cursor-pointer"
+              >
+                <X className="h-4.5 w-4.5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <label className="text-[9px] font-mono font-bold uppercase tracking-wider text-gray-500 block">Violation Reason</label>
+              <select className="w-full border border-[#E5E5E5] rounded-[12px] h-10 px-3 bg-white outline-none focus:border-black font-semibold cursor-pointer">
+                <option>Inappropriate Behavior / Harassment</option>
+                <option>Fake Profile / Impersonation</option>
+                <option>Spam or Unsolicited Commercial Messages</option>
+              </select>
+            </div>
+
+            <button
+              onClick={() => {
+                setIsReportModalOpen(false);
+                showToast("Report submitted to LiftLink Trust & Safety team.");
+              }}
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] uppercase font-bold tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
+            >
+              Submit Safety Report
+            </button>
+          </div>
+        </div>
+      )}
 
     </div>
   );

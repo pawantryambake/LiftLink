@@ -6,13 +6,20 @@ import {
   Share2, 
   Edit3, 
   Download, 
-  ShieldCheck
+  ShieldCheck,
+  CheckCircle
 } from 'lucide-react';
 
 export const UserProfile = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [bioText, setBioText] = useState('Intermediate weight lifter focused on powerbuilding splits and calorie consistency goals. Training towards a 180kg deadlift target.');
   const [weightText, setWeightText] = useState('78 kg');
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
 
   // User details
   const profileDetails = {
@@ -43,7 +50,7 @@ export const UserProfile = () => {
     { type: 'workout', label: 'Push Day A Completed', desc: 'Active for 55 mins at Alpha Power Gym.', time: '1h ago' },
     { type: 'challenge', label: 'Joined 10K Squat Event', desc: 'Team target with Aryan Kumar.', time: 'Yesterday' },
     { type: 'achievement', label: 'Unlocked 30-Day Streak Badge', desc: 'Achieved consistent splits logger.', time: '3 days ago' },
-    { type: 'partner', label: 'Added Workout Partner', desc: 'Connected profile with Rohan Malhotra.', time: '4 days ago' }
+    { type: 'partner', label: 'Added Workout Partner', desc: 'Connected profile with Rohan Mehta.', time: '4 days ago' }
   ];
 
   // Gallery logs
@@ -64,13 +71,39 @@ export const UserProfile = () => {
   const handleEditToggle = () => {
     setIsEditing(!isEditing);
     if (isEditing) {
-      alert("Profile modifications saved successfully.");
+      showToast("Profile modifications saved successfully!");
     }
   };
 
+  const handleDownloadReport = () => {
+    const reportText = `LIFTLINK USER PROFILE REPORT\n============================\nName: ${profileDetails.name}\nHandle: ${profileDetails.username}\nGoal: ${profileDetails.goal}\nWorkouts Logged: ${profileDetails.workouts}\nStreak: ${profileDetails.streak}\nGym: ${profileDetails.gym}\nBio: ${bioText}`;
+    const blob = new Blob([reportText], { type: 'text/plain;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", "liftlink_profile_report.txt");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast("Downloaded liftlink_profile_report.txt!");
+  };
+
+  const handleShareProgress = () => {
+    navigator.clipboard.writeText(window.location.href);
+    showToast("Profile share link copied to clipboard!");
+  };
+
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12">
+    <div className="min-h-screen bg-[#F9F9F9] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-12">
       
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* HEADER SECTION */}
       <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="text-left">
@@ -85,16 +118,16 @@ export const UserProfile = () => {
         {/* Action controls */}
         <div className="flex items-center space-x-2 text-[10px] font-heading font-bold uppercase tracking-widest w-full md:w-auto shrink-0 pb-1 md:pb-0 overflow-x-auto">
           <button 
-            onClick={() => alert("Downloading PDF summary report splits...")}
-            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[6px] transition-colors shrink-0 cursor-pointer"
+            onClick={handleDownloadReport}
+            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 cursor-pointer"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-4 w-4 text-[#FF6B35]" />
             <span>Download Report</span>
           </button>
           
           <button 
-            onClick={() => alert("Profile statistics reference shared.")}
-            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[6px] transition-colors shrink-0 cursor-pointer"
+            onClick={handleShareProgress}
+            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 cursor-pointer"
           >
             <Share2 className="h-4 w-4" />
             <span>Share Progress</span>
@@ -102,13 +135,11 @@ export const UserProfile = () => {
         </div>
       </div>
 
-      {/* 1. PROFILE HEADER CARD (Large Avatar & details) */}
-      <div className="bg-white border border-[#E5E5E5] rounded-[24px] overflow-hidden shadow-sm p-6 mb-8 text-left relative">
-        <div className="absolute -top-32 -left-32 w-72 h-72 border border-black/5 rounded-full pointer-events-none" />
-        
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative z-10">
+      {/* 1. PROFILE HEADER CARD */}
+      <div className="bg-white border border-[#E5E5E5] rounded-[12px] overflow-hidden shadow-sm p-6 mb-8 text-left relative">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative z-10 font-sans">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4.5 text-center sm:text-left">
-            <div className="h-20 w-20 rounded-full bg-gray-150 border-2 border-[#242428] overflow-hidden shrink-0 shadow-sm relative">
+            <div className="h-20 w-20 rounded-full bg-gray-150 border-2 border-[#FF6B35] overflow-hidden shrink-0 shadow-sm relative">
               <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&h=200&q=80" alt={profileDetails.name} className="h-full w-full object-cover" />
             </div>
 
@@ -116,9 +147,10 @@ export const UserProfile = () => {
               <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                 <h3 className="text-2xl font-bold tracking-tight text-[#242428] flex items-center justify-center sm:justify-start space-x-1.5">
                   <span>{profileDetails.name}</span>
-                  <ShieldCheck className="h-5 w-5 text-[#FF6B35]" />
+                  <ShieldCheck className="h-5 w-5 text-emerald-600" />
                 </h3>
-                <span className="bg-[#242428] text-[#FF6B35] font-mono text-[8px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+
+                <span className="bg-[#FF6B35] text-white font-mono text-[8px] font-extrabold px-2.5 py-0.5 rounded-[4px] uppercase tracking-wider">
                   {profileDetails.level}
                 </span>
               </div>
@@ -135,8 +167,8 @@ export const UserProfile = () => {
           <div className="flex items-center space-x-3 w-full md:w-auto text-[10px] font-heading font-bold uppercase tracking-widest shrink-0">
             <button 
               onClick={handleEditToggle}
-              className={`w-full md:w-36 border rounded-[6px] h-10 px-4.5 flex items-center justify-center space-x-1.5 transition-colors cursor-pointer ${
-                isEditing ? 'border-emerald-500 bg-emerald-50 text-emerald-600' : 'border-[#E5E5E5] hover:border-black text-[#242428] bg-white'
+              className={`w-full md:w-36 border rounded-[12px] h-10 px-4.5 flex items-center justify-center space-x-1.5 transition-colors cursor-pointer ${
+                isEditing ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-[#FF6B35] bg-[#FF6B35] text-white hover:bg-[#E85C27]'
               }`}
             >
               <Edit3 className="h-4 w-4" />
@@ -144,7 +176,6 @@ export const UserProfile = () => {
             </button>
           </div>
         </div>
-
       </div>
 
       {/* 2. PROFILE QUICK STATS */}
@@ -157,7 +188,7 @@ export const UserProfile = () => {
           { label: 'Challenges Won', value: profileDetails.challengesWon, suffix: ' wins' },
           { label: 'Active Partners', value: profileDetails.partnersCount, suffix: ' buddies' }
         ].map((stat, idx) => (
-          <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[16px] p-4 shadow-sm">
+          <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[12px] p-4 shadow-sm">
             <span className="text-[8px] font-extrabold uppercase tracking-wider text-gray-400 font-mono block leading-none mb-2">{stat.label}</span>
             <div className="text-xl font-bold text-[#242428] leading-none">{stat.value}</div>
             <span className="text-[9px] text-gray-400 font-medium font-sans mt-0.5 inline-block">{stat.suffix}</span>
@@ -166,13 +197,13 @@ export const UserProfile = () => {
       </div>
 
       {/* 3. TWO-COLUMN STATS / DETAILS GRID */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start font-sans">
         
-        {/* LEFT COLUMN: About me, circular rings progress, fitness targets (8/12 span) */}
+        {/* LEFT COLUMN */}
         <div className="lg:col-span-8 space-y-8 text-left">
           
           {/* ABOUT ME & BIO SECTION */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm space-y-4">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Personal Profile Details</span>
             
             <div className="space-y-4 text-xs font-sans">
@@ -182,7 +213,7 @@ export const UserProfile = () => {
                   <textarea 
                     value={bioText}
                     onChange={(e) => setBioText(e.target.value)}
-                    className="w-full border border-[#E5E5E5] rounded-[6px] p-3 text-xs bg-white focus:border-black outline-none h-20 resize-none font-semibold"
+                    className="w-full border border-[#E5E5E5] rounded-[12px] p-3 text-xs bg-white focus:border-black outline-none h-20 resize-none font-semibold"
                   />
                 </div>
               ) : (
@@ -209,7 +240,7 @@ export const UserProfile = () => {
                       type="text" 
                       value={weightText}
                       onChange={(e) => setWeightText(e.target.value)}
-                      className="border border-[#E5E5E5] rounded h-7 px-1.5 text-xs focus:border-black outline-none font-bold mt-0.5 w-16"
+                      className="border border-[#E5E5E5] rounded-[6px] h-7 px-1.5 text-xs focus:border-black outline-none font-bold mt-0.5 w-16"
                     />
                   ) : (
                     <div className="font-bold text-[#242428] mt-0.5 uppercase tracking-wide">
@@ -227,18 +258,17 @@ export const UserProfile = () => {
           </div>
 
           {/* PROGRESS CIRCULAR RINGS */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-sm space-y-5">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm space-y-5 font-sans">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Progress Summary Targets</span>
             
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center font-sans">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
               
               {/* Ring 1 */}
               <div className="flex flex-col items-center space-y-2">
                 <div className="relative h-20 w-20 flex items-center justify-center">
-                  {/* SVG background circle & progress ring */}
                   <svg className="absolute transform -rotate-90 h-full w-full" viewBox="0 0 36 36">
                     <path className="text-gray-100" strokeWidth="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                    <path className="text-[#242428]" strokeWidth="3" strokeDasharray="80, 100" strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path className="text-[#FF6B35]" strokeWidth="3" strokeDasharray="80, 100" strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                   </svg>
                   <span className="text-xs font-mono font-black text-[#242428]">80%</span>
                 </div>
@@ -268,7 +298,7 @@ export const UserProfile = () => {
                 <div className="relative h-20 w-20 flex items-center justify-center">
                   <svg className="absolute transform -rotate-90 h-full w-full" viewBox="0 0 36 36">
                     <path className="text-gray-100" strokeWidth="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                    <path className="text-indigo-500" strokeWidth="3" strokeDasharray="60, 100" strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path className="text-indigo-600" strokeWidth="3" strokeDasharray="60, 100" strokeLinecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                   </svg>
                   <span className="text-xs font-mono font-black text-[#242428]">60%</span>
                 </div>
@@ -282,10 +312,10 @@ export const UserProfile = () => {
           </div>
 
           {/* FITNESS INFORMATION */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm space-y-4 font-sans">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Fitness Information</span>
             
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans text-gray-600 leading-relaxed text-left">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-gray-600 leading-relaxed text-left">
               <div>
                 <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block mb-0.5">Workout style</span>
                 <strong className="text-[#242428]">{profileDetails.style}</strong>
@@ -298,7 +328,7 @@ export const UserProfile = () => {
                 <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block mb-1">Favorite Exercises</span>
                 <div className="flex flex-wrap gap-1.5 text-[8.5px] font-heading font-bold uppercase tracking-wider">
                   {profileDetails.exercises.map((ex, i) => (
-                    <span key={i} className="bg-gray-50 border border-gray-150 text-[#242428] px-2.5 py-1 rounded">
+                    <span key={i} className="bg-gray-50 border border-[#E5E5E5] text-[#242428] px-2.5 py-1 rounded-[4px]">
                       {ex}
                     </span>
                   ))}
@@ -307,13 +337,13 @@ export const UserProfile = () => {
             </div>
           </div>
 
-          {/* PHOTO TRANSFORM GALLERY LOGS */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-sm space-y-4">
+          {/* PHOTO GALLERY */}
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm space-y-4">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Workout & Progress Photo Gallery</span>
             
             <div className="grid grid-cols-3 gap-3.5 select-none">
               {gallery.map((img, idx) => (
-                <div key={idx} className="h-32 rounded-[12px] overflow-hidden border border-gray-150 cursor-pointer group shrink-0">
+                <div key={idx} className="h-32 rounded-[12px] overflow-hidden border border-[#E5E5E5] cursor-pointer group shrink-0">
                   <img src={img} alt="Progress log" className="h-full w-full object-cover group-hover:scale-102 transition-transform duration-300" />
                 </div>
               ))}
@@ -322,20 +352,18 @@ export const UserProfile = () => {
 
         </div>
 
-        {/* RIGHT COLUMN: AI Insights, Achievements grid, recent activity timelines (4/12 span) */}
-        <div className="lg:col-span-4 space-y-8 text-left">
+        {/* RIGHT COLUMN */}
+        <div className="lg:col-span-4 space-y-8 text-left font-sans">
           
           {/* AI FITNESS INSIGHTS */}
-          <div className="bg-[#242428] text-white rounded-[24px] p-6 shadow-sm border border-white/5 relative overflow-hidden">
-            <div className="absolute -bottom-20 -right-20 w-44 h-44 bg-white/5 rounded-full pointer-events-none" />
-            
+          <div className="bg-[#242428] text-white rounded-[12px] p-6 shadow-sm border border-[#E5E5E5] relative overflow-hidden">
             <div className="space-y-4 relative z-10 font-sans">
               <div className="flex items-center space-x-2 text-[#FF6B35] font-mono text-[9px] font-extrabold uppercase tracking-widest">
-                <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+                <Sparkles className="h-3.5 w-3.5 animate-pulse text-[#FF6B35]" />
                 <span>Coach Performance Insights</span>
               </div>
 
-              <h4 className="text-2xl font-black uppercase font-heading tracking-tight leading-none">
+              <h4 className="text-2xl font-black uppercase font-heading tracking-tight leading-none text-white">
                 AI Fitness Insights
               </h4>
 
@@ -357,12 +385,12 @@ export const UserProfile = () => {
           </div>
 
           {/* ACHIEVEMENTS BADGES GRID */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-4">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Unlocked Badges</span>
             
             <div className="grid grid-cols-2 gap-3 text-left">
               {badges.map((badge, idx) => (
-                <div key={idx} className="p-3 border border-gray-150 rounded-[12px] bg-gray-50/50 flex flex-col justify-between h-20 hover:border-black transition-colors">
+                <div key={idx} className="p-3 border border-[#E5E5E5] rounded-[12px] bg-gray-50/50 flex flex-col justify-between h-20 hover:border-black transition-colors">
                   <span className="text-xl select-none leading-none">🏆</span>
                   <div>
                     <div className="font-bold text-[#242428] text-[10.5px] leading-tight mt-1">{badge.title}</div>
@@ -374,14 +402,13 @@ export const UserProfile = () => {
           </div>
 
           {/* RECENT ACTIVITY TIMELINE */}
-          <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-4">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Recent Activity Log</span>
             
             <div className="relative border-l border-gray-150 ml-3.5 pl-5.5 space-y-4.5 text-xs text-left">
               {recentActivities.map((act, idx) => (
                 <div key={idx} className="relative">
-                  {/* Dot */}
-                  <span className="absolute -left-7 top-1 h-3.5 w-3.5 bg-white border-2 border-[#242428] rounded-full flex items-center justify-center">
+                  <span className="absolute -left-7 top-1 h-3.5 w-3.5 bg-white border-2 border-[#FF6B35] rounded-full flex items-center justify-center">
                     <span className="h-1.5 w-1.5 bg-[#FF6B35] rounded-full" />
                   </span>
                   

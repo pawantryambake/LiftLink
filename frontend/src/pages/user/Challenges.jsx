@@ -9,18 +9,27 @@ import {
   Zap,
   Users,
   Medal,
-  ChevronRight
+  ChevronRight,
+  CheckCircle,
+  X
 } from 'lucide-react';
 
 export const Challenges = () => {
   // State variables for challenge joins & triggers
   const [joinedFeatured, setJoinedFeatured] = useState(false);
-  const [showConfetti, setShowConfetti] = useState(false);
+  const [joinedList, setJoinedList] = useState([]);
   const [isEmptyState, setIsEmptyState] = useState(false);
+  const [toastMessage, setToastMessage] = useState(null);
+  const [selectedChallengeDetails, setSelectedChallengeDetails] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
 
   // User details
   const userStats = {
-    joined: 3,
+    joined: 3 + joinedList.length + (joinedFeatured ? 1 : 0),
     completed: 8,
     rank: '#42',
     points: '2,450 pts'
@@ -102,26 +111,27 @@ export const Challenges = () => {
 
   const handleJoinFeatured = () => {
     setJoinedFeatured(!joinedFeatured);
-    if (!joinedFeatured) {
-      setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 3000);
+    showToast(joinedFeatured ? "Left 30-Day Transformation Challenge." : "Enrolled in 30-Day Transformation Challenge!");
+  };
+
+  const handleJoinChallenge = (id, title) => {
+    if (!joinedList.includes(id)) {
+      setJoinedList(prev => [...prev, id]);
+      showToast(`Enrolled in ${title}!`);
+    } else {
+      setJoinedList(prev => prev.filter(item => item !== id));
+      showToast(`Left ${title}.`);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] pb-12 relative overflow-hidden">
+    <div className="min-h-screen bg-[#F9F9F9] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white pb-12">
       
-      {/* Dynamic simulated vector confetti overlay */}
-      {showConfetti && (
-        <div className="absolute inset-0 pointer-events-none z-50 overflow-hidden flex items-center justify-center">
-          <div className="absolute h-96 w-96 rounded-full bg-[#FF6B35]/10 animate-ping opacity-75" />
-          <div className="bg-[#242428]/95 text-[#FF6B35] border border-white/10 rounded-[12px] px-6 py-4 flex items-center space-x-3.5 shadow-2xl animate-bounce">
-            <Trophy className="h-6 w-6 text-[#FF6B35]" />
-            <div className="text-xs text-left">
-              <div className="font-bold uppercase tracking-wider text-[10px]">Challenge Enrolled!</div>
-              <p className="text-white mt-0.5 font-sans leading-none">Goal splits successfully logged on your tracker.</p>
-            </div>
-          </div>
+      {/* Toast notification overlay */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-[12px] shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
         </div>
       )}
 
@@ -132,15 +142,15 @@ export const Challenges = () => {
             Fitness Challenges
           </h2>
           <p className="text-xs text-gray-500 font-medium tracking-wide mt-1">
-            Push yourself, earn rewards and stay consistent.
+            Push your boundaries, earn leaderboard badges, and stay consistent.
           </p>
         </div>
 
-        {/* Toggle Empty State controls */}
+        {/* Action controls */}
         <div className="flex items-center space-x-2 text-[10px] font-heading font-bold uppercase tracking-widest w-full md:w-auto shrink-0 pb-1 md:pb-0 overflow-x-auto">
           <button 
             onClick={() => setIsEmptyState(!isEmptyState)}
-            className="flex items-center space-x-1.5 border border-dashed border-[#E5E5E5] hover:border-black text-gray-400 hover:text-black bg-white h-9 px-3.5 rounded-[6px] transition-colors shrink-0"
+            className="flex items-center space-x-1.5 border border-dashed border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Toggle Empty State</span>
@@ -148,113 +158,93 @@ export const Challenges = () => {
         </div>
       </div>
 
-      {/* QUICK STATS ROW */}
+      {/* STATS OVERVIEW CARDS */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 text-left">
         {[
-          { label: 'Challenges Enrolled', value: userStats.joined, icon: <Target className="h-5 w-5 text-indigo-500" /> },
-          { label: 'Completed Targets', value: userStats.completed, icon: <Check className="h-5 w-5 text-emerald-500" /> },
-          { label: 'Current Leaderboard Rank', value: userStats.rank, icon: <Medal className="h-5 w-5 text-amber-500" /> },
-          { label: 'Lifetime Reward Points', value: userStats.points, icon: <Zap className="h-5 w-5 text-violet-500 animate-pulse" /> }
-        ].map((item, idx) => (
-          <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[16px] p-4 shadow-sm flex items-center justify-between">
-            <div className="space-y-1">
-              <span className="text-[9px] font-extrabold uppercase tracking-wider text-gray-400 font-mono block">{item.label}</span>
-              <div className="text-xl font-bold text-[#242428]">{item.value}</div>
+          { title: "Enrolled", val: `${userStats.joined} Active`, icon: <Target className="h-4 w-4 text-[#FF6B35]" /> },
+          { title: "Completed", val: `${userStats.completed} Badges`, icon: <Award className="h-4 w-4 text-emerald-500" /> },
+          { title: "Global Rank", val: userStats.rank, icon: <Trophy className="h-4 w-4 text-amber-500" /> },
+          { title: "Total Points", val: userStats.points, icon: <Zap className="h-4 w-4 text-indigo-500" /> }
+        ].map((stat, idx) => (
+          <div key={idx} className="bg-white border border-[#E5E5E5] rounded-[12px] p-4.5 shadow-sm hover:border-[#242428] transition-colors">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-[8.5px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">{stat.title}</span>
+              {stat.icon}
             </div>
-            <div className="h-10 w-10 bg-gray-50 rounded-[10px] flex items-center justify-center border border-gray-100">
-              {item.icon}
-            </div>
+            <div className="text-xl font-bold tracking-tight text-[#242428]">{stat.val}</div>
           </div>
         ))}
       </div>
 
       {isEmptyState ? (
         /* EMPTY STATE SCREEN */
-        <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-12 text-center shadow-sm max-w-lg mx-auto space-y-6">
+        <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-12 text-center shadow-sm max-w-lg mx-auto space-y-6">
           <div className="h-20 w-20 rounded-full bg-gray-50 border-2 border-dashed border-[#E5E5E5] flex items-center justify-center mx-auto text-3xl">
             🏆
           </div>
           <div className="space-y-1.5 text-center">
-            <h3 className="text-2xl font-bold tracking-tight text-[#242428]">No Enrolled Challenges</h3>
+            <h3 className="text-2xl font-bold tracking-tight text-[#242428]">No Challenges Enrolled</h3>
             <p className="text-xs text-gray-500 max-w-xs mx-auto leading-relaxed">
-              You haven't joined any challenges yet. Push your boundaries and join splits below to start.
+              Join active community challenges to earn badges and unlock leaderboard points.
             </p>
           </div>
           <button 
             onClick={() => setIsEmptyState(false)}
-            className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] font-heading text-[10px] font-bold uppercase tracking-widest px-6 py-3 rounded-[6px] transition-colors cursor-pointer"
+            className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] font-heading text-[10px] font-bold uppercase tracking-widest px-6 py-3 rounded-[12px] transition-colors cursor-pointer"
           >
-            Explore Challenges
+            Explore Active Challenges
           </button>
         </div>
       ) : (
-        /* DISCOVER PANELS VIEW */
+        /* MAIN GRID CONTENT VIEW */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
-          {/* LEFT COLUMN: Featured Hero, Active list, timelines (8/12 span) */}
+          {/* LEFT COLUMN */}
           <div className="lg:col-span-8 space-y-8 text-left">
             
-            {/* FEATURED HERO CHALLENGE */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[24px] overflow-hidden shadow-sm hover:border-black transition-colors relative group">
-              
-              {/* Photo Frame */}
-              <div className="h-64 relative overflow-hidden border-b border-gray-150">
-                <img 
-                  src={activeChallenges[0].img} 
-                  alt={activeChallenges[0].title} 
-                  className="h-full w-full object-cover group-hover:scale-101 transition-transform duration-300"
-                />
+            {/* FEATURED HERO CHALLENGE CARD */}
+            <div className="bg-white border border-[#E5E5E5] rounded-[12px] overflow-hidden shadow-sm hover:border-black transition-colors relative group">
+              <div className="h-56 relative overflow-hidden border-b border-gray-150">
+                <img src={activeChallenges[0].img} alt={activeChallenges[0].title} className="h-full w-full object-cover group-hover:scale-101 transition-transform duration-300" />
                 
-                <span className="absolute top-4 left-4 bg-[#FF6B35] text-[#242428] border border-black/5 font-mono text-[8.5px] font-extrabold px-3 py-1 rounded-full flex items-center space-x-1 shadow-sm">
-                  <Award className="h-3.5 w-3.5 text-[#242428]" />
-                  <span>FEATURED CHALLENGE</span>
+                <span className="absolute top-4 left-4 bg-[#242428] text-[#FF6B35] border border-white/10 font-mono text-[8.5px] font-extrabold px-3 py-1 rounded-[6px] flex items-center space-x-1 shadow-sm">
+                  <Sparkles className="h-3.5 w-3.5 text-[#FF6B35]" />
+                  <span>FEATURED MONTHLY EVENT</span>
                 </span>
 
-                <span className="absolute bottom-4 right-4 bg-red-50 text-red-600 font-mono text-[8.5px] font-bold px-2.5 py-1 rounded shadow-sm">
-                  12 Days Remaining
+                <span className="absolute bottom-4 right-4 bg-emerald-50 text-emerald-700 font-mono text-[8.5px] font-extrabold px-2.5 py-1 rounded-[6px] shadow-sm border border-emerald-200">
+                  {activeChallenges[0].duration} Split
                 </span>
               </div>
 
-              {/* Details block */}
-              <div className="p-6 space-y-5">
-                
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div className="space-y-0.5">
+              <div className="p-6 space-y-4">
+                <div className="flex justify-between items-start">
+                  <div>
                     <h3 className="text-2xl font-bold tracking-tight text-[#242428]">{activeChallenges[0].title}</h3>
-                    <p className="text-[10px] text-gray-400 font-semibold uppercase tracking-wider">
-                      Target Prize: {activeChallenges[0].reward}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center space-x-1 text-indigo-600 font-bold text-xs bg-indigo-50 border border-indigo-150 rounded-[8px] px-2.5 py-1 shrink-0">
-                    <Users className="h-4 w-4" />
-                    <span>{activeChallenges[0].participants}</span>
+                    <p className="text-[10px] text-gray-500 font-semibold uppercase tracking-wider mt-0.5">{activeChallenges[0].desc}</p>
                   </div>
                 </div>
 
-                <p className="text-xs text-gray-500 font-medium leading-relaxed font-sans">{activeChallenges[0].desc}</p>
-
-                {/* Progress bar info */}
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center text-[10px] font-mono font-bold text-gray-400 uppercase tracking-wider">
-                    <span>Enrolled Progress</span>
-                    <span>{joinedFeatured ? '65%' : '0%'}</span>
+                <div className="grid grid-cols-3 gap-3 border-t border-b border-gray-100 py-3.5 text-xs">
+                  <div>
+                    <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block">Difficulty</span>
+                    <strong className="text-[#242428]">{activeChallenges[0].difficulty}</strong>
                   </div>
-
-                  <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                    <div 
-                      className={`h-full bg-[#242428] rounded-full transition-all duration-500 ${
-                        joinedFeatured ? 'w-[65%]' : 'w-0'
-                      }`} 
-                    />
+                  <div>
+                    <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block">Participants</span>
+                    <strong className="text-[#242428]">{activeChallenges[0].participants}</strong>
+                  </div>
+                  <div>
+                    <span className="text-[8.5px] font-bold text-gray-400 uppercase font-mono block">Completion Reward</span>
+                    <strong className="text-[#242428]">{activeChallenges[0].reward}</strong>
                   </div>
                 </div>
 
                 {/* Actions */}
-                <div className="flex justify-between items-center pt-2">
+                <div className="flex justify-between items-center pt-1">
                   <button 
-                    onClick={() => alert("Transformations splits detail sheet loaded.")}
-                    className="text-xs text-gray-500 hover:text-black font-bold uppercase tracking-wider font-heading flex items-center space-x-1"
+                    onClick={() => setSelectedChallengeDetails(activeChallenges[0])}
+                    className="text-xs text-gray-500 hover:text-black font-bold uppercase tracking-wider font-heading flex items-center space-x-1 cursor-pointer"
                   >
                     <span>View Details</span>
                     <ChevronRight className="h-4 w-4" />
@@ -262,10 +252,10 @@ export const Challenges = () => {
 
                   <button 
                     onClick={handleJoinFeatured}
-                    className={`font-heading text-[10px] font-bold uppercase tracking-widest h-10 px-6 rounded-[6px] transition-colors border cursor-pointer ${
+                    className={`font-heading text-[10px] font-bold uppercase tracking-widest h-10 px-6 rounded-[12px] transition-colors border cursor-pointer ${
                       joinedFeatured 
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-600' 
-                        : 'border-[#242428] bg-[#242428] text-white hover:bg-[#FF6B35] hover:text-[#242428]'
+                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700' 
+                        : 'border-[#FF6B35] bg-[#FF6B35] text-white hover:bg-[#E85C27]'
                     }`}
                   >
                     {joinedFeatured ? 'Joined Challenge' : 'Join Challenge'}
@@ -276,7 +266,7 @@ export const Challenges = () => {
             </div>
 
             {/* MY CURRENT ENROLLED TIMELINE PROGRESS */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[20px] p-6 shadow-sm space-y-4">
+            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm space-y-4">
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">My Challenges Timeline</span>
               
               <div className="space-y-4">
@@ -284,21 +274,21 @@ export const Challenges = () => {
                   <div key={idx} className="border-b border-gray-150 last:border-b-0 pb-4 last:pb-0 space-y-2">
                     <div className="flex justify-between items-center text-xs">
                       <div className="font-bold text-[#242428]">{item.name}</div>
-                      <span className={`font-mono text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
-                        item.status === 'completed' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'
+                      <span className={`font-mono text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-[6px] ${
+                        item.status === 'completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'
                       }`}>
                         {item.progress} &bull; {item.status}
                       </span>
                     </div>
 
                     <div className="flex items-center space-x-3.5">
-                      <div className="flex-grow h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div className={`h-full bg-emerald-500 rounded-full ${item.bg}`} />
+                      <div className="flex-grow h-2 bg-gray-150 rounded-full overflow-hidden">
+                        <div className={`h-full bg-[#FF6B35] rounded-full ${item.bg}`} />
                       </div>
                       
                       <button 
-                        onClick={() => alert(`Resuming log sheets for ${item.name}`)}
-                        className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] font-heading text-[9px] font-bold uppercase tracking-wider h-7 px-3.5 rounded-[4px] transition-colors shrink-0"
+                        onClick={() => showToast(`Resumed challenge tracking for ${item.name}`)}
+                        className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] font-heading text-[9px] font-bold uppercase tracking-wider h-7 px-3.5 rounded-[6px] transition-colors shrink-0 cursor-pointer"
                       >
                         Continue
                       </button>
@@ -313,68 +303,69 @@ export const Challenges = () => {
               <h4 className="text-xl font-heading font-black tracking-widest text-[#242428] uppercase">Explore Active Challenges</h4>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {activeChallenges.slice(1).map((ch) => (
-                  <div key={ch.id} className="bg-white border border-[#E5E5E5] rounded-[20px] overflow-hidden shadow-sm hover:border-black transition-colors flex flex-col group cursor-pointer">
-                    
-                    {/* Image frame */}
-                    <div className="h-44 relative overflow-hidden border-b border-gray-150 shrink-0">
-                      <img src={ch.img} alt={ch.title} className="h-full w-full object-cover group-hover:scale-101 transition-transform duration-300" />
+                {activeChallenges.slice(1).map((ch) => {
+                  const isEnrolled = joinedList.includes(ch.id);
+                  return (
+                    <div key={ch.id} className="bg-white border border-[#E5E5E5] rounded-[12px] overflow-hidden shadow-sm hover:border-black transition-colors flex flex-col group">
                       
-                      <span className={`absolute top-3 left-3 border font-mono text-[7.5px] font-extrabold px-2.5 py-0.5 rounded-full shadow-sm ${
-                        ch.difficulty === 'Hard' ? 'bg-red-50 text-red-600 border-red-200' : 'bg-amber-50 text-amber-600 border-amber-200'
-                      }`}>
-                        {ch.difficulty} DIFFICULTY
-                      </span>
+                      <div className="h-44 relative overflow-hidden border-b border-gray-150 shrink-0">
+                        <img src={ch.img} alt={ch.title} className="h-full w-full object-cover group-hover:scale-101 transition-transform duration-300" />
+                        
+                        <span className={`absolute top-3 left-3 border font-mono text-[7.5px] font-extrabold px-2.5 py-0.5 rounded-[6px] shadow-sm ${
+                          ch.difficulty === 'Hard' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+                        }`}>
+                          {ch.difficulty} DIFFICULTY
+                        </span>
 
-                      <span className="absolute bottom-3 right-3 bg-[#242428] text-white font-mono text-[7.5px] font-extrabold px-2 py-0.5 rounded shadow-sm">
-                        {ch.duration}
-                      </span>
-                    </div>
-
-                    {/* Details block */}
-                    <div className="p-4 flex-grow flex flex-col justify-between space-y-4 text-left">
-                      
-                      <div className="space-y-1">
-                        <div className="flex justify-between items-start gap-1">
-                          <h5 className="font-bold text-[#242428] text-base leading-tight">{ch.title}</h5>
-                        </div>
-                        <p className="text-[10px] text-gray-500 font-medium font-sans leading-relaxed">{ch.desc}</p>
+                        <span className="absolute bottom-3 right-3 bg-[#242428] text-white font-mono text-[7.5px] font-extrabold px-2 py-0.5 rounded-[6px] shadow-sm">
+                          {ch.duration}
+                        </span>
                       </div>
 
-                      {/* Reward status */}
-                      <div className="p-2.5 bg-gray-50 border border-gray-150 rounded-[8px] text-[10px] font-sans flex items-center justify-between">
-                        <span className="text-gray-400 font-mono text-[9px] font-bold">REWARD</span>
-                        <strong className="text-[#242428]">{ch.reward}</strong>
-                      </div>
-
-                      {/* Card Footer Actions */}
-                      <div className="flex items-center justify-between border-t border-gray-100 pt-3.5">
-                        <div className="text-[9.5px] font-mono text-gray-400 font-bold uppercase tracking-wider flex items-center space-x-1">
-                          <Users className="h-3.5 w-3.5" />
-                          <span>{ch.participants}</span>
+                      <div className="p-4 flex-grow flex flex-col justify-between space-y-4 text-left">
+                        
+                        <div className="space-y-1">
+                          <div className="flex justify-between items-start gap-1">
+                            <h5 className="font-bold text-[#242428] text-base leading-tight">{ch.title}</h5>
+                          </div>
+                          <p className="text-[10px] text-gray-500 font-medium font-sans leading-relaxed">{ch.desc}</p>
                         </div>
 
-                        <button 
-                          onClick={() => alert(`Enrolled in ${ch.title}!`)}
-                          className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] h-8 px-4 rounded-[4px] transition-colors font-heading text-[9.5px] font-bold uppercase tracking-wider"
-                        >
-                          Join Now
-                        </button>
-                      </div>
+                        <div className="p-2.5 bg-gray-50 border border-[#E5E5E5] rounded-[12px] text-[10px] font-sans flex items-center justify-between">
+                          <span className="text-gray-400 font-mono text-[9px] font-bold">REWARD</span>
+                          <strong className="text-[#242428]">{ch.reward}</strong>
+                        </div>
 
+                        <div className="flex items-center justify-between border-t border-gray-100 pt-3.5">
+                          <div className="text-[9.5px] font-mono text-gray-400 font-bold uppercase tracking-wider flex items-center space-x-1">
+                            <Users className="h-3.5 w-3.5" />
+                            <span>{ch.participants}</span>
+                          </div>
+
+                          <button 
+                            onClick={() => handleJoinChallenge(ch.id, ch.title)}
+                            className={`border h-8 px-4 rounded-[12px] transition-colors font-heading text-[9.5px] font-bold uppercase tracking-wider cursor-pointer ${
+                              isEnrolled ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-[#FF6B35] bg-[#FF6B35] text-white hover:bg-[#E85C27]'
+                            }`}
+                          >
+                            {isEnrolled ? 'Enrolled' : 'Join Now'}
+                          </button>
+                        </div>
+
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
           </div>
 
-          {/* RIGHT COLUMN: Leaderboard panel, Badges grid, AI recommendation (4/12 span) */}
+          {/* RIGHT COLUMN */}
           <div className="lg:col-span-4 space-y-8 text-left">
             
             {/* LEADERBOARD TABLE CARD */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-4">
+            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-4">
               <div className="space-y-0.5">
                 <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Community Standings</span>
                 <h4 className="text-xl font-heading font-black tracking-widest text-[#242428] uppercase">Top 6 Leaderboard</h4>
@@ -384,7 +375,7 @@ export const Challenges = () => {
                 {leaderboard.map((item, idx) => (
                   <div 
                     key={idx} 
-                    className={`flex items-center justify-between p-2 rounded-[10px] border transition-colors ${
+                    className={`flex items-center justify-between p-2.5 rounded-[12px] border transition-colors ${
                       item.isCurrentUser 
                         ? 'bg-[#242428] text-white border-[#242428]' 
                         : 'hover:bg-gray-50 border-transparent hover:border-gray-200'
@@ -407,7 +398,7 @@ export const Challenges = () => {
 
                     <div className="text-right text-[10px] font-mono font-bold">
                       <div>{item.points} pts</div>
-                      <div className={`text-[8.5px] ${item.isCurrentUser ? 'text-gray-400' : 'text-gray-300'}`}>
+                      <div className={`text-[8.5px] ${item.isCurrentUser ? 'text-gray-300' : 'text-gray-400'}`}>
                         {item.workouts} logs
                       </div>
                     </div>
@@ -417,28 +408,26 @@ export const Challenges = () => {
             </div>
 
             {/* AI RECOMMENDATION BOX */}
-            <div className="bg-[#242428] text-white rounded-[24px] p-6 shadow-sm border border-white/5 relative overflow-hidden">
-              <div className="absolute -bottom-20 -right-20 w-44 h-44 bg-white/5 rounded-full pointer-events-none" />
-              
+            <div className="bg-[#242428] text-white rounded-[12px] p-6 shadow-sm border border-[#E5E5E5] relative overflow-hidden">
               <div className="space-y-4 relative z-10 font-sans">
                 <div className="flex items-center space-x-2 text-[#FF6B35] font-mono text-[9px] font-extrabold uppercase tracking-widest">
-                  <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+                  <Sparkles className="h-3.5 w-3.5 animate-pulse text-[#FF6B35]" />
                   <span>Coach Recommendation Match</span>
                 </div>
 
-                <h4 className="text-2xl font-black uppercase font-heading tracking-tight leading-none">
+                <h4 className="text-2xl font-black uppercase font-heading tracking-tight leading-none text-white">
                   Recommended Challenge
                 </h4>
 
-                <div className="p-3.5 bg-white/5 border border-white/10 rounded-[10px] space-y-2 text-xs">
+                <div className="p-3.5 bg-white/5 border border-white/10 rounded-[12px] space-y-2 text-xs">
                   <p className="text-[11px] text-gray-300 leading-relaxed">
                     "Based on your push day logs and streak metrics, we recommend the 10K Squat Community Event to maximize core stability."
                   </p>
                 </div>
 
                 <button 
-                  onClick={() => alert("squat challenge enrolled success!")}
-                  className="w-full bg-[#FF6B35] hover:bg-white text-[#242428] font-heading text-[10px] font-bold uppercase tracking-widest h-10 rounded-[6px] transition-colors"
+                  onClick={() => handleJoinChallenge(2, '10K Squat Community Event')}
+                  className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] font-bold uppercase tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
                 >
                   Join Challenge Now
                 </button>
@@ -446,7 +435,7 @@ export const Challenges = () => {
             </div>
 
             {/* BADGES & REWARDS GRID */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-4">
+            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-4">
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Unlocked Achievements</span>
               
               <div className="grid grid-cols-2 gap-3 text-left">
@@ -463,13 +452,13 @@ export const Challenges = () => {
             </div>
 
             {/* UPCOMING CHALLENGES */}
-            <div className="bg-white border border-[#E5E5E5] rounded-[24px] p-5 shadow-sm space-y-3.5">
+            <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-3.5">
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Upcoming Splits</span>
               
               <div className="space-y-3">
                 {upcomingChallenges.map((ch, idx) => (
-                  <div key={idx} className="flex items-center space-x-3 p-1 rounded-[10px] hover:bg-gray-50 transition-colors cursor-pointer">
-                    <img src={ch.img} alt={ch.title} className="h-10 w-10 rounded-[8px] object-cover border border-gray-200" />
+                  <div key={idx} className="flex items-center space-x-3 p-1.5 rounded-[12px] hover:bg-gray-50 transition-colors cursor-pointer">
+                    <img src={ch.img} alt={ch.title} className="h-10 w-10 rounded-[6px] object-cover border border-[#E5E5E5]" />
                     <div className="space-y-0.5 text-xs text-left">
                       <div className="font-bold text-[#242428]">{ch.title}</div>
                       <div className="text-[9.5px] text-gray-400">{ch.date}</div>
@@ -481,6 +470,47 @@ export const Challenges = () => {
 
           </div>
 
+        </div>
+      )}
+
+      {/* CHALLENGE DETAILS MODAL */}
+      {selectedChallengeDetails && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setSelectedChallengeDetails(null)} />
+          
+          <div className="bg-white border border-[#E5E5E5] rounded-[12px] max-w-md w-full p-6 relative z-10 shadow-lg text-left space-y-4 animate-in fade-in zoom-in-95 duration-200 font-sans">
+            <div className="flex justify-between items-center border-b border-gray-150 pb-3">
+              <div>
+                <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-gray-400 block">Challenge Specifications</span>
+                <h3 className="text-xl font-black font-heading uppercase text-[#242428] leading-none">{selectedChallengeDetails.title}</h3>
+              </div>
+              <button 
+                onClick={() => setSelectedChallengeDetails(null)}
+                className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black transition-colors cursor-pointer"
+              >
+                <X className="h-4.5 w-4.5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-gray-600">
+              <p>{selectedChallengeDetails.desc}</p>
+              <div className="bg-gray-50 border border-[#E5E5E5] rounded-[12px] p-3 space-y-1 font-mono text-[10.5px]">
+                <div>Duration: <strong>{selectedChallengeDetails.duration}</strong></div>
+                <div>Difficulty: <strong>{selectedChallengeDetails.difficulty}</strong></div>
+                <div>Reward: <strong>{selectedChallengeDetails.reward}</strong></div>
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                setSelectedChallengeDetails(null);
+                handleJoinFeatured();
+              }}
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] uppercase font-bold tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
+            >
+              {joinedFeatured ? 'Already Enrolled' : 'Enroll in Challenge'}
+            </button>
+          </div>
         </div>
       )}
 
