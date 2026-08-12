@@ -69,79 +69,77 @@ export const GymOwnerDashboard = () => {
   ];
 
   return (
-    <div className="space-y-10 p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35]">
+    <div className="space-y-6 sm:space-y-10 p-3 sm:p-6 lg:p-10 bg-[#FFFFFF] min-h-screen text-[#242428] font-sans selection:bg-[#FF6B35] max-w-full overflow-x-hidden">
       
       {/* 1. HEADER & TOP ACTIONS */}
-      <div className="flex flex-col justify-between items-start gap-6 border-b border-gray-200 pb-8 xl:flex-row xl:items-center">
-        <div className="text-left space-y-1.5">
+      <div className="flex flex-col justify-between items-start gap-4 sm:gap-6 border-b border-gray-200 pb-6 sm:pb-8 xl:flex-row xl:items-center w-full max-w-full">
+        <div className="text-left space-y-1 sm:space-y-1.5 w-full max-w-full">
           <div className="flex items-center space-x-2">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Terminal Hub</span>
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
           </div>
-          <h1 className="text-6xl font-black tracking-tighter uppercase font-heading leading-none">
-            DASHBOARD<span className="text-[#FF6B35]">.</span>
+          <h1 className="text-3xl xs:text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter uppercase font-heading leading-tight sm:leading-none break-words max-w-full">
+            DASHBOARD
           </h1>
-          <p className="text-xs text-gray-500 font-medium">
+          <p className="text-xs sm:text-sm text-gray-500 font-medium leading-relaxed max-w-full break-words">
             Welcome back! Here's a complete overview of your gym's performance today.
           </p>
         </div>
 
         {/* Quick Actions Panel */}
-        <div className="flex flex-wrap gap-3 font-heading">
+        <div className="grid grid-cols-2 xs:flex xs:flex-wrap gap-2 sm:gap-3 font-heading w-full xl:w-auto">
           <Button
             onClick={() => handleAction('Add Member')}
-            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all duration-300"
+            className="flex items-center justify-center space-x-1 sm:space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest h-9 sm:h-10 px-2 sm:px-4 rounded-[6px] transition-all duration-300 w-full xs:w-auto text-center"
           >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add Member</span>
+            <Plus className="h-3.5 w-3.5 flex-shrink-0" />
+            <span className="truncate">Add Member</span>
           </Button>
           <Button
             onClick={() => handleAction('Add Trainer')}
-            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all duration-300"
+            className="flex items-center justify-center space-x-1 sm:space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest h-9 sm:h-10 px-2 sm:px-4 rounded-[6px] transition-all duration-300 w-full xs:w-auto text-center"
           >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add Trainer</span>
+            <Plus className="h-3.5 w-3.5 flex-shrink-0" />
+            <span className="truncate">Add Trainer</span>
           </Button>
           <Button
             onClick={() => handleAction('Create Membership')}
-            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all duration-300"
+            className="flex items-center justify-center space-x-1 sm:space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest h-9 sm:h-10 px-2 sm:px-4 rounded-[6px] transition-all duration-300 w-full xs:w-auto text-center"
           >
-            <CreditCard className="h-3.5 w-3.5" />
-            <span>Create Membership</span>
+            <CreditCard className="h-3.5 w-3.5 flex-shrink-0" />
+            <span className="truncate">Create Plan</span>
           </Button>
           <Button
             onClick={() => handleAction('View Reports')}
-            className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-widest h-10 px-4 rounded-[6px] transition-all duration-300"
+            className="flex items-center justify-center space-x-1 sm:space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-[10px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest h-9 sm:h-10 px-2 sm:px-4 rounded-[6px] transition-all duration-300 w-full xs:w-auto text-center"
           >
-            <FileText className="h-3.5 w-3.5" />
-            <span>View Reports</span>
+            <FileText className="h-3.5 w-3.5 flex-shrink-0" />
+            <span className="truncate">View Reports</span>
           </Button>
         </div>
       </div>
 
       {/* 2. SUMMARY STATS CARDS (6 Grid Layout) */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 xl:grid-cols-6 w-full">
         {[
-          { label: 'Total Members', val: '1,480', icon: <Users className="h-4 w-4" />, highlight: false },
-          { label: 'Active Memberships', val: '1,242', icon: <Activity className="h-4 w-4" />, highlight: false },
-          { label: 'Monthly Revenue', val: '₹4.2L', icon: <DollarSign className="h-4 w-4 text-[#242428]" />, highlight: true },
-          { label: 'Total Trainers', val: '18', icon: <Award className="h-4 w-4" />, highlight: false },
-          { label: 'Today\'s Check-ins', val: '245', icon: <UserCheck className="h-4 w-4" />, highlight: false },
-          { label: 'Pending Requests', val: '12', icon: <AlertCircle className="h-4 w-4" />, highlight: false }
+          { label: 'Total Members', val: '1,480', icon: <Users className="h-4 w-4" /> },
+          { label: 'Active Memberships', val: '1,242', icon: <Activity className="h-4 w-4" /> },
+          { label: 'Monthly Revenue', val: '₹4.2L', icon: <DollarSign className="h-4 w-4" /> },
+          { label: 'Total Trainers', val: '18', icon: <Award className="h-4 w-4" /> },
+          { label: 'Today\'s Check-ins', val: '245', icon: <UserCheck className="h-4 w-4" /> },
+          { label: 'Pending Requests', val: '12', icon: <AlertCircle className="h-4 w-4" /> }
         ].map((card, idx) => (
           <div 
             key={idx}
-            className={`border border-[#E5E5E5] rounded-[16px] p-5 text-left transition-all duration-300 hover:border-[#242428] hover:border-t-4 hover:border-t-[#FF6B35] ${
-              card.highlight ? 'bg-white shadow-sm' : 'bg-white'
-            }`}
+            className="border border-[#E5E5E5] rounded-[14px] sm:rounded-[16px] p-3 sm:p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[#242428] bg-white shadow-sm flex flex-col justify-between w-full min-w-0"
           >
-            <div className="flex justify-between items-center text-gray-400 mb-2">
-              <span className="text-[9px] font-extrabold uppercase tracking-widest font-mono">{card.label}</span>
-              <div className={`p-1.5 rounded-[6px] border ${card.highlight ? 'bg-[#FF6B35] border-[#242428]' : 'bg-gray-50 border-gray-100'}`}>
+            <div className="flex justify-between items-center text-gray-400 mb-1.5 sm:mb-2 min-w-0">
+              <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider sm:tracking-widest font-mono text-gray-500 truncate mr-1">{card.label}</span>
+              <div className="p-1.5 sm:p-2 bg-[#FF6B35]/10 border border-[#FF6B35]/20 text-[#FF6B35] rounded-[8px] flex items-center justify-center flex-shrink-0">
                 {card.icon}
               </div>
             </div>
-            <h3 className="text-3xl font-black font-heading text-[#242428] uppercase tracking-wide">
+            <h3 className="text-xl sm:text-3xl font-black font-heading text-[#242428] uppercase tracking-wide truncate mt-1 sm:mt-0">
               {card.val}
             </h3>
           </div>
@@ -149,29 +147,47 @@ export const GymOwnerDashboard = () => {
       </div>
 
       {/* 3. CHARTS GRID SECTION */}
-      <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 sm:gap-8 xl:grid-cols-12 w-full max-w-full">
         
         {/* Line Chart: Monthly Revenue (58% Span) */}
-        <div className="xl:col-span-7 bg-white border border-[#E5E5E5] rounded-[24px] p-6 text-left shadow-sm">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Financial Trends</span>
-              <h4 className="text-2xl font-bold font-heading uppercase text-[#242428]">Monthly Revenue</h4>
+        <div className="xl:col-span-7 bg-white border border-[#E5E5E5] rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 text-left shadow-sm transition-all duration-300 hover:shadow-md hover:border-[#242428] w-full min-w-0 max-w-full overflow-hidden">
+          <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-2 sm:gap-4 mb-4 sm:mb-6 min-w-0">
+            <div className="min-w-0">
+              <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Financial Trends</span>
+              <h4 className="text-xl sm:text-2xl font-bold font-heading uppercase text-[#242428] truncate">Monthly Revenue</h4>
             </div>
-            <div className="flex items-center space-x-1.5 text-xs text-emerald-600 font-bold bg-emerald-50 px-2.5 py-1 rounded-[6px]">
+            <div className="flex items-center space-x-1.5 text-[10px] sm:text-xs text-emerald-600 font-bold bg-emerald-50 px-2 sm:px-2.5 py-1 rounded-[6px] self-start xs:self-auto flex-shrink-0">
               <TrendingUp className="h-3.5 w-3.5" />
               <span>+24% vs Last Month</span>
             </div>
           </div>
-          <div className="h-[280px] w-full">
+          <div className="h-[220px] sm:h-[280px] w-full max-w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={revenueData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <LineChart data={revenueData} margin={{ top: 10, right: 15, left: 10, bottom: 0 }}>
                 <CartesianGrid stroke="#F3F4F6" strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="month" stroke="#9CA3AF" fontSize={10} tickLine={false} />
-                <YAxis stroke="#9CA3AF" fontSize={10} tickLine={false} />
+                <YAxis 
+                  stroke="#9CA3AF" 
+                  fontSize={10} 
+                  tickLine={false} 
+                  width={55}
+                  tickFormatter={(val) => {
+                    if (val === 0) return '₹0';
+                    if (val >= 1000) return `₹${val / 1000}K`;
+                    return `₹${val}`;
+                  }}
+                />
                 <Tooltip 
-                  contentStyle={{ background: '#242428', color: '#FFF', borderRadius: '8px', border: 'none', fontSize: '11px' }}
-                  labelStyle={{ fontWeight: 'bold', color: '#FF6B35' }}
+                  content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="bg-[#242428] text-white px-3 py-2 rounded-[8px] text-xs font-sans shadow-md">
+                          <span className="font-bold">{label} — ₹{payload[0].value.toLocaleString('en-IN')}</span>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
                 />
                 <Line type="monotone" dataKey="revenue" stroke="#242428" strokeWidth={3} activeDot={{ r: 6, fill: '#FF6B35', stroke: '#242428', strokeWidth: 2 }} dot={false} />
               </LineChart>
@@ -180,17 +196,17 @@ export const GymOwnerDashboard = () => {
         </div>
 
         {/* Bar Chart: Daily Check-ins (52% Span) */}
-        <div className="xl:col-span-5 bg-white border border-[#E5E5E5] rounded-[24px] p-6 text-left shadow-sm">
-          <div className="mb-6">
-            <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Attendance Nodes</span>
-            <h4 className="text-2xl font-bold font-heading uppercase text-[#242428]">Daily Check-ins</h4>
+        <div className="xl:col-span-5 bg-white border border-[#E5E5E5] rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 text-left shadow-sm transition-all duration-300 hover:shadow-md hover:border-[#242428] w-full min-w-0 max-w-full overflow-hidden">
+          <div className="mb-4 sm:mb-6 min-w-0">
+            <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Attendance Nodes</span>
+            <h4 className="text-xl sm:text-2xl font-bold font-heading uppercase text-[#242428] truncate">Daily Check-ins</h4>
           </div>
-          <div className="h-[280px] w-full">
+          <div className="h-[220px] sm:h-[280px] w-full max-w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={checkinsData} margin={{ top: 10, right: 0, left: -20, bottom: 0 }}>
+              <BarChart data={checkinsData} margin={{ top: 10, right: 0, left: -25, bottom: 0 }}>
                 <CartesianGrid stroke="#F3F4F6" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="day" stroke="#9CA3AF" fontSize={10} tickLine={false} />
-                <YAxis stroke="#9CA3AF" fontSize={10} tickLine={false} />
+                <XAxis dataKey="day" stroke="#9CA3AF" fontSize={9} tickLine={false} />
+                <YAxis stroke="#9CA3AF" fontSize={9} tickLine={false} />
                 <Tooltip 
                   contentStyle={{ background: '#242428', color: '#FFF', borderRadius: '8px', border: 'none', fontSize: '11px' }}
                   cursor={{ fill: 'rgba(198, 255, 61, 0.08)' }}
@@ -208,24 +224,24 @@ export const GymOwnerDashboard = () => {
       </div>
 
       {/* 4. PIE CHART & QUICK OVERVIEW SPLIT */}
-      <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 sm:gap-8 xl:grid-cols-12 w-full max-w-full">
         
         {/* Pie Chart: Membership Type Distribution */}
-        <div className="xl:col-span-4 bg-white border border-[#E5E5E5] rounded-[24px] p-6 text-left shadow-sm flex flex-col justify-between">
+        <div className="xl:col-span-4 bg-white border border-[#E5E5E5] rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 text-left shadow-sm flex flex-col justify-between w-full min-w-0 max-w-full overflow-hidden">
           <div>
-            <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Member Shares</span>
-            <h4 className="text-2xl font-bold font-heading uppercase text-[#242428] mb-4">Membership Splits</h4>
+            <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Member Shares</span>
+            <h4 className="text-xl sm:text-2xl font-bold font-heading uppercase text-[#242428] mb-3 sm:mb-4 truncate">Membership Splits</h4>
           </div>
           
-          <div className="h-[200px] w-full relative flex items-center justify-center">
+          <div className="h-[180px] sm:h-[200px] w-full relative flex items-center justify-center">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={distributionData}
                   cx="50%"
                   cy="50%"
-                  innerRadius={60}
-                  outerRadius={80}
+                  innerRadius={50}
+                  outerRadius={70}
                   paddingAngle={5}
                   dataKey="value"
                 >
@@ -236,84 +252,84 @@ export const GymOwnerDashboard = () => {
                 <Tooltip />
               </PieChart>
             </ResponsiveContainer>
-            <div className="absolute flex flex-col items-center">
-              <span className="text-xs uppercase font-extrabold tracking-widest text-gray-400">Total Shares</span>
-              <span className="text-3xl font-black font-heading">100%</span>
+            <div className="absolute flex flex-col items-center pointer-events-none">
+              <span className="text-[9px] sm:text-xs uppercase font-extrabold tracking-widest text-gray-400">Total Shares</span>
+              <span className="text-2xl sm:text-3xl font-black font-heading">100%</span>
             </div>
           </div>
 
-          <div className="space-y-2 border-t border-gray-100 pt-4 text-xs">
+          <div className="space-y-2 border-t border-gray-100 pt-3 sm:pt-4 text-xs">
             {distributionData.map((item, idx) => (
               <div key={idx} className="flex justify-between items-center">
-                <div className="flex items-center space-x-2">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: COLORS[idx] }} />
-                  <span className="font-medium text-gray-600">{item.name}</span>
+                <div className="flex items-center space-x-2 min-w-0">
+                  <span className="h-2.5 w-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: COLORS[idx] }} />
+                  <span className="font-medium text-gray-600 truncate">{item.name}</span>
                 </div>
-                <span className="font-bold text-[#242428]">{item.value}%</span>
+                <span className="font-bold text-[#242428] ml-2 flex-shrink-0">{item.value}%</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Quick Overview (HIIT, Renewals, Requests, Payments) */}
-        <div className="xl:col-span-8 bg-white border border-[#E5E5E5] rounded-[24px] p-6 text-left shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="xl:col-span-8 bg-white border border-[#E5E5E5] rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 text-left shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 w-full min-w-0 max-w-full overflow-hidden">
           
           {/* Section: Today's Classes */}
-          <div className="space-y-4">
-            <h5 className="text-sm font-extrabold uppercase tracking-widest text-[#242428] border-b border-gray-100 pb-2">Today's Class Schedule</h5>
-            <div className="space-y-3">
+          <div className="space-y-3 sm:space-y-4">
+            <h5 className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#242428] border-b border-gray-100 pb-2">Today's Class Schedule</h5>
+            <div className="space-y-2.5 sm:space-y-3">
               {[
                 { name: 'HIIT Circuit', coach: 'Coach Vikram', time: '08:00 AM' },
                 { name: 'Power Yoga Flow', coach: 'Coach Priya', time: '10:00 AM' },
                 { name: 'Strength Volume', coach: 'Coach Liam', time: '06:00 PM' }
               ].map((item, idx) => (
-                <div key={idx} className="flex justify-between items-center text-xs">
-                  <div>
-                    <span className="font-bold text-[#242428] block">{item.name}</span>
-                    <span className="text-[10px] text-gray-500 font-mono uppercase">{item.coach}</span>
+                <div key={idx} className="flex justify-between items-center text-xs gap-2 min-w-0">
+                  <div className="min-w-0 flex-1">
+                    <span className="font-bold text-[#242428] block truncate">{item.name}</span>
+                    <span className="text-[10px] text-gray-500 font-mono uppercase block truncate">{item.coach}</span>
                   </div>
-                  <span className="bg-[#242428] text-white px-2 py-0.5 rounded-[4px] font-mono text-[9px] font-bold">{item.time}</span>
+                  <span className="bg-[#242428] text-white px-2 py-0.5 rounded-[4px] font-mono text-[9px] font-bold flex-shrink-0">{item.time}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Section: Upcoming Renewals */}
-          <div className="space-y-4">
-            <h5 className="text-sm font-extrabold uppercase tracking-widest text-[#242428] border-b border-gray-100 pb-2">Upcoming Renewals</h5>
-            <div className="space-y-3">
+          <div className="space-y-3 sm:space-y-4">
+            <h5 className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#242428] border-b border-gray-100 pb-2">Upcoming Renewals</h5>
+            <div className="space-y-2.5 sm:space-y-3">
               {[
                 { name: 'Rahul Sharma', expires: 'In 2 Days', type: 'Annual Pro' },
                 { name: 'Simran Kaur', expires: 'In 5 Days', type: 'Monthly Trial' },
                 { name: 'Nehal Verma', expires: 'In 9 Days', type: 'Quarterly' }
               ].map((item, idx) => (
-                <div key={idx} className="flex justify-between items-center text-xs">
-                  <div>
-                    <span className="font-bold text-[#242428] block">{item.name}</span>
-                    <span className="text-[10px] text-gray-500 font-mono uppercase">{item.type}</span>
+                <div key={idx} className="flex justify-between items-center text-xs gap-2 min-w-0">
+                  <div className="min-w-0 flex-1">
+                    <span className="font-bold text-[#242428] block truncate">{item.name}</span>
+                    <span className="text-[10px] text-gray-500 font-mono uppercase block truncate">{item.type}</span>
                   </div>
-                  <span className="bg-red-50 text-red-600 border border-red-100 px-2 py-0.5 rounded-[4px] font-bold text-[9px] uppercase tracking-wider">{item.expires}</span>
+                  <span className="bg-red-50 text-red-600 border border-red-100 px-2 py-0.5 rounded-[4px] font-bold text-[9px] uppercase tracking-wider flex-shrink-0">{item.expires}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Section: New Member Requests */}
-          <div className="space-y-4">
-            <h5 className="text-sm font-extrabold uppercase tracking-widest text-[#242428] border-b border-gray-100 pb-2">New Member Requests</h5>
-            <div className="space-y-3">
+          <div className="space-y-3 sm:space-y-4">
+            <h5 className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#242428] border-b border-gray-100 pb-2">New Member Requests</h5>
+            <div className="space-y-2.5 sm:space-y-3">
               {[
                 { name: 'Aman Gupta', ago: '1h ago', plan: 'Annual Premium' },
                 { name: 'Priya Sen', ago: '4h ago', plan: 'Gold Monthly' }
               ].map((item, idx) => (
-                <div key={idx} className="flex justify-between items-center text-xs">
-                  <div>
-                    <span className="font-bold text-[#242428] block">{item.name}</span>
-                    <span className="text-[10px] text-gray-500 font-mono uppercase">{item.plan}</span>
+                <div key={idx} className="flex justify-between items-center text-xs gap-2 min-w-0">
+                  <div className="min-w-0 flex-1">
+                    <span className="font-bold text-[#242428] block truncate">{item.name}</span>
+                    <span className="text-[10px] text-gray-500 font-mono uppercase block truncate">{item.plan}</span>
                   </div>
-                  <div className="flex space-x-2 items-center">
+                  <div className="flex space-x-1.5 sm:space-x-2 items-center flex-shrink-0">
                     <span className="text-[9px] text-gray-400 font-mono uppercase">{item.ago}</span>
-                    <button className="text-[9px] font-extrabold uppercase tracking-widest bg-[#FF6B35] hover:bg-black hover:text-white text-[#242428] border border-transparent px-2.5 py-1 rounded-[4px] transition-colors">Approve</button>
+                    <button className="text-[9px] font-extrabold uppercase tracking-widest bg-[#FF6B35] hover:bg-black hover:text-white text-[#242428] border border-transparent px-2 py-0.5 rounded-[4px] transition-colors">Approve</button>
                   </div>
                 </div>
               ))}
@@ -321,19 +337,19 @@ export const GymOwnerDashboard = () => {
           </div>
 
           {/* Section: Recent Payments */}
-          <div className="space-y-4">
-            <h5 className="text-sm font-extrabold uppercase tracking-widest text-[#242428] border-b border-gray-100 pb-2">Recent Payments</h5>
-            <div className="space-y-3">
+          <div className="space-y-3 sm:space-y-4">
+            <h5 className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#242428] border-b border-gray-100 pb-2">Recent Payments</h5>
+            <div className="space-y-2.5 sm:space-y-3">
               {[
                 { name: 'Kabir Mehta', amt: '₹4,500', method: 'UPI' },
                 { name: 'Ritu Joshi', amt: '₹12,000', method: 'Card' }
               ].map((item, idx) => (
-                <div key={idx} className="flex justify-between items-center text-xs">
-                  <div>
-                    <span className="font-bold text-[#242428] block">{item.name}</span>
-                    <span className="text-[10px] text-gray-500 font-mono uppercase">{item.method}</span>
+                <div key={idx} className="flex justify-between items-center text-xs gap-2 min-w-0">
+                  <div className="min-w-0 flex-1">
+                    <span className="font-bold text-[#242428] block truncate">{item.name}</span>
+                    <span className="text-[10px] text-gray-500 font-mono uppercase block truncate">{item.method}</span>
                   </div>
-                  <span className="font-extrabold text-[#242428]">{item.amt}</span>
+                  <span className="font-extrabold text-[#242428] flex-shrink-0">{item.amt}</span>
                 </div>
               ))}
             </div>
@@ -344,29 +360,29 @@ export const GymOwnerDashboard = () => {
       </div>
 
       {/* 5. DATA TABLES: MEMBERS & TRAINERS */}
-      <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 sm:gap-8 xl:grid-cols-12 w-full max-w-full">
         
         {/* Table: Recent Members (7 Columns Span) */}
-        <div className="xl:col-span-8 bg-white border border-[#E5E5E5] rounded-[24px] p-6 text-left shadow-sm">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Directory Nodes</span>
-              <h4 className="text-2xl font-bold font-heading uppercase text-[#242428]">Recent Members</h4>
+        <div className="xl:col-span-8 bg-white border border-[#E5E5E5] rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 text-left shadow-sm w-full min-w-0 max-w-full overflow-hidden">
+          <div className="flex justify-between items-center mb-4 sm:mb-6 min-w-0">
+            <div className="min-w-0">
+              <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Directory Nodes</span>
+              <h4 className="text-xl sm:text-2xl font-bold font-heading uppercase text-[#242428] truncate">Recent Members</h4>
             </div>
-            <button className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 hover:text-black flex items-center space-x-1">
-              <span>View All Members</span>
+            <button className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 hover:text-black flex items-center space-x-1 flex-shrink-0 ml-2">
+              <span>View All</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left border-collapse">
+          <div className="w-full overflow-x-auto border-t sm:border-t-0 border-gray-100 -mx-4 px-4 sm:mx-0 sm:px-0">
+            <table className="w-full text-xs text-left border-collapse min-w-[420px] sm:min-w-full">
               <thead>
                 <tr className="border-b border-gray-100 text-gray-400 font-mono uppercase text-[9px] tracking-widest">
-                  <th className="py-3 font-extrabold">Profile</th>
-                  <th className="py-3 font-extrabold">Name</th>
-                  <th className="py-3 font-extrabold">Membership</th>
-                  <th className="py-3 font-extrabold">Joined</th>
-                  <th className="py-3 font-extrabold text-right">Status</th>
+                  <th className="py-2.5 font-extrabold">Profile</th>
+                  <th className="py-2.5 font-extrabold">Name</th>
+                  <th className="py-2.5 font-extrabold">Membership</th>
+                  <th className="py-2.5 font-extrabold">Joined</th>
+                  <th className="py-2.5 font-extrabold text-right">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -376,18 +392,18 @@ export const GymOwnerDashboard = () => {
                   { id: 3, name: 'Sameer Roy', plan: 'Monthly Trial', date: 'Jul 25, 2026', status: 'Expiring', img: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=64&h=64&q=80' }
                 ].map((member) => (
                   <tr key={member.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
-                    <td className="py-3">
-                      <div className="h-8 w-8 rounded-full border border-gray-200 overflow-hidden">
+                    <td className="py-2.5">
+                      <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full border border-gray-200 overflow-hidden flex-shrink-0">
                         <img src={member.img} alt={member.name} className="h-full w-full object-cover" />
                       </div>
                     </td>
-                    <td className="py-3 font-bold text-[#242428]">{member.name}</td>
-                    <td className="py-3 font-medium text-gray-500">{member.plan}</td>
-                    <td className="py-3 font-mono text-[10px] text-gray-400">{member.date}</td>
-                    <td className="py-3 text-right">
+                    <td className="py-2.5 font-bold text-[#242428]">{member.name}</td>
+                    <td className="py-2.5 font-medium text-gray-500">{member.plan}</td>
+                    <td className="py-2.5 font-mono text-[10px] text-gray-400">{member.date}</td>
+                    <td className="py-2.5 text-right">
                       <Badge 
                         variant={member.status === 'Active' ? 'accent' : 'outline'} 
-                        className={`text-[9px] uppercase tracking-wider ${
+                        className={`text-[8.5px] sm:text-[9px] uppercase tracking-wider ${
                           member.status === 'Active' ? 'bg-[#FF6B35] text-[#242428] font-bold border-transparent' : 'text-amber-600 bg-amber-50 border-amber-100 font-bold'
                         }`}
                       >
@@ -402,36 +418,36 @@ export const GymOwnerDashboard = () => {
         </div>
 
         {/* List: Recent Trainers (4 Columns Span) */}
-        <div className="xl:col-span-4 bg-white border border-[#E5E5E5] rounded-[24px] p-6 text-left shadow-sm flex flex-col justify-between">
+        <div className="xl:col-span-4 bg-white border border-[#E5E5E5] rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 text-left shadow-sm flex flex-col justify-between w-full min-w-0 max-w-full overflow-hidden">
           <div>
-            <div className="flex justify-between items-center mb-6">
-              <div>
-                <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Specialists</span>
-                <h4 className="text-2xl font-bold font-heading uppercase text-[#242428]">Active Trainers</h4>
+            <div className="flex justify-between items-center mb-4 sm:mb-6 min-w-0">
+              <div className="min-w-0">
+                <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Specialists</span>
+                <h4 className="text-xl sm:text-2xl font-bold font-heading uppercase text-[#242428] truncate">Active Trainers</h4>
               </div>
-              <button className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 hover:text-black flex items-center space-x-1">
+              <button className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 hover:text-black flex items-center space-x-1 flex-shrink-0 ml-2">
                 <span>All</span>
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
             
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {[
                 { name: 'Liam Carter', spec: 'Strength & Conditioning', rating: 4.9, img: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=64&h=64&q=80' },
                 { name: 'Priya Das', spec: 'Hatha Yoga & Meditation', rating: 4.8, img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=64&h=64&q=80' },
                 { name: 'Vikram Kapoor', spec: 'Cardio & Endurance', rating: 4.7, img: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=64&h=64&q=80' }
               ].map((trainer, idx) => (
-                <div key={idx} className="flex justify-between items-center pb-3 border-b border-gray-50 last:border-0 last:pb-0">
-                  <div className="flex items-center space-x-3">
-                    <div className="h-9 w-9 rounded-full border border-gray-200 overflow-hidden flex-shrink-0">
+                <div key={idx} className="flex justify-between items-center pb-2.5 sm:pb-3 border-b border-gray-50 last:border-0 last:pb-0 min-w-0 gap-2">
+                  <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0 flex-1">
+                    <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-gray-200 overflow-hidden flex-shrink-0">
                       <img src={trainer.img} alt={trainer.name} className="h-full w-full object-cover" />
                     </div>
-                    <div>
-                      <span className="font-bold text-xs text-[#242428] block">{trainer.name}</span>
-                      <span className="text-[9px] text-gray-400 font-mono block mt-0.5">{trainer.spec}</span>
+                    <div className="min-w-0 flex-1">
+                      <span className="font-bold text-xs text-[#242428] block truncate">{trainer.name}</span>
+                      <span className="text-[9px] text-gray-400 font-mono block mt-0.5 truncate">{trainer.spec}</span>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-1 text-[10px] font-bold text-amber-500">
+                  <div className="flex items-center space-x-1 text-[10px] font-bold text-amber-500 flex-shrink-0">
                     <Star className="h-3 w-3 fill-amber-500" />
                     <span>{trainer.rating}</span>
                   </div>
@@ -444,18 +460,18 @@ export const GymOwnerDashboard = () => {
       </div>
 
       {/* 6. STATUS CONTROL & ANNOUNCEMENTS */}
-      <div className="grid grid-cols-1 gap-8 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 sm:gap-8 xl:grid-cols-12 w-full max-w-full">
         
         {/* Gym Status Metrics (6 Columns Span) */}
-        <div className="xl:col-span-6 bg-white border border-[#E5E5E5] rounded-[24px] p-6 text-left shadow-sm space-y-6">
-          <div className="flex justify-between items-center">
-            <div>
-              <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Operation Node</span>
-              <h4 className="text-2xl font-bold font-heading uppercase text-[#242428]">Gym Status</h4>
+        <div className="xl:col-span-6 bg-white border border-[#E5E5E5] rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 text-left shadow-sm space-y-4 sm:space-y-6 w-full min-w-0 max-w-full overflow-hidden">
+          <div className="flex justify-between items-center min-w-0">
+            <div className="min-w-0">
+              <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Operation Node</span>
+              <h4 className="text-xl sm:text-2xl font-bold font-heading uppercase text-[#242428] truncate">Gym Status</h4>
             </div>
             
             {/* Status Switch Toggle */}
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 flex-shrink-0 ml-2">
               <span className="text-[10px] font-extrabold font-mono uppercase text-gray-400">{isGymOpen ? 'OPEN' : 'CLOSED'}</span>
               <button 
                 onClick={() => setIsGymOpen(!isGymOpen)}
@@ -472,28 +488,28 @@ export const GymOwnerDashboard = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 border-t border-gray-100 pt-5 text-center">
-            <div className="space-y-1">
-              <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Max Capacity</span>
-              <span className="text-xl font-bold text-[#242428]">350 Nodes</span>
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 border-t border-gray-100 pt-4 sm:pt-5 text-center">
+            <div className="space-y-0.5 sm:space-y-1 min-w-0">
+              <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider sm:tracking-widest text-gray-400 font-mono block truncate">Max Capacity</span>
+              <span className="text-xs sm:text-xl font-bold text-[#242428] block truncate">350 Nodes</span>
             </div>
-            <div className="space-y-1">
-              <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Attendance rate</span>
-              <span className="text-xl font-bold text-[#242428]">70% / split</span>
+            <div className="space-y-0.5 sm:space-y-1 min-w-0">
+              <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider sm:tracking-widest text-gray-400 font-mono block truncate">Attendance rate</span>
+              <span className="text-xs sm:text-xl font-bold text-[#242428] block truncate">70% / split</span>
             </div>
-            <div className="space-y-1">
-              <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Peak Time</span>
-              <span className="text-xl font-bold text-[#242428] font-mono text-[#FF6B35] bg-[#242428] px-1 rounded">18:00 - 20:00</span>
+            <div className="space-y-0.5 sm:space-y-1 min-w-0">
+              <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider sm:tracking-widest text-gray-400 font-mono block truncate">Peak Time</span>
+              <span className="text-[10px] sm:text-base font-bold text-[#FF6B35] font-mono bg-[#242428] px-1 rounded block truncate">18:00 - 20:00</span>
             </div>
           </div>
 
           {/* Capacity Progress Bar */}
-          <div className="space-y-2 text-xs">
-            <div className="flex justify-between font-mono text-gray-400 text-[10px] uppercase font-bold">
-              <span>Current Load Density</span>
-              <span>245 / 350 Members (70%)</span>
+          <div className="space-y-1.5 sm:space-y-2 text-xs">
+            <div className="flex justify-between font-mono text-gray-400 text-[9px] sm:text-[10px] uppercase font-bold min-w-0">
+              <span className="truncate">Current Load Density</span>
+              <span className="flex-shrink-0 ml-1">245/350 (70%)</span>
             </div>
-            <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden border border-gray-200/50">
+            <div className="w-full bg-gray-100 h-2 sm:h-2.5 rounded-full overflow-hidden border border-gray-200/50">
               <div 
                 className="bg-[#242428] h-full transition-all duration-500 rounded-full"
                 style={{ width: '70%' }}
@@ -503,32 +519,32 @@ export const GymOwnerDashboard = () => {
         </div>
 
         {/* Announcements Registry (6 Columns Span) */}
-        <div className="xl:col-span-6 bg-white border border-[#E5E5E5] rounded-[24px] p-6 text-left shadow-sm space-y-5">
-          <div className="flex justify-between items-center">
-            <div>
-              <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Public Feed</span>
-              <h4 className="text-2xl font-bold font-heading uppercase text-[#242428]">Active Announcements</h4>
+        <div className="xl:col-span-6 bg-white border border-[#E5E5E5] rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 text-left shadow-sm space-y-4 sm:space-y-5 w-full min-w-0 max-w-full overflow-hidden">
+          <div className="flex justify-between items-center min-w-0">
+            <div className="min-w-0">
+              <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Public Feed</span>
+              <h4 className="text-xl sm:text-2xl font-bold font-heading uppercase text-[#242428] truncate">Active Notices</h4>
             </div>
             <button 
               onClick={() => handleAction('Create Announcement')}
-              className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 hover:text-black border border-gray-200 hover:border-black rounded-[4px] px-2.5 py-1 transition-colors flex items-center space-x-1"
+              className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 hover:text-black border border-gray-200 hover:border-black rounded-[4px] px-2 py-1 transition-colors flex items-center space-x-1 flex-shrink-0 ml-2"
             >
               <Plus className="h-3 w-3" />
               <span>Create Notice</span>
             </button>
           </div>
 
-          <div className="space-y-4 border-t border-gray-100 pt-5">
+          <div className="space-y-3 sm:space-y-4 border-t border-gray-100 pt-4 sm:pt-5">
             {[
               { title: 'Locker Audit Notification', content: 'Zone B lockers are scheduled for safety audits on Wednesday morning. Please clear locks.', date: 'Today, 08:30 AM' },
               { title: 'Powerlifting Seminar', content: 'Special strength session with Master Coach Liam Carter scheduled this Friday at 5:00 PM.', date: 'Yesterday' }
             ].map((notice, idx) => (
-              <div key={idx} className="bg-gray-50 border border-gray-100 rounded-[12px] p-4 text-xs space-y-1.5 hover:border-gray-200 transition-colors">
-                <div className="flex justify-between items-center font-bold">
-                  <span className="text-[#242428] block uppercase tracking-wider">{notice.title}</span>
-                  <span className="text-[9px] text-gray-400 font-mono font-medium">{notice.date}</span>
+              <div key={idx} className="bg-gray-50 border border-gray-100 rounded-[12px] p-3 sm:p-4 text-xs space-y-1.5 hover:border-gray-200 transition-colors">
+                <div className="flex justify-between items-center font-bold gap-2 min-w-0">
+                  <span className="text-[#242428] block uppercase tracking-wider truncate flex-1">{notice.title}</span>
+                  <span className="text-[9px] text-gray-400 font-mono font-medium flex-shrink-0">{notice.date}</span>
                 </div>
-                <p className="text-gray-500 leading-relaxed font-sans">{notice.content}</p>
+                <p className="text-gray-500 leading-relaxed font-sans text-[11px] sm:text-xs">{notice.content}</p>
               </div>
             ))}
           </div>

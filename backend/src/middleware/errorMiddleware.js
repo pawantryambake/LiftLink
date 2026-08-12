@@ -1,4 +1,14 @@
 /**
- * @file errorMiddleware.js
- * @description Global Express error handling middleware. Formats system failures into API responses.
+ * Global Express error handling middleware
  */
+const errorMiddleware = (err, req, res, next) => {
+  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+
+  res.status(statusCode).json({
+    success: false,
+    message: err.message || 'Server Error',
+    ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
+  });
+};
+
+module.exports = errorMiddleware;

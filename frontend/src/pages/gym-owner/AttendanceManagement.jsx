@@ -134,7 +134,7 @@ export const AttendanceManagement = () => {
         <div className="text-left space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Telemetry Roster</span>
           <h1 className="text-6xl font-black tracking-tighter uppercase font-heading leading-none">
-            ATTENDANCE<span className="text-[#FF6B35]">.</span>
+            ATTENDANCE
           </h1>
           <p className="text-xs text-gray-500 font-medium">
             Track daily check-ins, member attendance and trainer session activity logs.
@@ -174,10 +174,10 @@ export const AttendanceManagement = () => {
           { label: 'Absent Members', count: attendanceLogs.filter(l => l.status === 'Absent').length, sub: 'Marked inactive', icon: <ShieldAlert className="h-4 w-4" /> },
           { label: 'Average Attendance', count: '84.5%', sub: 'Weekly metrics splits', icon: <Activity className="h-4 w-4 text-emerald-500" /> }
         ].map((stat, idx) => (
-          <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-5 text-left transition-all hover:border-[#242428] shadow-sm">
+          <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[#242428] shadow-sm flex flex-col justify-between">
             <div className="flex justify-between items-center text-gray-400 mb-2">
-              <span className="text-[9px] font-extrabold uppercase tracking-widest font-mono">{stat.label}</span>
-              <div className="p-1.5 bg-gray-50 rounded-[6px] border border-gray-100">{stat.icon}</div>
+              <span className="text-[9px] font-extrabold uppercase tracking-widest font-mono text-gray-500">{stat.label}</span>
+              <div className="p-2 bg-[#FF6B35]/10 border border-[#FF6B35]/20 text-[#FF6B35] rounded-[8px] flex items-center justify-center">{stat.icon}</div>
             </div>
             <h3 className="text-3xl font-black font-heading text-[#242428] tracking-wide">{stat.count}</h3>
             <span className="text-[10px] text-gray-400 font-mono block mt-1">{stat.sub}</span>
@@ -196,11 +196,22 @@ export const AttendanceManagement = () => {
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={dailyTrendsData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+              <LineChart data={dailyTrendsData} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="#F3F3F3" strokeDasharray="3 3" />
                 <XAxis dataKey="date" stroke="#999999" fontSize={10} tickLine={false} />
-                <YAxis stroke="#999999" fontSize={10} tickLine={false} />
-                <Tooltip contentStyle={{ background: '#242428', color: '#FFFFFF', borderRadius: '8px', fontSize: '11px', border: 'none' }} />
+                <YAxis stroke="#999999" fontSize={10} tickLine={false} width={35} />
+                <Tooltip 
+                  content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="bg-white border border-[#E5E5E5] shadow-md rounded-[8px] px-3 py-2 text-xs font-sans text-[#242428]">
+                          <span className="font-bold">Day {label} — {payload[0].value} Check-ins</span>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
                 <Line type="monotone" dataKey="checkins" stroke="#242428" strokeWidth={2.5} dot={{ fill: '#FF6B35', stroke: '#242428', strokeWidth: 1.5, r: 4 }} activeDot={{ r: 6 }} />
               </LineChart>
             </ResponsiveContainer>
@@ -215,17 +226,23 @@ export const AttendanceManagement = () => {
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={peakHoursData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+              <BarChart data={peakHoursData} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="#F3F3F3" strokeDasharray="3 3" />
                 <XAxis dataKey="hour" stroke="#999999" fontSize={10} tickLine={false} />
-                <YAxis stroke="#999999" fontSize={10} tickLine={false} />
-                <Tooltip contentStyle={{ background: '#242428', color: '#FFFFFF', borderRadius: '8px', fontSize: '11px', border: 'none' }} />
-                <Bar dataKey="count" fill="#242428" radius={[4, 4, 0, 0]}>
-                  {/* Highlight peak evening slot */}
-                  {peakHoursData.map((entry, index) => (
-                    <circle key={`cell-${index}`} fill={entry.count > 100 ? '#FF6B35' : '#242428'} />
-                  ))}
-                </Bar>
+                <YAxis stroke="#999999" fontSize={10} tickLine={false} width={35} />
+                <Tooltip 
+                  content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="bg-white border border-[#E5E5E5] shadow-md rounded-[8px] px-3 py-2 text-xs font-sans text-[#242428]">
+                          <span className="font-bold">{label} — {payload[0].value} Check-ins</span>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+                <Bar dataKey="count" fill="#FF6B35" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

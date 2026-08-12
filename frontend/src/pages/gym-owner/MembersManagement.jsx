@@ -189,7 +189,7 @@ export const MembersManagement = () => {
         <div className="text-left space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Member Registry</span>
           <h1 className="text-6xl font-black tracking-tighter uppercase font-heading leading-none">
-            MEMBERS<span className="text-[#FF6B35]">.</span>
+            MEMBERS
           </h1>
           <p className="text-xs text-gray-500 font-medium">
             Manage memberships, renewals and member information from one place.
@@ -222,10 +222,10 @@ export const MembersManagement = () => {
           { label: 'Expiring Contracts', count: members.filter(m => m.status === 'Expired').length, sub: 'Requires renewal', icon: <ShieldAlert className="h-4 w-4" /> },
           { label: 'Growth Streak', count: '5', sub: 'Visits average today', icon: <Activity className="h-4 w-4 text-emerald-500" /> }
         ].map((stat, idx) => (
-          <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-5 text-left transition-all hover:border-[#242428] shadow-sm">
+          <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[#242428] shadow-sm flex flex-col justify-between">
             <div className="flex justify-between items-center text-gray-400 mb-2">
-              <span className="text-[9px] font-extrabold uppercase tracking-widest font-mono">{stat.label}</span>
-              <div className="p-1.5 bg-gray-50 rounded-[6px] border border-gray-100">{stat.icon}</div>
+              <span className="text-[9px] font-extrabold uppercase tracking-widest font-mono text-gray-500">{stat.label}</span>
+              <div className="p-2 bg-[#FF6B35]/10 border border-[#FF6B35]/20 text-[#FF6B35] rounded-[8px] flex items-center justify-center">{stat.icon}</div>
             </div>
             <h3 className="text-3xl font-black font-heading text-[#242428] tracking-wide">{stat.count}</h3>
             <span className="text-[10px] text-gray-400 font-mono block mt-1">{stat.sub}</span>

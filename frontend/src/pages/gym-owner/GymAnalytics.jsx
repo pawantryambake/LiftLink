@@ -105,7 +105,7 @@ export const GymAnalytics = () => {
         <div className="text-left space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Performance Ledger</span>
           <h1 className="text-6xl font-black tracking-tighter uppercase font-heading leading-none">
-            ANALYTICS<span className="text-[#FF6B35]">.</span>
+            ANALYTICS
           </h1>
           <p className="text-xs text-gray-500 font-medium">
             Monitor your gym's performance, revenue, memberships and growth with powerful insights.
@@ -153,7 +153,7 @@ export const GymAnalytics = () => {
           { label: 'Renewals Rate', value: '82%', change: '-1%', trend: 'down' },
           { label: 'PT Bookings', value: '405', change: '+6%', trend: 'up' }
         ].map((stat, idx) => (
-          <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-4.5 text-left transition-all hover:border-[#242428] shadow-sm">
+          <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-4.5 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[#242428] shadow-sm flex flex-col justify-between">
             <span className="text-[8.5px] font-extrabold uppercase tracking-widest font-mono text-gray-400 block mb-1">{stat.label}</span>
             <h3 className="text-2xl font-black font-heading text-[#242428] tracking-wide">{stat.value}</h3>
             <span className={`text-[9px] font-mono font-bold flex items-center mt-1.5 ${
@@ -266,16 +266,23 @@ export const GymAnalytics = () => {
           </div>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={dailyAttendanceData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <BarChart data={dailyAttendanceData} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="#F3F3F3" strokeDasharray="3 3" />
                 <XAxis dataKey="name" stroke="#999999" fontSize={10} tickLine={false} />
-                <YAxis stroke="#999999" fontSize={10} tickLine={false} />
-                <Tooltip contentStyle={{ background: '#242428', color: '#FFFFFF', border: 'none', borderRadius: '8px', fontSize: '11px' }} />
-                <Bar dataKey="attendance" fill="#242428" radius={[4, 4, 0, 0]}>
-                  {dailyAttendanceData.map((entry, index) => (
-                    <circle key={`cell-${index}`} fill={entry.name === 'Fri' ? '#FF6B35' : '#242428'} />
-                  ))}
-                </Bar>
+                <YAxis stroke="#999999" fontSize={10} tickLine={false} width={35} />
+                <Tooltip 
+                  content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="bg-white border border-[#E5E5E5] shadow-md rounded-[8px] px-3 py-2 text-xs font-sans text-[#242428]">
+                          <span className="font-bold">{label} — {payload[0].value} Check-ins</span>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+                <Bar dataKey="attendance" fill="#FF6B35" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -355,16 +362,23 @@ export const GymAnalytics = () => {
           </div>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={peakTimingsData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
+              <BarChart data={peakTimingsData} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="#FFFFFF" strokeDasharray="3 3" />
                 <XAxis dataKey="name" stroke="#999999" fontSize={10} tickLine={false} />
-                <YAxis stroke="#999999" fontSize={10} tickLine={false} />
-                <Tooltip contentStyle={{ background: '#242428', color: '#FFFFFF', border: 'none', borderRadius: '8px', fontSize: '11px' }} />
-                <Bar dataKey="count" fill="#242428" radius={[4, 4, 0, 0]}>
-                  {peakTimingsData.map((entry, index) => (
-                    <circle key={`cell-${index}`} fill={entry.count > 100 ? '#FF6B35' : '#242428'} />
-                  ))}
-                </Bar>
+                <YAxis stroke="#999999" fontSize={10} tickLine={false} width={35} />
+                <Tooltip 
+                  content={({ active, payload, label }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="bg-white border border-[#E5E5E5] shadow-md rounded-[8px] px-3 py-2 text-xs font-sans text-[#242428]">
+                          <span className="font-bold">{label} — {payload[0].value} Check-ins</span>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+                <Bar dataKey="count" fill="#FF6B35" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -382,7 +396,7 @@ export const GymAnalytics = () => {
             </div>
             
             <h4 className="text-4xl font-black font-heading uppercase tracking-wide leading-none">
-              LIFTLINK AI BUSINESS REPORT<span className="text-[#FF6B35]">.</span>
+              LIFTLINK AI BUSINESS REPORT
             </h4>
 
             {/* AI Insights bullets */}

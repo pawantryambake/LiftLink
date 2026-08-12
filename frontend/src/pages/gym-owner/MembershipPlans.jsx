@@ -161,7 +161,7 @@ export const MembershipPlans = () => {
         <div className="text-left space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Monetization split</span>
           <h1 className="text-6xl font-black tracking-tighter uppercase font-heading leading-none">
-            MEMBERSHIP PLANS<span className="text-[#FF6B35]">.</span>
+            MEMBERSHIP PLANS
           </h1>
           <p className="text-xs text-gray-500 font-medium">
             Create, manage and monitor all membership plans offered by your gym.
@@ -194,10 +194,12 @@ export const MembershipPlans = () => {
           { label: 'Plan Retention splits', count: '82%', sub: 'Renewal rate', icon: <TrendingUp className="h-4 w-4" /> },
           { label: 'Platform Status', count: 'ONLINE', sub: 'API channels active', icon: <Activity className="h-4 w-4 text-emerald-500" /> }
         ].map((stat, idx) => (
-          <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-5 text-left transition-all hover:border-[#242428] shadow-sm">
+          <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[#242428] shadow-sm flex flex-col justify-between">
             <div className="flex justify-between items-center text-gray-400 mb-2">
-              <span className="text-[9px] font-extrabold uppercase tracking-widest font-mono">{stat.label}</span>
-              <div className="p-1.5 bg-gray-50 rounded-[6px] border border-gray-100">{stat.icon}</div>
+              <span className="text-[9px] font-extrabold uppercase tracking-widest font-mono text-gray-500">{stat.label}</span>
+              <div className="p-2 bg-[#FF6B35]/10 border border-[#FF6B35]/20 text-[#FF6B35] rounded-[8px] flex items-center justify-center">
+                {stat.icon}
+              </div>
             </div>
             <h3 className="text-3xl font-black font-heading text-[#242428] tracking-wide">{stat.count}</h3>
             <span className="text-[10px] text-gray-400 font-mono block mt-1">{stat.sub}</span>
@@ -212,7 +214,7 @@ export const MembershipPlans = () => {
           { title: "Highest Revenue Plan", value: "Annual Legacy", desc: "Yields ₹7.7L total volume billing" },
           { title: "Renewal Rate Target", value: "82% Retention", desc: "Goal: 85% before next billing cycle" }
         ].map((item, idx) => (
-          <Card key={idx} className="bg-white border border-[#E5E5E5] rounded-[16px] p-5 flex flex-col justify-between shadow-sm">
+          <Card key={idx} className="bg-white border border-[#E5E5E5] rounded-[16px] p-5 flex flex-col justify-between shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[#242428]">
             <div>
               <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">{item.title}</span>
               <h4 className="text-2xl font-bold font-heading uppercase text-[#242428] mt-1">{item.value}</h4>
@@ -225,78 +227,81 @@ export const MembershipPlans = () => {
       {/* 4. PLANS LIST (Grid of Cards) */}
       <div className="space-y-6 text-left">
         <h3 className="text-2xl font-bold font-heading uppercase text-[#242428]">Active Offering Grid</h3>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 lg:gap-8 items-stretch">
           {plans.map((plan) => (
             <div 
               key={plan.id}
-              className={`border rounded-[20px] p-6 text-left flex flex-col justify-between min-h-[380px] shadow-sm relative transition-all duration-300 ${
+              className={`border rounded-[20px] p-6 sm:p-7 text-left flex flex-col justify-between h-full shadow-sm relative transition-all duration-300 hover:-translate-y-1 hover:shadow-md ${
                 plan.status === 'Active' 
                   ? 'border-[#E5E5E5] bg-white hover:border-[#242428]' 
                   : 'border-dashed border-gray-200 bg-gray-50/50 opacity-60'
               }`}
             >
               {/* Badge & Name row */}
-              <div>
-                <div className="flex justify-between items-start mb-3">
+              <div className="flex-1 flex flex-col">
+                <div className="flex justify-between items-center mb-4 pb-1">
                   <Badge 
                     variant={plan.status === 'Active' ? 'accent' : 'outline'}
-                    className={`text-[8px] uppercase tracking-widest font-mono font-bold ${
-                      plan.status === 'Active' ? 'bg-[#FF6B35] text-[#242428] border-transparent' : 'text-gray-400 bg-gray-100 border-gray-200'
+                    className={`text-[9px] uppercase tracking-widest font-mono font-bold px-2.5 py-1 rounded-[6px] ${
+                      plan.status === 'Active' ? 'bg-[#FF6B35] text-white border-transparent' : 'text-gray-400 bg-gray-100 border-gray-200'
                     }`}
                   >
                     {plan.status}
                   </Badge>
-                  <span className="text-[9px] font-mono font-bold text-gray-400">{plan.enrolled} Enrolled</span>
+                  <span className="text-[10px] font-mono font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-[6px]">{plan.enrolled} Enrolled</span>
                 </div>
                 
-                <h4 className="text-2xl font-black font-heading tracking-wide uppercase text-[#242428]">{plan.name}</h4>
-                <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block mt-1">Duration: {plan.duration}</span>
+                <h4 className="text-2xl font-black font-heading tracking-wide uppercase text-[#242428] leading-tight mb-1">{plan.name}</h4>
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block mb-4">Duration: {plan.duration}</span>
                 
                 {/* Benefits lists */}
-                <ul className="mt-4.5 space-y-2 text-xs font-sans text-[#555555]">
-                  {plan.features.map((feature, fIdx) => (
-                    <li key={fIdx} className="flex items-start space-x-1.5">
-                      <Check className="h-3.5 w-3.5 text-[#242428] mt-0.5 flex-shrink-0" />
-                      <span className="leading-tight">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="my-3 flex-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 font-mono mb-2.5">Features Included:</p>
+                  <ul className="space-y-2.5 text-xs font-sans text-[#555555]">
+                    {plan.features.map((feature, fIdx) => (
+                      <li key={fIdx} className="flex items-start space-x-2.5 leading-snug">
+                        <Check className="h-4 w-4 text-[#FF6B35] mt-0.5 flex-shrink-0" />
+                        <span className="break-words font-medium">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
 
               {/* Price & Actions Row */}
-              <div className="border-t border-gray-100 pt-5 mt-5">
-                <div className="mb-4">
+              <div className="border-t border-gray-100 pt-5 mt-auto">
+                <div className="mb-5">
                   <span className="text-3xl font-black font-heading text-[#242428]">₹{parseInt(plan.price).toLocaleString()}</span>
-                  <span className="text-[9px] font-mono text-gray-400 uppercase tracking-widest block mt-0.5">Max Nodes: {plan.maxMembers || 'No Limit'}</span>
+                  <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest block mt-0.5">Max Nodes: {plan.maxMembers || 'No Limit'}</span>
                 </div>
                 
                 {/* CTA Action Buttons */}
-                <div className="grid grid-cols-2 gap-2 text-center text-[10px] font-bold uppercase tracking-wider font-heading">
+                <div className="grid grid-cols-2 gap-2.5 text-center text-xs font-bold uppercase tracking-wider font-heading">
                   <button 
                     onClick={() => handleToggleStatus(plan.id)}
-                    className="border border-[#E5E5E5] hover:border-black hover:bg-gray-50 text-[#242428] py-1.5 rounded-[4px] transition-colors"
+                    className="border border-[#E5E5E5] hover:border-[#242428] hover:bg-gray-50 text-[#242428] h-9 px-2 text-[11px] rounded-[6px] transition-colors flex items-center justify-center truncate"
                   >
                     {plan.status === 'Active' ? 'Deactivate' : 'Activate'}
                   </button>
                   <button 
                     onClick={() => handleDuplicatePlan(plan)}
-                    className="border border-[#E5E5E5] hover:border-black hover:bg-gray-50 text-[#242428] py-1.5 rounded-[4px] transition-colors flex items-center justify-center space-x-1"
+                    className="border border-[#E5E5E5] hover:border-[#242428] hover:bg-gray-50 text-[#242428] h-9 px-2 text-[11px] rounded-[6px] transition-colors flex items-center justify-center space-x-1"
                   >
-                    <Copy className="h-3 w-3" />
-                    <span>Duplicate</span>
+                    <Copy className="h-3.5 w-3.5 flex-shrink-0" />
+                    <span className="truncate">Duplicate</span>
                   </button>
                   <button 
                     onClick={() => alert(`View details for: ${plan.name}`)}
-                    className="border border-[#E5E5E5] hover:border-black hover:bg-gray-50 text-[#242428] py-1.5 rounded-[4px] transition-colors"
+                    className="border border-[#E5E5E5] hover:border-[#242428] hover:bg-gray-50 text-[#242428] h-9 px-2 text-[11px] rounded-[6px] transition-colors flex items-center justify-center truncate"
                   >
                     View Details
                   </button>
                   <button 
                     onClick={() => handleDeletePlan(plan.id)}
-                    className="border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 py-1.5 rounded-[4px] transition-colors flex items-center justify-center space-x-1"
+                    className="border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 h-9 px-2 text-[11px] rounded-[6px] transition-colors flex items-center justify-center space-x-1"
                   >
-                    <Trash2 className="h-3 w-3" />
-                    <span>Delete</span>
+                    <Trash2 className="h-3.5 w-3.5 flex-shrink-0" />
+                    <span className="truncate">Delete</span>
                   </button>
                 </div>
               </div>

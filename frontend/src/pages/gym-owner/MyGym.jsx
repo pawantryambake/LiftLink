@@ -120,7 +120,7 @@ export const MyGym = () => {
         <div className="text-left space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Operations Module</span>
           <h1 className="text-6xl font-black tracking-tighter uppercase font-heading leading-none">
-            MY GYM<span className="text-[#FF6B35]">.</span>
+            MY GYM
           </h1>
           <p className="text-xs text-gray-500 font-medium">
             Manage your gym information, facilities and business profile.
@@ -146,89 +146,100 @@ export const MyGym = () => {
         </div>
       </div>
 
-      {/* GYM BANNER HEADER BLOCK */}
-      <div className="border border-[#E5E5E5] rounded-[24px] overflow-hidden bg-white shadow-sm relative">
-        {/* Banner Picture */}
-        <div className="h-[220px] w-full bg-black relative">
+      {/* GYM BANNER HEADER BLOCK (HERO CARD) */}
+      <div className="border border-[#E5E5E5] rounded-[24px] overflow-hidden bg-white shadow-sm transition-all duration-300 hover:shadow-md hover:border-gray-300">
+        {/* Banner Cover Picture */}
+        <div className="h-[220px] md:h-[240px] w-full bg-black relative">
           <img 
             src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=1200&q=80" 
             alt="Gym interior banner" 
-            className="w-full h-full object-cover opacity-60 grayscale contrast-125"
+            className="w-full h-full object-cover opacity-85"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
         </div>
 
-        {/* Profile Overlap Header Row */}
-        <div className="p-8 pt-0 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 -mt-10 relative z-10">
-          
-          <div className="flex flex-col md:flex-row items-start md:items-end gap-5">
-            {/* Logo box */}
-            <div className="h-20 w-20 bg-white border border-[#E5E5E5] rounded-[16px] flex items-center justify-center shadow-md p-3">
-              <div className="h-full w-full bg-[#242428] text-[#FF6B35] flex items-center justify-center rounded-[8px]">
-                <Building2 className="h-7 w-7" />
+        {/* Profile Info Section Below Cover Image */}
+        <div className="p-6 lg:p-8 pt-0 relative z-10 bg-white">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+            
+            {/* Logo & Info Group */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 -mt-12 sm:-mt-14">
+              {/* Logo box overlapping boundary */}
+              <div className="h-20 w-20 sm:h-22 sm:w-22 bg-white border-4 border-white shadow-md rounded-[18px] flex items-center justify-center p-2.5 shrink-0 z-10">
+                <div className="h-full w-full bg-[#242428] text-[#FF6B35] flex items-center justify-center rounded-[10px]">
+                  <Building2 className="h-8 w-8" />
+                </div>
+              </div>
+
+              {/* Text Info Row */}
+              <div className="text-left space-y-2 pt-2 sm:pt-14">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2 className="text-3xl sm:text-[32px] font-black tracking-wide font-heading uppercase text-[#242428] leading-none">
+                    {gymName}
+                  </h2>
+                  <Badge variant="accent" className="font-sans text-[9px] py-1 px-2.5 bg-[#FF6B35] text-[#242428] border-transparent font-extrabold tracking-wider">
+                    VERIFIED
+                  </Badge>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 font-medium">
+                  <span className="flex items-center text-gray-600">
+                    <MapPin className="h-4 w-4 mr-1 text-[#FF6B35]" />
+                    {city}, India
+                  </span>
+                  <span className="flex items-center text-amber-600 font-bold">
+                    <Star className="h-4 w-4 mr-1 fill-amber-500 text-amber-500" />
+                    4.8 Rating
+                  </span>
+                  <span className="flex items-center text-emerald-600 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse" />
+                    OPERATIONAL
+                  </span>
+                </div>
               </div>
             </div>
-            {/* Text items */}
-            <div className="text-left text-white md:text-[#242428] md:pb-1">
-              <div className="flex items-center space-x-2">
-                <h2 className="text-3xl font-extrabold tracking-wide font-heading uppercase leading-none md:text-[#242428]">{gymName}</h2>
-                <Badge variant="accent" className="font-sans text-[9px] py-0.5 px-2 bg-[#FF6B35] text-[#242428] border-transparent font-bold">
-                  VERIFIED
-                </Badge>
-              </div>
-              <div className="flex items-center space-x-3 text-xs text-gray-400 md:text-gray-500 mt-1.5 font-medium">
-                <span className="flex items-center">
-                  <MapPin className="h-3.5 w-3.5 mr-1" />
-                  {city}, India
-                </span>
-                <span className="flex items-center text-amber-500 font-bold">
-                  <Star className="h-3.5 w-3.5 mr-1 fill-amber-500" />
-                  4.8 Rating
-                </span>
-                <span className="flex items-center text-emerald-500 font-bold">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse" />
-                  OPERATIONAL
-                </span>
-              </div>
+
+            {/* Action Buttons Right-Aligned */}
+            <div className="flex flex-wrap sm:flex-nowrap gap-3 font-heading w-full lg:w-auto justify-start lg:justify-end shrink-0 pt-2 lg:pt-0">
+              <Button 
+                onClick={() => alert('Editing banner logo...')}
+                className="flex items-center justify-center space-x-2 border border-[#E5E5E5] bg-white hover:bg-gray-50 hover:border-[#242428] text-[#242428] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[6px] shadow-sm transition-all whitespace-nowrap"
+              >
+                <Edit3 className="h-3.5 w-3.5 text-gray-500" />
+                <span>EDIT DETAILS</span>
+              </Button>
+              <Button 
+                onClick={() => alert('Profile link copied to clipboard!')}
+                className="flex items-center justify-center space-x-2 border border-[#E5E5E5] bg-white hover:bg-gray-50 hover:border-[#242428] text-[#242428] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[6px] shadow-sm transition-all whitespace-nowrap"
+              >
+                <Share2 className="h-3.5 w-3.5 text-gray-500" />
+                <span>SHARE PROFILE</span>
+              </Button>
             </div>
-          </div>
 
-          {/* Action buttons */}
-          <div className="flex gap-2.5 font-heading md:pb-1">
-            <Button 
-              onClick={() => alert('Editing banner logo...')}
-              className="flex items-center space-x-1.5 border border-[#E5E5E5] bg-white hover:bg-gray-50 text-[#242428] text-[10px] font-bold uppercase tracking-wider h-8.5 px-3 rounded-[6px] transition-all"
-            >
-              <Edit3 className="h-3.5 w-3.5" />
-              <span>Edit Details</span>
-            </Button>
-            <Button 
-              onClick={() => alert('Profile link copied to clipboard!')}
-              className="flex items-center space-x-1.5 border border-[#E5E5E5] bg-white hover:bg-gray-50 text-[#242428] text-[10px] font-bold uppercase tracking-wider h-8.5 px-3 rounded-[6px] transition-all"
-            >
-              <Share2 className="h-3.5 w-3.5" />
-              <span>Share Profile</span>
-            </Button>
           </div>
-
         </div>
       </div>
 
       {/* QUICK STATS PANEL */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Members Registered', count: '1,480', sub: 'Active sync', icon: <Users className="h-4 w-4" /> },
-          { label: 'Certified Trainers', count: '18', sub: 'Audited splits', icon: <Award className="h-4 w-4" /> },
-          { label: 'Available Equipment', count: '85+', sub: 'Condition: Excellent', icon: <Dumbbell className="h-4 w-4" /> },
-          { label: 'Public Review Rating', count: '4.8', sub: 'Based on 452 votes', icon: <Star className="h-4 w-4 text-amber-500 fill-amber-500" /> }
+          { label: 'MEMBERS REGISTERED', count: '1,480', sub: 'Active sync', icon: <Users className="h-4 w-4" /> },
+          { label: 'CERTIFIED TRAINERS', count: '18', sub: 'Audited splits', icon: <Award className="h-4 w-4" /> },
+          { label: 'AVAILABLE EQUIPMENT', count: '85+', sub: 'Condition: Excellent', icon: <Dumbbell className="h-4 w-4" /> },
+          { label: 'PUBLIC REVIEW RATING', count: '4.8', sub: 'Based on 452 votes', icon: <Star className="h-4 w-4 text-amber-500 fill-amber-500" /> }
         ].map((stat, idx) => (
-          <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-5 text-left transition-all hover:border-[#242428] shadow-sm">
+          <div key={idx} className="border border-[#E5E5E5] bg-white rounded-[16px] p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[#242428] shadow-sm flex flex-col justify-between">
             <div className="flex justify-between items-center text-gray-400 mb-2">
-              <span className="text-[9px] font-extrabold uppercase tracking-widest font-mono">{stat.label}</span>
-              <div className="p-1.5 bg-gray-50 rounded-[6px] border border-gray-100">{stat.icon}</div>
+              <span className="text-[9px] font-extrabold uppercase tracking-widest font-mono text-gray-500">{stat.label}</span>
+              <div className="p-2 bg-[#FF6B35]/10 border border-[#FF6B35]/20 text-[#FF6B35] rounded-[8px] flex items-center justify-center">
+                {stat.icon}
+              </div>
             </div>
-            <h3 className="text-3xl font-black font-heading text-[#242428] tracking-wide">{stat.count}</h3>
-            <span className="text-[10px] text-gray-400 font-mono block mt-1">{stat.sub}</span>
+            <div>
+              <h3 className="text-3xl font-black font-heading text-[#242428] tracking-wide">{stat.count}</h3>
+              <span className="text-[10px] text-gray-400 font-mono block mt-1">{stat.sub}</span>
+            </div>
           </div>
         ))}
       </div>
@@ -240,7 +251,7 @@ export const MyGym = () => {
         <div className="xl:col-span-7 space-y-8">
           
           {/* Section: Basic Information */}
-          <Card className="bg-white border border-[#E5E5E5] rounded-[24px] p-6 lg:p-8 text-left shadow-sm space-y-6">
+          <Card className="bg-white border border-[#E5E5E5] rounded-[24px] p-6 lg:p-8 text-left shadow-sm space-y-6 transition-all duration-300 hover:shadow-md hover:border-[#242428]">
             <div className="border-b border-gray-100 pb-3">
               <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Registry Details</span>
               <h3 className="text-2xl font-bold font-heading uppercase text-[#242428]">Basic Information</h3>
@@ -326,7 +337,7 @@ export const MyGym = () => {
           </Card>
 
           {/* Section: Gallery Grid */}
-          <Card className="bg-white border border-[#E5E5E5] rounded-[24px] p-6 lg:p-8 text-left shadow-sm space-y-6">
+          <Card className="bg-white border border-[#E5E5E5] rounded-[24px] p-6 lg:p-8 text-left shadow-sm space-y-6 transition-all duration-300 hover:shadow-md hover:border-[#242428]">
             <div className="flex justify-between items-center border-b border-gray-100 pb-3">
               <div>
                 <span className="text-[9px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Visual Assets</span>
