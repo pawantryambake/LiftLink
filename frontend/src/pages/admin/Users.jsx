@@ -21,23 +21,32 @@ import {
 export const UsersManagement = () => {
   const location = useLocation();
 
-  // Real Data State
-  const [usersList, setUsersList] = useState([]);
+  // Initial Default Users Data (Fallback for Preview/Empty DB)
+  const defaultUsers = [
+    { id: '1', name: 'Alex Johnson', email: 'alex.j@gmail.com', phone: '+1 (555) 234-5678', membership: 'Premium', partner: 'Siddharth V.', status: 'Active', regDate: '2026-02-14', avatar: 'AJ', fitnessGoal: 'Hypertrophy & Strength', preferredGym: 'Gold\'s Venice', workoutHistory: '16 workouts logged this month' },
+    { id: '2', name: 'Sophia Martinez', email: 'sophia.m@outlook.com', phone: '+1 (555) 876-5432', membership: 'Basic', partner: 'Elena R.', status: 'Active', regDate: '2026-03-01', avatar: 'SM', fitnessGoal: 'Fat Loss & Endurance', preferredGym: 'Iron Forge Club', workoutHistory: '12 workouts logged this month' },
+    { id: '3', name: 'David Kim', email: 'dkim99@yahoo.com', phone: '+1 (555) 345-6789', membership: 'Free', partner: 'None', status: 'Suspended', regDate: '2026-01-20', avatar: 'DK', fitnessGoal: 'General Fitness', preferredGym: 'Peak Performance Miami', workoutHistory: '2 workouts logged this month' },
+    { id: '4', name: 'Emma Watson', email: 'emma.w@fitlife.org', phone: '+1 (555) 987-6543', membership: 'Premium', partner: 'Marcus A.', status: 'Active', regDate: '2026-04-10', avatar: 'EW', fitnessGoal: 'Powerlifting & PRs', preferredGym: 'Iron Forge Club', workoutHistory: '22 workouts logged this month' },
+    { id: '5', name: 'Lucas Rossi', email: 'lucas.rossi@fit.it', phone: '+39 06 778899', membership: 'Basic', partner: 'None', status: 'Active', regDate: '2026-05-18', avatar: 'LR', fitnessGoal: 'Mobility & Conditioning', preferredGym: 'Iron Core Fitness', workoutHistory: '8 workouts logged this month' },
+  ];
+
+  // Data State
+  const [usersList, setUsersList] = useState(defaultUsers);
   const [loading, setLoading] = useState(true);
 
   const fetchUsers = async () => {
     setLoading(true);
     try {
       const res = await adminService.getUsers({ role: 'user' });
-      if (res.success && res.data) {
+      if (res.success && res.data && res.data.length > 0) {
         const formatted = res.data.map((u) => ({
           id: u._id,
           name: u.name,
           email: u.email,
           phone: u.phone || 'N/A',
-          membership: 'Basic',
-          partner: 'None',
-          status: u.isActive ? 'Active' : 'Suspended',
+          membership: u.membershipTier || 'Basic',
+          partner: u.partner?.name || 'None',
+          status: u.isActive !== false ? 'Active' : 'Suspended',
           regDate: u.createdAt ? new Date(u.createdAt).toISOString().split('T')[0] : '2026-01-01',
           avatar: u.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2),
           fitnessGoal: u.fitnessGoals?.join(', ') || 'Fitness & Health',
@@ -47,7 +56,7 @@ export const UsersManagement = () => {
         setUsersList(formatted);
       }
     } catch (err) {
-      console.error('Failed to fetch users', err);
+      console.error('Failed to fetch users, utilizing demo register:', err);
     } finally {
       setLoading(false);
     }
@@ -402,13 +411,15 @@ export const UsersManagement = () => {
                       />
                     </Table.Cell>
                     {/* Info (Avatar + Name) */}
-                    <Table.Cell className="flex items-center space-x-3.5">
-                      <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[8px]">
-                        {user.avatar}
-                      </div>
-                      <div>
-                        <p className="font-bold text-lift-dark">{user.name}</p>
-                        <p className="text-xs text-gray-400 font-light mt-0.5">{user.email}</p>
+                    <Table.Cell>
+                      <div className="flex items-center space-x-3.5">
+                        <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[8px]">
+                          {user.avatar}
+                        </div>
+                        <div>
+                          <p className="font-bold text-lift-dark">{user.name}</p>
+                          <p className="text-xs text-gray-400 font-light mt-0.5">{user.email}</p>
+                        </div>
                       </div>
                     </Table.Cell>
                     {/* Phone */}

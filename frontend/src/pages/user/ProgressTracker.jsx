@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import userService from '../../services/userService';
 import { 
   Sparkles, 
   Plus, 
@@ -34,9 +35,63 @@ export const ProgressTracker = () => {
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
 
+  // Dynamic progress photos state & upload state
+  const [progressPhotos, setProgressPhotos] = useState([]);
+  const [isLoadingPhotos, setIsLoadingPhotos] = useState(true);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef(null);
+
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  const fetchProgressPhotos = async () => {
+    setIsLoadingPhotos(true);
+    try {
+      const res = await userService.getProgressPhotos();
+      if (res && res.success && Array.isArray(res.data)) {
+        setProgressPhotos(res.data.map(p => ({
+          id: p._id,
+          month: p.month,
+          img: p.img,
+        })));
+      }
+    } catch (err) {
+      console.error('Failed to fetch progress photos:', err);
+    } finally {
+      setIsLoadingPhotos(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchProgressPhotos();
+  }, []);
+
+  const handleUploadSubmit = async () => {
+    if (!selectedFile) {
+      showToast('Please select a photo to upload.');
+      return;
+    }
+
+    setIsUploading(true);
+    try {
+      const res = await userService.uploadProgressPhoto(selectedFile);
+      if (res && res.success && res.data) {
+        showToast('Progress photo uploaded & saved to history!');
+        setIsUploadModalOpen(false);
+        setSelectedFile(null);
+        fetchProgressPhotos();
+      } else {
+        showToast(res.message || 'Failed to upload photo.');
+      }
+    } catch (err) {
+      console.error('Photo upload error:', err);
+      showToast('Failed to upload photo.');
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   // Mock data for Recharts 6-month Weight progress
@@ -58,14 +113,6 @@ export const ProgressTracker = () => {
     { day: 'Fri', calories: 480, minutes: 50 },
     { day: 'Sat', calories: 350, minutes: 40 },
     { day: 'Sun', calories: 280, minutes: 60 }
-  ];
-
-  // Gallery Photos
-  const progressPhotos = [
-    { id: 1, month: 'June 2026', img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=400&q=80' },
-    { id: 2, month: 'May 2026', img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=400&q=80' },
-    { id: 3, month: 'April 2026', img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=400&q=80' },
-    { id: 4, month: 'March 2026', img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=400&q=80' }
   ];
 
   const handleExportCSV = () => {
@@ -95,7 +142,7 @@ export const ProgressTracker = () => {
       {/* HEADER SECTION */}
       <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="text-left">
-          <h2 className="text-5xl font-black tracking-tight uppercase font-heading text-[#242428] leading-none">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight uppercase font-heading text-[#242428] leading-none">
             Progress Tracker
           </h2>
           <p className="text-xs text-gray-500 font-medium tracking-wide mt-1">
@@ -132,7 +179,7 @@ export const ProgressTracker = () => {
       </div>
 
       {/* SUMMARY OVERVIEW ROW */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8 text-left">
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 mb-8 text-left">
         {[
           { title: "Current Weight", val: "76.0 kg", sub: "Goal: 74.0 kg", trend: -1.1, unit: 'kg' },
           { title: "Weight Lost", val: "6.5 kg", sub: "Since Feb 2026", trend: -6.5, unit: 'kg' },
@@ -427,27 +474,33 @@ export const ProgressTracker = () => {
           <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-5 shadow-sm space-y-3.5">
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono block">Progress Photo History</span>
             
-            <div className="grid grid-cols-2 gap-2.5">
-              {progressPhotos.map((photo) => (
-                <div 
-                  key={photo.id} 
-                  onClick={() => setSelectedPhoto(photo)}
-                  className="relative group overflow-hidden rounded-[12px] aspect-square border border-[#E5E5E5] cursor-pointer shadow-xs"
-                >
-                  <img 
-                    src={photo.img} 
-                    alt={photo.month} 
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" 
-                  />
-                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <Maximize2 className="h-5 w-5 text-white" />
+            {isLoadingPhotos ? (
+              <div className="text-center py-6 text-xs text-gray-400 font-mono">Loading progress photos...</div>
+            ) : progressPhotos.length === 0 ? (
+              <div className="text-center py-6 text-xs text-gray-400 font-mono">No progress photos uploaded yet.</div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
+                {progressPhotos.map((photo) => (
+                  <div 
+                    key={photo.id || photo.img} 
+                    onClick={() => setSelectedPhoto(photo)}
+                    className="relative group overflow-hidden rounded-[12px] aspect-square border border-[#E5E5E5] cursor-pointer shadow-xs"
+                  >
+                    <img 
+                      src={photo.img} 
+                      alt={photo.month} 
+                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300" 
+                    />
+                    <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <Maximize2 className="h-5 w-5 text-white" />
+                    </div>
+                    <div className="absolute bottom-2 left-2 bg-black/60 text-white px-2 py-0.5 rounded text-[8px] font-mono">
+                      {photo.month}
+                    </div>
                   </div>
-                  <div className="absolute bottom-2 left-2 bg-black/60 text-white px-2 py-0.5 rounded text-[8px] font-mono">
-                    {photo.month}
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
         </div>
@@ -542,27 +595,45 @@ export const ProgressTracker = () => {
                 <h3 className="text-xl font-black font-heading uppercase text-[#242428] leading-none">Upload Progress Photo</h3>
               </div>
               <button 
-                onClick={() => setIsUploadModalOpen(false)}
+                onClick={() => {
+                  setIsUploadModalOpen(false);
+                  setSelectedFile(null);
+                }}
                 className="p-1.5 rounded-[6px] border border-[#E5E5E5] hover:border-black text-gray-500 hover:text-black transition-colors cursor-pointer"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
             </div>
 
-            <div className="border-2 border-dashed border-[#E5E5E5] rounded-[12px] p-8 text-center space-y-2 cursor-pointer hover:border-black transition-colors">
+            <input 
+              type="file" 
+              ref={fileInputRef}
+              accept="image/*"
+              onChange={(e) => {
+                if (e.target.files && e.target.files[0]) {
+                  setSelectedFile(e.target.files[0]);
+                }
+              }}
+              className="hidden"
+            />
+
+            <div 
+              onClick={() => fileInputRef.current?.click()}
+              className="border-2 border-dashed border-[#E5E5E5] rounded-[12px] p-8 text-center space-y-2 cursor-pointer hover:border-black transition-colors"
+            >
               <Camera className="h-8 w-8 mx-auto text-gray-400" />
-              <div className="text-xs font-bold text-[#242428]">Click or drag photo here to upload</div>
+              <div className="text-xs font-bold text-[#242428]">
+                {selectedFile ? selectedFile.name : 'Click or drag photo here to upload'}
+              </div>
               <div className="text-[10px] text-gray-400">Supports JPG, PNG (Max 10MB)</div>
             </div>
 
             <button
-              onClick={() => {
-                setIsUploadModalOpen(false);
-                showToast("Progress photo uploaded & saved to history!");
-              }}
-              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] uppercase font-bold tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer"
+              disabled={isUploading}
+              onClick={handleUploadSubmit}
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] uppercase font-bold tracking-widest h-10 rounded-[12px] transition-colors cursor-pointer disabled:opacity-50"
             >
-              Upload Photo
+              {isUploading ? 'Uploading...' : 'Upload Photo'}
             </button>
           </div>
         </div>

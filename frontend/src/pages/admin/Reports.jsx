@@ -19,8 +19,10 @@ import {
   X,
 } from 'lucide-react';
 
+import adminService from '../../services/adminService';
+
 export const ReportsManagement = () => {
-  // Mock Data Initialization
+  // Mock & Real Data State Initialization
   const [reportsList, setReportsList] = useState([
     { id: 'REP-102', reportedUser: 'Liam Gallagher', reportedBy: 'Noel Gallagher', category: 'Harassment', priority: 'High', date: '2026-07-31', status: 'Pending', reason: 'Abusive language and personal threats in trainer chat channel.', evidence: 'Chat Log snippet: "Liam: Noel you are garbage... Noel: reported"', reporterEmail: 'noel@oasis.com', reportedEmail: 'liam@oasis.com', userType: 'User', notes: '' },
     { id: 'REP-098', reportedUser: 'Iron Forge Club', reportedBy: 'Inspector Lee', category: 'Fake Gym', priority: 'Critical', date: '2026-07-30', status: 'Investigating', reason: 'Using fake location credentials and duplicate business licenses.', evidence: 'Document check: Uploaded business license BL-992384-IT matches Marcus Aurelius registration.', reporterEmail: 'lee@verification.gov', reportedEmail: 'marcus@ironcore.it', userType: 'Gym', notes: 'Need to cross-reference with Gym Owner register.' },
@@ -28,6 +30,35 @@ export const ReportsManagement = () => {
     { id: 'REP-088', reportedUser: 'Sarah Connor', reportedBy: 'Cyberdyne T-800', category: 'Fake Account', priority: 'Medium', date: '2026-07-27', status: 'Resolved', reason: 'Profile uses name and details of existing users, duplicate registration.', evidence: 'Verification check: IP address matches user Sarah Connor session from 2 hours ago.', reporterEmail: 't800@skynet.com', reportedEmail: 's.connor@cyberdyne.com', userType: 'User', notes: 'Account verified. Suspended duplicate profile.' },
     { id: 'REP-074', reportedUser: 'Dwayne Johnson', reportedBy: 'Mark Wahlberg', category: 'Inappropriate Content', priority: 'Medium', date: '2026-07-25', status: 'Pending', reason: 'Inappropriate commercial advertisement posted inside gym activity wall.', evidence: 'Upload: Dwayne_f7.jpg - promotional supplement banner with link.', reporterEmail: 'mark@f45.com', reportedEmail: 'dwayne@ironparadise.com', userType: 'Trainer', notes: '' },
   ]);
+
+  useEffect(() => {
+    const fetchReports = async () => {
+      try {
+        const res = await adminService.getReports();
+        if (res.success && res.data && res.data.length > 0) {
+          const formatted = res.data.map(r => ({
+            id: r._id ? `REP-${r._id.slice(-3).toUpperCase()}` : r.id,
+            reportedUser: r.targetName || r.reportedUser || 'System Account',
+            reportedBy: r.reporterName || r.reportedBy || 'Platform Auditor',
+            category: r.category || 'Compliance',
+            priority: r.priority || 'Medium',
+            date: r.createdAt ? new Date(r.createdAt).toISOString().split('T')[0] : '2026-07-31',
+            status: r.status || 'Pending',
+            reason: r.reason || 'Flagged for administrator review.',
+            evidence: r.evidence || 'Recorded in system audit log.',
+            reporterEmail: r.reporterEmail || 'reporter@liftlink.com',
+            reportedEmail: r.reportedEmail || 'user@liftlink.com',
+            userType: r.userType || 'User',
+            notes: r.adminNotes || ''
+          }));
+          setReportsList(formatted);
+        }
+      } catch (err) {
+        console.error('Failed to load reports API, using demo register:', err);
+      }
+    };
+    fetchReports();
+  }, []);
 
   // UI Filter & Sort States
   const [searchQuery, setSearchQuery] = useState('');

@@ -7,14 +7,16 @@ const express = require('express');
 const router = express.Router();
 const { protect } = require('../middleware/authMiddleware');
 const { requireRole } = require('../middleware/roleMiddleware');
+const upload = require('../middleware/uploadMiddleware');
 
 // Auth controllers
-const { register, login, getMe, logout } = require('../controllers/user/authController');
+const { register, login, getMe, logout, forgotPassword, resetPassword } = require('../controllers/user/authController');
 
 // Profile controllers
 const {
   getProfile,
   updateProfile,
+  uploadProfilePhoto,
   completeOnboarding,
   getWorkouts,
   saveWorkout,
@@ -22,6 +24,8 @@ const {
   getMemberships,
   getNotifications,
   markAllRead,
+  getProgressPhotos,
+  uploadProgressPhoto,
 } = require('../controllers/user/profileController');
 
 // ─── AUTH ROUTES ────────────────────────────────────────────────
@@ -29,10 +33,15 @@ router.post('/auth/register', register);
 router.post('/auth/login', login);
 router.get('/auth/me', protect, getMe);
 router.post('/auth/logout', protect, logout);
+router.post('/auth/forgot-password', forgotPassword);
+router.post('/auth/reset-password', resetPassword);
 
 // ─── USER PROFILE ROUTES ────────────────────────────────────────
 router.get('/user/profile', protect, requireRole('user', 'gymOwner', 'admin'), getProfile);
 router.put('/user/profile', protect, requireRole('user', 'gymOwner', 'admin'), updateProfile);
+router.post('/user/profile/photo', protect, requireRole('user', 'gymOwner', 'admin'), upload.single('photo'), uploadProfilePhoto);
+router.get('/user/progress-photos', protect, requireRole('user'), getProgressPhotos);
+router.post('/user/progress-photos', protect, requireRole('user'), upload.single('photo'), uploadProgressPhoto);
 router.post('/user/onboarding', protect, requireRole('user'), completeOnboarding);
 
 // ─── WORKOUT ROUTES ─────────────────────────────────────────────

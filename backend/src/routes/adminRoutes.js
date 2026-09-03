@@ -34,10 +34,10 @@ router.post('/users', ...adminOnly, createUser);
 router.put('/users/:id/status', ...adminOnly, updateUserStatus);
 router.delete('/users/:id', ...adminOnly, deleteUser);
 
-// ─── GYM OWNERS ─────────────────────────────────────────────────
 router.get('/gym-owners', ...adminOnly, getGymOwners);
 router.post('/gym-owners', ...adminOnly, createGymOwner);
 router.put('/gym-owners/:id/status', ...adminOnly, updateGymOwnerStatus);
+router.put('/gym-owners/:id', ...adminOnly, updateGymOwnerStatus);
 
 // ─── GYMS ───────────────────────────────────────────────────────
 router.get('/gyms', ...adminOnly, getGyms);

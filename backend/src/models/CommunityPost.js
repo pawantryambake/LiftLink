@@ -1,6 +1,6 @@
 /**
  * @file CommunityPost.js
- * @description Community Post Mongoose Schema.
+ * @description Community Post Mongoose Schema supporting photo posts.
  */
 
 const mongoose = require('mongoose');
@@ -16,8 +16,9 @@ const commentSchema = new mongoose.Schema(
 const communityPostSchema = new mongoose.Schema(
   {
     author: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    content: { type: String, required: true, trim: true },
+    content: { type: String, default: '', trim: true },
     img: { type: String, default: '' },
+    imageUrl: { type: String, default: '' },
     partner: { type: String, default: '' },
     workoutDetails: {
       gym: { type: String, default: '' },

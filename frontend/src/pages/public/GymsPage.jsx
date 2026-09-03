@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import api from '../../services/api';
 import {
   Search,
   Star,
@@ -259,18 +260,49 @@ function GymCard({ gym }) {
 }
 
 export default function GymsPage() {
+  const [gymsData, setGymsData] = useState(GYMS);
   const [search, setSearch] = useState('');
   const [priceFilter, setPriceFilter] = useState('all');
   const [ratingFilter, setRatingFilter] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
 
-  const filtered = GYMS.filter((g) => {
+  useEffect(() => {
+    async function loadGyms() {
+      try {
+        const res = await api.get('/gyms');
+        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+          const apiGyms = res.data.map((g) => ({
+            id: g._id,
+            name: g.name,
+            location: `${g.address || ''}, ${g.city || ''}`.replace(/^,\s*/, ''),
+            rating: g.rating || 4.8,
+            reviews: g.totalReviews || 120,
+            price: g.price || '₹2,000/mo',
+            category: 'standard',
+            image: g.img || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80',
+            facilities: g.amenities && g.amenities.length > 0 ? g.amenities : ['Free Weights', 'Cardio Zone', 'Showers', 'Parking'],
+            hours: g.openTime || 'Open 24/7',
+            members: `${g.totalMembers || 150}+`,
+            badge: g.isVerified ? 'Verified' : 'Active Gym',
+            badgeColor: 'bg-[#111] text-white',
+            verified: g.isVerified || true,
+          }));
+          setGymsData(apiGyms);
+        }
+      } catch (err) {
+        console.error('Failed to load gyms from backend API:', err);
+      }
+    }
+    loadGyms();
+  }, []);
+
+  const filtered = gymsData.filter((g) => {
     const q = search.toLowerCase();
     const matchesSearch =
       !q ||
       g.name.toLowerCase().includes(q) ||
       g.location.toLowerCase().includes(q) ||
-      g.facilities.some((f) => f.toLowerCase().includes(q));
+      (g.facilities && g.facilities.some((f) => f.toLowerCase().includes(q)));
 
     const matchesPrice = priceFilter === 'all' || g.category === priceFilter;
     const minRating = ratingFilter === 'all' ? 0 : parseFloat(ratingFilter);
@@ -283,13 +315,13 @@ export default function GymsPage() {
     <div className="bg-[#F9F9F9] min-h-screen text-[#111] font-sans">
 
       {/* ── HERO ── */}
-      <section className="bg-white border-b border-[#DADADA] py-16 md:py-20">
-        <div className="max-w-5xl mx-auto px-6 text-center">
+      <section className="bg-white border-b border-[#DADADA] py-12 md:py-20">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#FC4C02] bg-[#FC4C02]/8 border border-[#FC4C02]/25 px-3 py-1 rounded-[6px] mb-5">
             <Shield className="h-3 w-3" /> Verified Gym Network
           </span>
           <h1
-            className="text-5xl md:text-7xl font-black uppercase tracking-tight leading-[0.95] text-[#111] mb-5"
+            className="text-4xl sm:text-5xl md:text-7xl font-black uppercase tracking-tight leading-[0.95] text-[#111] mb-5"
             style={{ fontFamily: "'Bebas Neue', sans-serif" }}
           >
             Discover Gyms<br />
@@ -325,7 +357,7 @@ export default function GymsPage() {
       {/* ── FILTER PANEL ── */}
       {showFilters && (
         <div className="bg-white border-b border-[#DADADA]">
-          <div className="max-w-7xl mx-auto px-6 py-5 flex flex-wrap gap-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap gap-6">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">Price Range</p>
               <div className="flex flex-wrap gap-2">
@@ -360,8 +392,8 @@ export default function GymsPage() {
 
       {/* ── STATS BAR ── */}
       <div className="bg-white border-b border-[#DADADA]">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-8 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center gap-4 sm:gap-8 flex-wrap text-[11px] font-bold uppercase tracking-wider text-gray-500">
             <span><strong className="text-[#FC4C02] text-base font-black font-sans mr-1">450+</strong> Partner Gyms</span>
             <span><strong className="text-[#111] text-base font-black font-sans mr-1">28</strong> Cities</span>
             <span><strong className="text-[#111] text-base font-black font-sans mr-1">100%</strong> Verified</span>
@@ -374,7 +406,7 @@ export default function GymsPage() {
       </div>
 
       {/* ── GRID ── */}
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         {filtered.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {filtered.map((gym) => (

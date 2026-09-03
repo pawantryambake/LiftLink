@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import Logo from '../../components/common/Logo';
 
 export function LandingPage() {
   const [scrolled, setScrolled] = useState(false);
@@ -274,8 +275,114 @@ export function LandingPage() {
         }
 
         @media (max-width: 768px) {
+          /* Header Nav */
+          .hero-nav-container {
+            padding: 14px 20px !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            z-index: 100 !important;
+          }
+
+          /* Section 1 Hero Main Container */
+          .hero-section-container {
+            height: auto !important;
+            min-height: auto !important;
+            padding-top: 76px !important;
+            padding-bottom: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: flex-start !important;
+            align-items: center !important;
+            position: relative !important;
+            overflow: hidden !important;
+            background: #E8E8E6 !important;
+          }
+
+          /* Background Ghost Text "TRAIN TOGETHER" */
+          .hero-ghost-text {
+            position: absolute !important;
+            top: 70px !important;
+            left: 50% !important;
+            width: 100% !important;
+            transform: translateX(-50%) !important;
+            text-align: center !important;
+            z-index: 1 !important;
+            pointer-events: none !important;
+          }
+          .hero-ghost-text > div {
+            font-size: clamp(48px, 15vw, 76px) !important;
+            white-space: nowrap !important;
+            letter-spacing: -0.01em !important;
+            line-height: 0.88 !important;
+            text-align: center !important;
+          }
+
+          /* Content Card - Positioned in its own dedicated clear area with ZERO athlete collision */
+          .hero-content-box {
+            position: relative !important;
+            top: 0 !important;
+            right: 0 !important;
+            left: 0 !important;
+            bottom: 0 !important;
+            transform: none !important;
+            z-index: 10 !important;
+            width: calc(100% - 32px) !important;
+            max-width: 380px !important;
+            margin: 12px auto 0 auto !important;
+            background: rgba(255, 255, 255, 0.94) !important;
+            backdrop-filter: blur(12px) !important;
+            padding: 22px 20px !important;
+            border-radius: 16px !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.08) !important;
+            box-sizing: border-box !important;
+          }
+
+          /* Athlete Image - Positioned below the content card in its own dedicated area with ZERO overlap */
+          .hero-athlete-box {
+            position: relative !important;
+            bottom: 0 !important;
+            left: 0 !important;
+            top: 0 !important;
+            right: 0 !important;
+            transform: none !important;
+            z-index: 5 !important;
+            width: 100% !important;
+            max-width: 340px !important;
+            height: 290px !important;
+            margin: 16px auto 0 auto !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: flex-end !important;
+            pointer-events: none !important;
+          }
+          .hero-athlete-box img {
+            height: 100% !important;
+            width: auto !important;
+            max-width: 100% !important;
+            object-fit: contain !important;
+            object-position: bottom center !important;
+          }
+
+          /* Section 2 */
+          .section-2-canvas {
+            padding: 48px 20px 40px 20px !important;
+            min-height: auto !important;
+          }
+          .section-2-wrapper {
+            display: flex !important;
+            flex-direction: column !important;
+            min-height: auto !important;
+          }
           .section-2-headline {
-            font-size: 48px !important;
+            position: relative !important;
+            top: 0 !important;
+            left: 0 !important;
+            font-size: clamp(36px, 9vw, 56px) !important;
+            max-width: 100% !important;
+            margin-bottom: 16px !important;
           }
           .section-2-frame {
             position: relative !important;
@@ -283,24 +390,90 @@ export function LandingPage() {
             left: 0 !important;
             width: 100% !important;
             height: auto !important;
-            margin-top: 20px !important;
-            padding: 24px !important;
+            margin-top: 0 !important;
+            padding: 20px !important;
+          }
+          .section-2-copy-box {
+            position: relative !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
           }
           .section-2-athlete-container {
             position: relative !important;
+            bottom: 0 !important;
+            right: 0 !important;
             width: 100% !important;
-            height: 300px !important;
-            margin-top: 20px !important;
+            height: 240px !important;
+            margin-top: 16px !important;
+          }
+
+          /* Section 3 */
+          .collective-section-container {
+            padding: 48px 20px 40px 20px !important;
           }
           .editorial-gallery-container {
-            flex-direction: column;
+            flex-direction: column !important;
+            margin-top: 24px !important;
           }
           .editorial-gallery-card {
-            flex: none;
-            width: 100%;
+            flex: none !important;
+            width: 100% !important;
           }
           .editorial-gallery-img {
-            height: 260px;
+            height: 240px !important;
+          }
+
+          /* Section 4 */
+          .editorial-gallery-section {
+            padding: 48px 0 100px 0 !important;
+            min-height: auto !important;
+          }
+          @media (max-width: 1024px) {
+            .section-4-grid {
+              grid-template-columns: repeat(2, 1fr) !important;
+              gap: 28px !important;
+            }
+          }
+          @media (max-width: 768px) {
+            .section-4-grid {
+              grid-template-columns: 1fr !important;
+              gap: 24px !important;
+              padding: 0 20px !important;
+            }
+            .section-4-card {
+              margin-top: 0 !important;
+            }
+          }
+
+          /* Section 5 */
+          .community-fullscreen-section {
+            height: auto !important;
+            min-height: 100vh !important;
+            padding: 32px 20px 40px 20px !important;
+            gap: 40px !important;
+          }
+          .section-5-header {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 16px !important;
+          }
+          .section-5-cta-group {
+            width: 100% !important;
+            justify-content: flex-start !important;
+          }
+
+          /* Section 6 */
+          .brand-manifesto-section {
+            height: auto !important;
+            min-height: 100vh !important;
+            padding: 48px 20px 36px 20px !important;
+            gap: 36px !important;
+          }
+          .manifesto-nav-footer {
+            flex-direction: column !important;
+            gap: 16px !important;
+            text-align: center !important;
           }
           .nav-links-desktop {
             display: none !important;
@@ -309,7 +482,7 @@ export function LandingPage() {
       `}</style>
 
       {/* ── NAVBAR ─────────────────────────────── */}
-      <nav style={{
+      <nav className="hero-nav-container" style={{
         position: 'absolute',
         top: 0, left: 0, right: 0,
         zIndex: 100,
@@ -320,58 +493,8 @@ export function LandingPage() {
         background: 'transparent',
       }}>
         {/* Premium Editorial Brand Logo */}
-        <Link to="/" style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          textDecoration: 'none',
-        }}>
-          {/* Emblem Icon */}
-          <div style={{
-            width: 32,
-            height: 32,
-            background: '#111',
-            borderRadius: 6,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-          }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-              <path d="M4 12H20" stroke="#FC4C02" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M7 6V18" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M17 6V18" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="12" cy="12" r="2.5" fill="#FC4C02" />
-            </svg>
-          </div>
-
-          {/* Typography */}
-          <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-              <span style={{
-                fontFamily: "'Bebas Neue', sans-serif",
-                fontSize: 20,
-                letterSpacing: '0.15em',
-                lineHeight: 0.9,
-                color: '#111',
-              }}>LIFT</span>
-              <span style={{
-                fontFamily: "'Bebas Neue', sans-serif",
-                fontSize: 20,
-                letterSpacing: '0.15em',
-                lineHeight: 0.9,
-                color: '#FC4C02',
-              }}>LINK</span>
-            </div>
-            <span style={{
-              fontSize: 7,
-              fontWeight: 800,
-              letterSpacing: '0.38em',
-              textTransform: 'uppercase',
-              color: '#888',
-              marginTop: 3,
-            }}>PRO ATHLETICS</span>
-          </div>
+        <Link to="/" style={{ textDecoration: 'none' }}>
+          <Logo size="md" />
         </Link>
 
         {/* Nav links */}
@@ -388,7 +511,7 @@ export function LandingPage() {
       </nav>
 
       {/* ── SECTION 1: HERO (UNTOUCHED & EXACT) ────────────────── */}
-      <section style={{
+      <section className="hero-section-container" style={{
         position: 'relative',
         width: '100%',
         height: '100vh',
@@ -398,7 +521,7 @@ export function LandingPage() {
       }}>
 
         {/* LAYER 1 — Ghost headline text */}
-        <div style={{
+        <div className="hero-ghost-text" style={{
           position: 'absolute',
           top: '54%',
           left: '34%',
@@ -429,7 +552,7 @@ export function LandingPage() {
         </div>
 
         {/* LAYER 2 — Athlete (transparent PNG, positioned left) */}
-        <div style={{
+        <div className="hero-athlete-box" style={{
           position: 'absolute',
           bottom: 0,
           left: -80,
@@ -455,6 +578,7 @@ export function LandingPage() {
 
         {/* RIGHT CONTENT */}
         <div
+          className="hero-content-box"
           style={{
             position: "absolute",
             right: "1.5%",
@@ -562,7 +686,7 @@ export function LandingPage() {
           </h2>
 
           {/* 3. Editorial Description Copy & CTA Link (zIndex 10 - Lower position inside orange box) */}
-          <div style={{
+          <div className="section-2-copy-box" style={{
             position: 'absolute',
             top: 260,
             left: 340,
@@ -845,8 +969,8 @@ export function LandingPage() {
           </p>
         </div>
 
-        {/* STABLE 3-CARD STAIRCASE SHOWCASE WITH CONNECTING JOURNEY LINE */}
-        <div style={{
+        {/* 3-CARD FEATURE SHOWCASE */}
+        <div className="section-4-grid" style={{
           position: 'relative',
           width: '100%',
           maxWidth: 1320,
@@ -856,27 +980,24 @@ export function LandingPage() {
           display: 'grid',
           gridTemplateColumns: 'repeat(3, 1fr)',
           gap: 36,
-          alignItems: 'start',
+          alignItems: 'stretch',
         }}>
 
-
-
-          {gallerySlides.map((slide, idx) => {
-            // Tight staircase vertical offsets: Card 1 = 0px, Card 2 = 40px, Card 3 = 80px
-            const stairMarginTop = idx * 40;
-
+          {gallerySlides.map((slide) => {
             return (
               <div
                 key={slide.id}
+                className="section-4-card"
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 20,
-                  marginTop: stairMarginTop,
+                  height: '100%',
+                  marginTop: 0,
                   transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
                 }}
               >
-                {/* Staircase Card Image Box */}
+                {/* Feature Card Image Box */}
                 <div style={{
                   position: 'relative',
                   width: '100%',
@@ -885,6 +1006,7 @@ export function LandingPage() {
                   borderRadius: 14,
                   background: '#111111',
                   boxShadow: '0 16px 36px -12px rgba(0, 0, 0, 0.10)',
+                  flexShrink: 0,
                 }}>
                   <img
                     src={slide.image}
@@ -898,44 +1020,44 @@ export function LandingPage() {
                       transition: 'transform 0.5s ease',
                     }}
                   />
-
-
-
-
                 </div>
 
                 {/* Card Editorial Info */}
                 <div style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 10,
+                  justifyContent: 'space-between',
+                  flex: 1,
+                  gap: 16,
                   padding: '0 4px',
                 }}>
-                  <h3 style={{
-                    fontFamily: "'Bebas Neue', sans-serif",
-                    fontSize: 32,
-                    letterSpacing: '0.04em',
-                    color: '#111111',
-                    lineHeight: 0.95,
-                    textTransform: 'uppercase',
-                    margin: 0,
-                  }}>
-                    {slide.title}
-                  </h3>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <h3 style={{
+                      fontFamily: "'Bebas Neue', sans-serif",
+                      fontSize: 32,
+                      letterSpacing: '0.04em',
+                      color: '#111111',
+                      lineHeight: 0.95,
+                      textTransform: 'uppercase',
+                      margin: 0,
+                    }}>
+                      {slide.title}
+                    </h3>
 
-                  <p style={{
-                    fontFamily: "'Inter', sans-serif",
-                    fontSize: 14,
-                    fontWeight: 300,
-                    lineHeight: 1.65,
-                    color: '#555555',
-                    margin: 0,
-                    maxWidth: 360,
-                  }}>
-                    {slide.description}
-                  </p>
+                    <p style={{
+                      fontFamily: "'Inter', sans-serif",
+                      fontSize: 14,
+                      fontWeight: 300,
+                      lineHeight: 1.65,
+                      color: '#555555',
+                      margin: 0,
+                      maxWidth: 360,
+                    }}>
+                      {slide.description}
+                    </p>
+                  </div>
 
-                  <Link to={slide.link} className="read-more-link" style={{ marginTop: 6 }}>
+                  <Link to={slide.link} className="read-more-link" style={{ marginTop: 6, width: 'fit-content' }}>
                     <span>{slide.cta} →</span>
                   </Link>
                 </div>
@@ -999,7 +1121,7 @@ export function LandingPage() {
         }} />
 
         {/* TOP BAR / METADATA HEADER */}
-        <div style={{
+        <div className="section-5-header" style={{
           position: 'relative',
           zIndex: 10,
           width: '100%',
@@ -1020,7 +1142,7 @@ export function LandingPage() {
             LiftLink Community
           </span>
 
-          <div style={{
+          <div className="section-5-cta-group" style={{
             display: 'flex',
             alignItems: 'center',
             gap: 12,
@@ -1185,7 +1307,7 @@ export function LandingPage() {
         </div>
 
         {/* BOTTOM: MINIMALIST CORNER DETAILS & CENTER NAVIGATION */}
-        <div style={{
+        <div className="manifesto-nav-footer" style={{
           width: '100%',
           maxWidth: 1360,
           margin: '0 auto',

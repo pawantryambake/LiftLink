@@ -31,6 +31,7 @@ const LoginPage = lazy(() => import('../pages/public/LoginPage'));
 const ChooseExperience = lazy(() => import('../pages/public/ChooseExperience'));
 const SignupPage = lazy(() => import('../pages/public/SignupPage'));
 const ForgotPasswordPage = lazy(() => import('../pages/public/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('../pages/public/ResetPasswordPage'));
 const UnauthorizedPage = lazy(() => import('../pages/public/UnauthorizedPage'));
 const NotFoundPage = lazy(() => import('../pages/public/NotFoundPage'));
 
@@ -70,6 +71,7 @@ import OwnerSettings from '../pages/gym-owner/GymOwnerSettings';
 import OwnerProfile from '../pages/gym-owner/GymOwnerProfile';
 import OwnerProducts from '../pages/gym-owner/Products';
 import GymOwnerLogin from '../pages/gym-owner/GymOwnerLogin';
+import GymOwnerRegister from '../pages/gym-owner/GymOwnerRegister';
 
 // Admin Pages
 import AdminLogin from '../pages/admin/Login';
@@ -106,8 +108,10 @@ export const AppRoutes = () => {
         <Route path="/signup" element={<Navigate to="/choose-experience" replace />} />
         <Route path="/choose-experience" element={<ChooseExperience />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/owner/login" element={<GymOwnerLogin />} />
+        <Route path="/owner/register" element={<GymOwnerRegister />} />
         <Route path="/user/login" element={<UserAuth />} />
 
         {/* User Onboarding route */}

@@ -23,6 +23,9 @@ export const CommunityFeed = () => {
 
   // Post inputs state
   const [newPostText, setNewPostText] = useState('');
+  const [selectedImageFile, setSelectedImageFile] = useState(null);
+  const [selectedImagePreview, setSelectedImagePreview] = useState(null);
+  const [publishingPost, setPublishingPost] = useState(false);
   const [activeCommentPost, setActiveCommentPost] = useState(null);
   const [commentInput, setCommentInput] = useState('');
   const [isEmptyState, setIsEmptyState] = useState(false);
@@ -33,6 +36,28 @@ export const CommunityFeed = () => {
   const showToast = (msg) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  const handleImageSelect = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      showToast('Please select a valid image file (JPEG, PNG, WEBP, GIF).');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Image file size exceeds 5MB limit.');
+      return;
+    }
+
+    setSelectedImageFile(file);
+    setSelectedImagePreview(URL.createObjectURL(file));
+  };
+
+  const handleRemoveImage = () => {
+    setSelectedImageFile(null);
+    setSelectedImagePreview(null);
   };
 
   // Load feed posts from backend
@@ -54,18 +79,9 @@ export const CommunityFeed = () => {
     fetchPosts();
   }, []);
 
-  // Mock stories list
-  const stories = [
-    { name: 'Your Story', img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80', type: 'self' },
-    { name: 'Aryan K.', img: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&w=120&h=120&q=80', type: 'workout' },
-    { name: 'Neha S.', img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80', type: 'transformation' },
-    { name: 'Rohan M.', img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80', type: 'challenge' },
-    { name: 'Ananya S.', img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&h=120&q=80', type: 'gym' }
-  ];
-
   // Mock sidebar elements
   const trendingWorkouts = ['10K Squat Split', 'Push Day A', '5K Cardio Blast', 'Ashtanga Flow'];
-  const popularGyms = ['Alpha Power Fitness', 'Golds Gym Okhla', 'Ozone Gym Station'];
+  const popularGyms = ['Alpha Power Fitness Pune', 'Golds Gym Koregaon Park', 'Ozone Gym Viman Nagar'];
   const followSuggestions = [
     { name: 'Kabir Sen', spec: 'Powerlifter', img: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=120&h=120&q=80' },
     { name: 'Pooja Roy', spec: 'HIIT Coach', img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&h=120&q=80' }
@@ -73,28 +89,41 @@ export const CommunityFeed = () => {
 
   const handlePostSubmit = async (e) => {
     e.preventDefault();
-    if (!newPostText.trim()) return;
+    if (!newPostText.trim() && !selectedImageFile) {
+      showToast('Please enter text or select a photo to share.');
+      return;
+    }
 
+    setPublishingPost(true);
     try {
-      const res = await communityService.createPost({
-        content: newPostText.trim(),
-        img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
-        workoutDetails: {
-          gym: 'Alpha Power Fitness',
-          duration: '45 mins',
-          calories: '320 kcal',
-          activity: 'Custom Workout split'
-        }
+      const formData = new FormData();
+      if (newPostText.trim()) formData.append('content', newPostText.trim());
+      if (selectedImageFile) formData.append('image', selectedImageFile);
+
+      const token = localStorage.getItem('liftlink_token');
+      const res = await fetch('/api/community/posts', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
       });
 
-      if (res.success && res.data) {
-        setFeedPosts(prev => [res.data, ...prev]);
+      const data = await res.json();
+      if (data.success && data.data) {
+        setFeedPosts((prev) => [data.data, ...prev]);
         setNewPostText('');
-        showToast('Workout split shared to community feed!');
+        setSelectedImageFile(null);
+        setSelectedImagePreview(null);
+        showToast('Post published to community feed!');
+      } else {
+        showToast(data.message || 'Error publishing post.');
       }
     } catch (err) {
       console.error('Failed to create post:', err);
       showToast('Error publishing post.');
+    } finally {
+      setPublishingPost(false);
     }
   };
 
@@ -190,18 +219,6 @@ export const CommunityFeed = () => {
         </div>
       </div>
 
-      {/* STORIES ROW */}
-      <div className="flex space-x-4 overflow-x-auto pb-4 mb-8 select-none shrink-0 scrollbar-none text-center">
-        {stories.map((st, idx) => (
-          <div key={idx} onClick={() => showToast(`Viewing ${st.name}'s workout story...`)} className="flex flex-col items-center shrink-0 space-y-1.5 cursor-pointer group">
-            <div className="h-15 w-15 rounded-full p-0.5 border-2 border-[#FF6B35] overflow-hidden bg-white shadow-sm transition-transform group-hover:-translate-y-0.5">
-              <img src={st.img} alt={st.name} className="h-full w-full object-cover rounded-full" />
-            </div>
-            <span className="text-[10px] font-bold text-gray-600 group-hover:text-black leading-none">{st.name}</span>
-          </div>
-        ))}
-      </div>
-
       {isEmptyState ? (
         /* EMPTY STATE SCREEN */
         <div className="bg-white border border-[#E5E5E5] rounded-[12px] p-12 text-center shadow-sm max-w-lg mx-auto space-y-6">
@@ -234,12 +251,18 @@ export const CommunityFeed = () => {
               
               <form onSubmit={handlePostSubmit} className="space-y-4 font-sans">
                 <div className="flex items-start space-x-3">
-                  <div className="h-10 w-10 rounded-full bg-gray-150 overflow-hidden shrink-0 border border-[#E5E5E5]">
-                    <img 
-                      src={currentUser?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80'} 
-                      alt="Self" 
-                      className="h-full w-full object-cover" 
-                    />
+                  <div className="h-10 w-10 rounded-full bg-[#242428] overflow-hidden shrink-0 border border-[#E5E5E5] flex items-center justify-center">
+                    {currentUser?.avatar ? (
+                      <img 
+                        src={currentUser.avatar} 
+                        alt={currentUser?.name || "Self"} 
+                        className="h-full w-full object-cover" 
+                      />
+                    ) : (
+                      <span className="text-white font-black font-heading text-sm">
+                        {(currentUser?.name || 'User').charAt(0).toUpperCase()}
+                      </span>
+                    )}
                   </div>
                   
                   <textarea 
@@ -250,13 +273,39 @@ export const CommunityFeed = () => {
                   />
                 </div>
 
+                {/* Image Preview Box */}
+                {selectedImagePreview && (
+                  <div className="relative rounded-[12px] overflow-hidden border border-[#E5E5E5] bg-gray-50 max-h-60 mb-2">
+                    <img src={selectedImagePreview} alt="Selected upload" className="w-full h-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={handleRemoveImage}
+                      className="absolute top-2 right-2 bg-black/75 hover:bg-black text-white p-1 rounded-full cursor-pointer transition-colors"
+                      title="Remove image"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
+
                 <div className="flex justify-between items-center border-t border-gray-100 pt-3">
                   <div className="flex items-center space-x-2 text-xs font-mono font-bold">
-                    <button type="button" onClick={() => showToast("Image attachment ready.")} className="flex items-center space-x-1 text-gray-500 hover:text-black cursor-pointer px-2 py-1 rounded-[6px] hover:bg-gray-100">
+                    <label 
+                      htmlFor="community-photo-input"
+                      className="flex items-center space-x-1 text-gray-500 hover:text-black cursor-pointer px-2 py-1 rounded-[6px] hover:bg-gray-100 transition-colors"
+                    >
                       <Image className="h-4 w-4 text-[#FF6B35]" />
-                      <span>Photo</span>
-                    </button>
-                    <button type="button" onClick={() => showToast("Attached workout log summary.")} className="flex items-center space-x-1 text-gray-500 hover:text-black cursor-pointer px-2 py-1 rounded-[6px] hover:bg-gray-100">
+                      <span>{selectedImageFile ? 'Change Photo' : 'Photo'}</span>
+                    </label>
+                    <input 
+                      id="community-photo-input" 
+                      type="file" 
+                      accept="image/*" 
+                      onChange={handleImageSelect} 
+                      className="hidden" 
+                    />
+
+                    <button type="button" onClick={() => showToast("Workout details can be included in post caption.")} className="flex items-center space-x-1 text-gray-500 hover:text-black cursor-pointer px-2 py-1 rounded-[6px] hover:bg-gray-100">
                       <Flame className="h-4 w-4 text-[#FF6B35]" />
                       <span>Workout Split</span>
                     </button>
@@ -264,9 +313,14 @@ export const CommunityFeed = () => {
 
                   <button 
                     type="submit"
-                    className="bg-[#242428] hover:bg-black text-white px-5 py-2 rounded-[12px] font-heading text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                    disabled={publishingPost}
+                    className="bg-[#242428] hover:bg-black text-white px-5 py-2 rounded-[12px] font-heading text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50 flex items-center space-x-1.5"
                   >
-                    POST LOG
+                    {publishingPost ? (
+                      <span>PUBLISHING...</span>
+                    ) : (
+                      <span>POST LOG</span>
+                    )}
                   </button>
                 </div>
               </form>
@@ -279,12 +333,16 @@ export const CommunityFeed = () => {
               feedPosts.map((post) => {
                 const postId = post._id || post.id;
                 const authorName = post.author?.name || post.name || 'Community Member';
-                const authorAvatar = post.author?.avatar || post.avatar || 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80';
+                const defaultUserAvatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80';
+                const authorAvatar = (typeof post.author === 'object' && post.author?.avatar?.trim())
+                  ? post.author.avatar
+                  : defaultUserAvatar;
                 const likesCount = Array.isArray(post.likes) ? post.likes.length : (post.likes || 0);
                 const isLiked = Array.isArray(post.likes) 
                   ? post.likes.some(l => l.toString() === (currentUser?.id || currentUser?._id)?.toString())
                   : post.liked;
                 const isAuthor = (post.author?._id || post.author) === (currentUser?.id || currentUser?._id);
+                const postImageUrl = post.imageUrl || post.img;
 
                 return (
                   <div key={postId} className="bg-white border border-[#E5E5E5] rounded-[12px] overflow-hidden shadow-sm text-left">
@@ -316,9 +374,9 @@ export const CommunityFeed = () => {
                     </div>
 
                     {/* Image */}
-                    {post.img && (
-                      <div className="h-72 overflow-hidden bg-gray-100 border-b border-gray-100">
-                        <img src={post.img} alt="Post content" className="w-full h-full object-cover" />
+                    {postImageUrl && (
+                      <div className="max-h-96 overflow-hidden bg-gray-100 border-b border-gray-100 flex items-center justify-center">
+                        <img src={postImageUrl} alt="Post content" className="w-full h-full object-cover max-h-96" />
                       </div>
                     )}
 

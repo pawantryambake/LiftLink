@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { 
   Trash2,
   Lock,
@@ -17,10 +18,12 @@ export const UserSettings = () => {
   const [weightUnit, setWeightUnit] = useState('kg');
   const [distUnit, setDistUnit] = useState('km');
 
+  const { user } = useAuth();
+
   // Account settings state
-  const [email, setEmail] = useState('pawan@liftlink.com');
-  const [phone, setPhone] = useState('+91 98765 43210');
-  const [username, setUsername] = useState('pawan_lifts');
+  const [email, setEmail] = useState(user?.email || '');
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [username, setUsername] = useState(user?.email ? user.email.split('@')[0] : (user?.name ? user.name.toLowerCase().replace(/\s+/g, '_') : ''));
 
   // Privacy settings state
   const [profileVis, setProfileVis] = useState('public');

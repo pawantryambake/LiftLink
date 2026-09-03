@@ -39,8 +39,14 @@ export const adminService = {
   async createGymOwner(data) {
     return api.post('/admin/gym-owners', data);
   },
-  async updateGymOwnerStatus(id, isActive) {
-    return api.put(`/admin/gym-owners/${id}/status`, { isActive });
+  async updateGymOwnerStatus(id, statusData) {
+    const payload = typeof statusData === 'object' 
+      ? statusData 
+      : { 
+          accountStatus: statusData === 'Approved' ? 'approved' : statusData === 'Suspended' ? 'suspended' : statusData === 'Rejected' ? 'rejected' : 'pending',
+          isActive: statusData === 'Approved' 
+        };
+    return api.put(`/admin/gym-owners/${id}/status`, payload);
   },
 
   // Gyms

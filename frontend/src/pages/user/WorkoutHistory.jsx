@@ -186,7 +186,7 @@ export const WorkoutHistory = () => {
       {/* HEADER SECTION */}
       <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="text-left">
-          <h2 className="text-5xl font-black tracking-tight uppercase font-heading text-[#242428] leading-none">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight uppercase font-heading text-[#242428] leading-none">
             Workout History
           </h2>
           <p className="text-xs text-gray-500 font-medium tracking-wide mt-1">
@@ -223,7 +223,7 @@ export const WorkoutHistory = () => {
       </div>
 
       {/* QUICK STATS CARDS ROW */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 text-left">
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3.5 mb-8 text-left">
         {[
           { label: "Total Workouts", val: "28 Sessions", icon: <Flame className="h-5 w-5 text-[#FF6B35]" /> },
           { label: "Total Time Logged", val: "32.5 Hours", icon: <Clock className="h-5 w-5 text-indigo-500" /> },

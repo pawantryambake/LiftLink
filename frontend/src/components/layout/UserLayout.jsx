@@ -22,6 +22,7 @@ import {
   Trophy,
   Globe,
 } from 'lucide-react';
+import Logo from '../common/Logo';
 
 export const UserLayout = () => {
   const { user, logout } = useAuth();
@@ -91,18 +92,11 @@ export const UserLayout = () => {
       >
         {/* Sidebar Header */}
         <div className="flex h-16 items-center justify-between border-b border-[#E5E5E5] px-5">
-          <Link to="/" className="flex items-center space-x-2.5 text-xl font-bold">
-            <div className="flex h-8 w-8 items-center justify-center border border-[#E5E5E5] bg-lift-accent text-lift-dark rounded-[8px]">
-              <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5Z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
-              </svg>
-            </div>
-            {!sidebarCollapsed && (
-              <span className="font-heading tracking-widest text-2xl pt-1">
-                LIFT<span className="text-lift-dark">LINK</span>
-              </span>
+          <Link to="/">
+            {!sidebarCollapsed ? (
+              <Logo size="md" />
+            ) : (
+              <Logo size="sm" showText={false} />
             )}
           </Link>
 
@@ -148,10 +142,10 @@ export const UserLayout = () => {
       </aside>
 
       {/* Main Container */}
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden w-full max-w-full">
         {/* Top Navbar */}
-        <header className="flex h-16 items-center justify-between border-b border-[#E5E5E5] bg-white px-6">
-          <div className="flex items-center space-x-4">
+        <header className="flex h-16 items-center justify-between border-b border-[#E5E5E5] bg-white px-3 sm:px-6 w-full max-w-full">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             <button
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden border border-[#E5E5E5] p-2 hover:bg-gray-100 focus:outline-none rounded-[8px]"
@@ -169,7 +163,7 @@ export const UserLayout = () => {
           </div>
 
           {/* Action Tools */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
             
             {/* 1. NOTIFICATION BELL */}
             <div className="relative" ref={notifRef}>
@@ -182,7 +176,7 @@ export const UserLayout = () => {
               </button>
               
               {showNotifications && (
-                <div className="absolute right-0 mt-3 w-80 border border-[#E5E5E5] bg-white p-4 shadow-lg rounded-[12px] z-50 animate-in fade-in slide-in-from-top-2">
+                <div className="absolute right-0 mt-3 w-80 max-w-[calc(100vw-2rem)] border border-[#E5E5E5] bg-white p-4 shadow-lg rounded-[12px] z-50 animate-in fade-in slide-in-from-top-2">
                   <h4 className="text-base font-heading tracking-widest text-lift-dark border-b border-[#E5E5E5] pb-2 mb-2 uppercase">
                     Notifications
                   </h4>
@@ -220,7 +214,7 @@ export const UserLayout = () => {
               </button>
 
               {showProfileDropdown && (
-                <div className="absolute right-0 mt-3 w-56 border border-[#E5E5E5] bg-white p-4 shadow-lg rounded-[12px] z-50 animate-in fade-in slide-in-from-top-2">
+                <div className="absolute right-0 mt-3 w-56 max-w-[calc(100vw-2rem)] border border-[#E5E5E5] bg-white p-4 shadow-lg rounded-[12px] z-50 animate-in fade-in slide-in-from-top-2">
                   <div className="border-b border-gray-100 pb-3 mb-3 text-left">
                     <p className="text-sm font-bold uppercase tracking-wider text-lift-dark">{user?.name || 'Member'}</p>
                     <p className="text-[10px] font-semibold text-gray-400 mt-0.5">{user?.email || 'member@liftlink.com'}</p>
@@ -250,7 +244,7 @@ export const UserLayout = () => {
         </header>
 
         {/* Content Panel */}
-        <main className="flex-1 overflow-y-auto p-6 bg-lift-bg">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-6 bg-lift-bg w-full max-w-full">
           <Outlet />
         </main>
       </div>

@@ -263,7 +263,7 @@ export const MembersManagement = () => {
       <div className="flex flex-col justify-between items-start gap-4 border-b border-gray-200 pb-8 sm:flex-row sm:items-center">
         <div className="text-left space-y-1">
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-gray-400 font-mono">Member Registry</span>
-          <h1 className="text-6xl font-black tracking-tighter uppercase font-heading leading-none">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tighter uppercase font-heading leading-none">
             MEMBERS
           </h1>
           <p className="text-xs text-gray-500 font-medium">
@@ -271,7 +271,7 @@ export const MembersManagement = () => {
           </p>
         </div>
         
-        <div className="flex gap-3 font-heading">
+        <div className="flex gap-3 font-heading flex-wrap">
           <Button 
             onClick={() => setIsAddModalOpen(true)}
             className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all duration-300 shadow-sm cursor-pointer"
@@ -290,7 +290,7 @@ export const MembersManagement = () => {
       </div>
 
       {/* 2. SUMMARY STATISTIC CARDS */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
         {[
           { label: 'Total Registrations', count: members.length, sub: 'All recorded splits', icon: <Users className="h-4 w-4" /> },
           { label: 'Active Contracts', count: members.filter(m => m.status === 'Active').length, sub: 'Sync nodes active', icon: <Check className="h-4 w-4" /> },

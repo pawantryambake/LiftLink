@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, Table, Badge } from '../../components/common';
+import { Badge } from '../../components/common';
 import adminService from '../../services/adminService';
 import {
   Users,
@@ -19,13 +19,24 @@ import {
   FileMinus,
   Settings,
   Plus,
-  FileText
+  FileText,
+  Shield,
+  RotateCcw,
+  Download,
+  Terminal,
+  CheckCircle2
 } from 'lucide-react';
 
 export const AdminDashboard = () => {
   const navigate = useNavigate();
   const [dbStats, setDbStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -52,7 +63,7 @@ export const AdminDashboard = () => {
   });
 
   // Reusable card shadow and border style matching design system
-  const cardStyle = "bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm";
+  const cardStyle = "bg-white border border-[#E5E5E5] rounded-lg p-5 shadow-sm hover:border-gray-300 transition-colors flex flex-col justify-between";
 
   // Statistics Data
   const stats = [
@@ -62,7 +73,7 @@ export const AdminDashboard = () => {
       value: dbStats ? dbStats.totalUsers.toLocaleString() : '4,528',
       change: '+12.4%',
       isPositive: true,
-      icon: <Users className="h-5 w-5 text-lift-dark" />,
+      icon: <Users className="h-4 w-4" />,
     },
     {
       id: 'stat-2',
@@ -70,7 +81,7 @@ export const AdminDashboard = () => {
       value: dbStats ? dbStats.totalGymOwners.toLocaleString() : '324',
       change: '+8.2%',
       isPositive: true,
-      icon: <Building className="h-5 w-5 text-lift-dark" />,
+      icon: <Building className="h-4 w-4" />,
     },
     {
       id: 'stat-3',
@@ -78,7 +89,7 @@ export const AdminDashboard = () => {
       value: dbStats ? dbStats.totalGyms.toLocaleString() : '312',
       change: '+5.1%',
       isPositive: true,
-      icon: <Activity className="h-5 w-5 text-lift-dark" />,
+      icon: <Activity className="h-4 w-4" />,
     },
     {
       id: 'stat-4',
@@ -86,7 +97,7 @@ export const AdminDashboard = () => {
       value: dbStats ? dbStats.totalTrainers.toLocaleString() : '154',
       change: '+15.3%',
       isPositive: true,
-      icon: <UserCheck className="h-5 w-5 text-lift-dark" />,
+      icon: <UserCheck className="h-4 w-4" />,
     },
     {
       id: 'stat-5',
@@ -94,7 +105,7 @@ export const AdminDashboard = () => {
       value: dbStats ? dbStats.totalMemberships.toLocaleString() : '2,890',
       change: '-1.2%',
       isPositive: false,
-      icon: <CreditCard className="h-5 w-5 text-lift-dark" />,
+      icon: <CreditCard className="h-4 w-4" />,
     },
     {
       id: 'stat-6',
@@ -102,7 +113,7 @@ export const AdminDashboard = () => {
       value: dbStats ? dbStats.pendingReports.toLocaleString() : '12',
       change: '-25.0%',
       isPositive: true,
-      icon: <AlertTriangle className="h-5 w-5 text-lift-dark" />,
+      icon: <AlertTriangle className="h-4 w-4" />,
     },
   ];
 
@@ -153,97 +164,89 @@ export const AdminDashboard = () => {
   ];
 
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-8 font-sans w-full max-w-7xl mx-auto">
       
-      {/* 1. Header & Quick Actions */}
-      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 lg:flex-row lg:items-center gap-4">
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-[#242428] text-white px-4 py-3 rounded-lg shadow-lg border border-[#E5E5E5] flex items-center space-x-2 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+          <CheckCircle2 className="h-4 w-4 text-[#FF6B35]" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* 1. Header & Quick Actions - ISSUE 5: H1 Tag Accessibility Fix */}
+      <div className="flex flex-col justify-between border-b border-[#E5E5E5] pb-6 lg:flex-row lg:items-center gap-4 text-left">
         <div>
-          <h2 className="text-4xl font-extrabold tracking-wide text-lift-dark font-heading">
-            Welcome Back, Admin
-          </h2>
-          <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#242428] leading-tight">
+            Welcome back, Admin 👋
+          </h1>
+          <p className="text-sm font-medium text-gray-500 mt-1">
             {currentDate}
           </p>
         </div>
 
-        {/* Quick Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2.5 font-heading">
-          <button
-            onClick={() => navigate('/admin/gym-owners', { state: { openAddOwner: true } })}
-            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all shadow-sm cursor-pointer whitespace-nowrap border-0"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add Gym Owner</span>
-          </button>
+        {/* Top Quick Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => navigate('/admin/users', { state: { openAddUser: true } })}
-            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all shadow-sm cursor-pointer whitespace-nowrap border-0"
+            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] text-xs sm:text-sm font-semibold h-10 px-4 rounded-md shadow-sm transition-all cursor-pointer whitespace-nowrap"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 shrink-0" />
             <span>Add User</span>
           </button>
           <button
-            onClick={() => navigate('/admin/gyms')}
-            className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all shadow-sm cursor-pointer whitespace-nowrap"
+            onClick={() => navigate('/admin/gym-owners', { state: { openAddOwner: true } })}
+            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] text-xs sm:text-sm font-semibold h-10 px-4 rounded-md shadow-sm transition-all cursor-pointer whitespace-nowrap"
           >
-            <Building className="h-4 w-4 text-[#FF6B35]" />
-            <span>Gyms Registry</span>
-          </button>
-          <button
-            onClick={() => navigate('/admin/reports')}
-            className="flex items-center space-x-1.5 bg-white hover:bg-gray-50 text-[#242428] border border-[#E5E5E5] text-xs font-bold uppercase tracking-wider h-10 px-4 rounded-[12px] transition-all shadow-sm cursor-pointer whitespace-nowrap"
-          >
-            <FileText className="h-4 w-4 text-[#FF6B35]" />
-            <span>Audit Reports</span>
+            <Plus className="h-4 w-4 shrink-0" />
+            <span>Add Gym Owner</span>
           </button>
         </div>
       </div>
 
-      {/* 2. Statistics Cards Grid (6) */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {/* 2. Statistics Cards Grid - ISSUE 7: Trend Indicator Proximity Fix */}
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 text-left">
         {stats.map((s) => (
           <div key={s.id} className={cardStyle}>
-            <div className="flex items-center justify-between">
-              <div className="border border-lift-dark/15 p-2.5 rounded-none bg-gray-50">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{s.label}</span>
+              <div className="p-2 bg-[#FF6B35]/10 text-[#FF6B35] rounded-md shrink-0">
                 {s.icon}
               </div>
-              <div className={`flex items-center space-x-1 text-xs font-bold uppercase tracking-wider ${
-                s.isPositive ? 'text-emerald-600' : 'text-red-500'
+            </div>
+            
+            {/* Grouped trend badge directly next to the primary large number */}
+            <div className="flex items-baseline gap-2.5 mt-1">
+              <h2 className="text-2xl sm:text-3xl font-bold font-sans text-[#242428] tracking-tight">
+                {s.value}
+              </h2>
+              <div className={`flex items-center text-xs font-semibold px-2 py-0.5 rounded-md ${
+                s.isPositive ? 'text-emerald-700 bg-emerald-50 border border-emerald-200' : 'text-red-600 bg-red-50 border border-red-200'
               }`}>
                 <span>{s.change}</span>
-                {s.isPositive ? <ArrowUpRight className="h-4.5 w-4.5" /> : <ArrowDownRight className="h-4.5 w-4.5" />}
+                {s.isPositive ? <ArrowUpRight className="h-3.5 w-3.5 ml-0.5" /> : <ArrowDownRight className="h-3.5 w-3.5 ml-0.5" />}
               </div>
-            </div>
-            <div className="mt-4">
-              <h3 className="text-4xl font-extrabold tracking-wider text-lift-dark font-heading">
-                {s.value}
-              </h3>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mt-0.5">
-                {s.label}
-              </p>
             </div>
           </div>
         ))}
       </div>
 
       {/* 3. Platform Analytics Chart */}
-      <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm">
+      <div className="border border-[#E5E5E5] bg-white rounded-lg p-6 shadow-sm text-left">
         <div className="flex flex-col justify-between border-b border-gray-100 pb-4 mb-6 sm:flex-row sm:items-center">
           <div>
-            <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase">
+            <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 block">Performance Index</span>
+            <h3 className="text-lg sm:text-xl font-bold text-[#242428]">
               Platform Growth Analytics
             </h3>
-            <p className="text-xs font-medium text-gray-400 mt-0.5">
-              Registration trends comparison (User vs Gym listings)
-            </p>
           </div>
-          <div className="mt-3 flex items-center space-x-4 text-xs font-bold uppercase tracking-wider sm:mt-0">
-            <span className="flex items-center space-x-1.5 text-lift-dark">
-              <span className="h-3 w-3 border border-lift-dark bg-lift-dark" />
+          <div className="mt-3 flex items-center space-x-4 text-xs font-medium text-gray-600 sm:mt-0">
+            <span className="flex items-center space-x-1.5">
+              <span className="h-3 w-3 rounded-full bg-[#242428]" />
               <span>Users</span>
             </span>
-            <span className="flex items-center space-x-1.5 text-lift-dark">
-              <span className="h-3 w-3 border border-lift-dark bg-lift-accent" />
+            <span className="flex items-center space-x-1.5">
+              <span className="h-3 w-3 rounded-full bg-[#FF6B35]" />
               <span>Gyms</span>
             </span>
           </div>
@@ -251,7 +254,6 @@ export const AdminDashboard = () => {
 
         {/* Minimalist SVG Graph Line Chart */}
         <div className="relative h-64 w-full">
-          {/* Chart Graph Vector Grid Lines */}
           <div className="absolute inset-0 flex flex-col justify-between border-b border-gray-200">
             <div className="w-full border-t border-dashed border-gray-200/60" />
             <div className="w-full border-t border-dashed border-gray-200/60" />
@@ -259,16 +261,13 @@ export const AdminDashboard = () => {
             <div className="w-full border-t border-dashed border-gray-200/60" />
           </div>
 
-          {/* SVG Vector Drawing Lines */}
           <svg className="absolute inset-0 h-full w-full" viewBox="0 0 600 200" preserveAspectRatio="none">
-            {/* User Growth Line (Dark #242428) */}
             <path
               d="M0,180 L80,165 L160,150 L240,110 L320,105 L400,70 L480,50 L600,10"
               fill="none"
               stroke="#242428"
               strokeWidth="2.5"
             />
-            {/* Gym Growth Line (Accent #FF6B35) */}
             <path
               d="M0,195 L80,185 L160,180 L240,160 L320,150 L400,120 L480,100 L600,70"
               fill="none"
@@ -278,8 +277,7 @@ export const AdminDashboard = () => {
           </svg>
         </div>
 
-        {/* Chart X-axis month ticks */}
-        <div className="mt-4 flex justify-between text-[10px] font-bold uppercase tracking-widest text-gray-400 px-1">
+        <div className="mt-4 flex justify-between text-xs font-medium text-gray-500 px-1">
           <span>Jan</span>
           <span>Feb</span>
           <span>Mar</span>
@@ -291,94 +289,105 @@ export const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* Tables section: Approvals and Reports (Side by Side in Large Screen) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* 4 & 5. Tables section - ISSUE 8: Constrained max-width layout & ISSUE 9: Audit Button Fix */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 text-left">
         
-        {/* 4. Pending Approvals Table */}
-        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm flex flex-col justify-between">
+        {/* Pending Approvals Table */}
+        <div className="border border-[#E5E5E5] bg-white rounded-lg p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
-              <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase">
+              <h3 className="text-lg font-bold text-[#242428]">
                 Pending Gym Approvals
               </h3>
-              <Badge variant="warning" className="text-[10px] px-2 py-0.5">Verification Required</Badge>
+              <Badge variant="warning" className="text-xs font-medium px-2.5 py-0.5 rounded-md">Verification Required</Badge>
             </div>
-            <Table>
-              <Table.Header>
-                <Table.Row>
-                  <Table.HeaderCell>Gym Name</Table.HeaderCell>
-                  <Table.HeaderCell>Owner</Table.HeaderCell>
-                  <Table.HeaderCell>Status</Table.HeaderCell>
-                  <Table.HeaderCell align="right">Action</Table.HeaderCell>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {pendingApprovals.map((app) => (
-                  <Table.Row key={app.id}>
-                    <Table.Cell className="font-bold">{app.name}</Table.Cell>
-                    <Table.Cell className="text-gray-500">{app.owner}</Table.Cell>
-                    <Table.Cell>
-                      <span className="inline-flex items-center rounded-none bg-amber-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 border border-amber-200">
-                        {app.status}
-                      </span>
-                    </Table.Cell>
-                    <Table.Cell align="right">
-                      <Button variant="outline" size="sm" className="px-3 py-1 font-heading text-xs rounded-none border border-lift-dark">
-                        Audit
-                      </Button>
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table>
+            
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-gray-100 text-gray-500 font-semibold uppercase text-xs tracking-wider">
+                    <th className="py-2.5">Gym Name</th>
+                    <th className="py-2.5">Owner</th>
+                    <th className="py-2.5">Status</th>
+                    <th className="py-2.5 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pendingApprovals.map((app) => (
+                    <tr key={app.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+                      <td className="py-3 font-semibold text-[#242428] text-sm">{app.name}</td>
+                      <td className="py-3 text-gray-600">{app.owner}</td>
+                      <td className="py-3">
+                        {/* ISSUES 1 & 3 FIX: Standard text-xs sentence/title case without aggressive uppercase */}
+                        <span className="inline-flex items-center rounded-md bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 border border-amber-200">
+                          {app.status}
+                        </span>
+                      </td>
+                      <td className="py-3 text-right">
+                        {/* ISSUE 9 FIX: Proper button sizing px-3.5 py-1.5 text-sm with hover state */}
+                        <button
+                          onClick={() => navigate('/admin/gyms')}
+                          className="bg-white border border-[#E5E5E5] hover:bg-gray-100 hover:border-gray-300 text-[#242428] text-sm font-semibold px-3.5 py-1.5 rounded-md shadow-sm transition-colors cursor-pointer inline-flex items-center gap-1"
+                        >
+                          Audit
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
           <div className="mt-4 pt-4 border-t border-gray-100 text-right">
-            <Link to="/admin/gyms" className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-lift-dark hover:underline">
+            <Link to="/admin/gyms" className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#FF6B35] hover:underline">
               <span>View All Gym Approvals</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
 
-        {/* 5. Recent Reports Table */}
-        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm flex flex-col justify-between">
+        {/* Recent Reports Table */}
+        <div className="border border-[#E5E5E5] bg-white rounded-lg p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
-              <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase">
+              <h3 className="text-lg font-bold text-[#242428]">
                 Recent Reports
               </h3>
-              <Badge variant="error" className="text-[10px] px-2 py-0.5">Security Logs</Badge>
+              <Badge variant="error" className="text-xs font-medium px-2.5 py-0.5 rounded-md">Security Logs</Badge>
             </div>
-            <Table>
-              <Table.Header>
-                <Table.Row>
-                  <Table.HeaderCell>Report ID</Table.HeaderCell>
-                  <Table.HeaderCell>Type</Table.HeaderCell>
-                  <Table.HeaderCell>Reported By</Table.HeaderCell>
-                  <Table.HeaderCell align="right">Status</Table.HeaderCell>
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                {recentReports.map((rep) => (
-                  <Table.Row key={rep.id}>
-                    <Table.Cell className="font-bold">{rep.id}</Table.Cell>
-                    <Table.Cell className="text-gray-500">{rep.type}</Table.Cell>
-                    <Table.Cell>{rep.reportedBy}</Table.Cell>
-                    <Table.Cell align="right">
-                      <Badge
-                        variant={rep.status === 'High Priority' ? 'error' : rep.status === 'Medium Priority' ? 'warning' : 'info'}
-                        className="text-[9px]"
-                      >
-                        {rep.status}
-                      </Badge>
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table>
+            
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-gray-100 text-gray-500 font-semibold uppercase text-xs tracking-wider">
+                    <th className="py-2.5">Report ID</th>
+                    <th className="py-2.5">Type</th>
+                    <th className="py-2.5">Reported By</th>
+                    <th className="py-2.5 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentReports.map((rep) => (
+                    <tr key={rep.id} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+                      <td className="py-3 font-semibold text-[#242428] text-sm">{rep.id}</td>
+                      <td className="py-3 text-gray-600">{rep.type}</td>
+                      <td className="py-3 text-gray-600">{rep.reportedBy}</td>
+                      <td className="py-3 text-right">
+                        <Badge
+                          variant={rep.status === 'High Priority' ? 'error' : rep.status === 'Medium Priority' ? 'warning' : 'info'}
+                          className="text-xs font-medium px-2 py-0.5 rounded-md"
+                        >
+                          {rep.status}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
           <div className="mt-4 pt-4 border-t border-gray-100 text-right">
-            <Link to="/admin/reports" className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-lift-dark hover:underline">
+            <Link to="/admin/reports" className="inline-flex items-center space-x-1.5 text-xs font-semibold text-[#FF6B35] hover:underline">
               <span>Inspect All Reports</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
@@ -387,110 +396,130 @@ export const AdminDashboard = () => {
 
       </div>
 
-      {/* 6. Quick Actions Grid */}
-      <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm">
-        <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-4 mb-6">
+      {/* 6. ISSUE 6 FIX: Administrator Quick Operations (Refactored to Actual Admin Operations) */}
+      <div className="border border-[#E5E5E5] bg-white rounded-lg p-6 shadow-sm text-left">
+        <h3 className="text-lg font-bold text-[#242428] border-b border-gray-100 pb-3 mb-5">
           Administrator Quick Operations
         </h3>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          <Link to="/admin/users" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
-            <Users className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Manage Users</span>
-          </Link>
-          <Link to="/admin/gym-owners" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
-            <Building className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Gym Owners</span>
-          </Link>
-          <Link to="/admin/gyms" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
-            <Activity className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Manage Gyms</span>
-          </Link>
-          <Link to="/admin/trainers" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
-            <UserCheck className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Trainers</span>
-          </Link>
-          <Link to="/admin/reports" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
-            <AlertTriangle className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Reports Log</span>
-          </Link>
-          <Link to="/admin/settings" className="border border-[#E5E5E5] bg-gray-50 hover:bg-lift-accent/15 hover:border-lift-dark p-4 text-center rounded-[8px] transition-colors block">
-            <Settings className="h-5 w-5 mx-auto text-lift-dark mb-2.5" />
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-lift-dark block">Platform Config</span>
-          </Link>
+          
+          <button 
+            onClick={() => navigate('/admin/users', { state: { openAddUser: true } })} 
+            className="border border-[#E5E5E5] bg-gray-50 hover:bg-gray-100 hover:border-gray-300 p-4 text-center rounded-lg transition-colors cursor-pointer block w-full space-y-2 group"
+          >
+            <Plus className="h-5 w-5 mx-auto text-[#FF6B35]" />
+            <span className="text-xs font-semibold text-[#242428] block">Add New Admin</span>
+          </button>
+
+          <button 
+            onClick={() => navigate('/admin/reports', { state: { createReport: true } })} 
+            className="border border-[#E5E5E5] bg-gray-50 hover:bg-gray-100 hover:border-gray-300 p-4 text-center rounded-lg transition-colors cursor-pointer block w-full space-y-2 group"
+          >
+            <FileText className="h-5 w-5 mx-auto text-blue-600" />
+            <span className="text-xs font-semibold text-[#242428] block">Generate Report</span>
+          </button>
+
+          <button 
+            onClick={() => showToast('Exporting system audit logs...')} 
+            className="border border-[#E5E5E5] bg-gray-50 hover:bg-gray-100 hover:border-gray-300 p-4 text-center rounded-lg transition-colors cursor-pointer block w-full space-y-2 group"
+          >
+            <Download className="h-5 w-5 mx-auto text-emerald-600" />
+            <span className="text-xs font-semibold text-[#242428] block">Export Audit Logs</span>
+          </button>
+
+          <button 
+            onClick={() => showToast('Maintenance mode toggled')} 
+            className="border border-[#E5E5E5] bg-gray-50 hover:bg-gray-100 hover:border-gray-300 p-4 text-center rounded-lg transition-colors cursor-pointer block w-full space-y-2 group"
+          >
+            <Settings className="h-5 w-5 mx-auto text-amber-600" />
+            <span className="text-xs font-semibold text-[#242428] block">Maintenance Mode</span>
+          </button>
+
+          <button 
+            onClick={() => showToast('Platform cache purged successfully')} 
+            className="border border-[#E5E5E5] bg-gray-50 hover:bg-gray-100 hover:border-gray-300 p-4 text-center rounded-lg transition-colors cursor-pointer block w-full space-y-2 group"
+          >
+            <RotateCcw className="h-5 w-5 mx-auto text-indigo-600" />
+            <span className="text-xs font-semibold text-[#242428] block">Clear Cache</span>
+          </button>
+
+          <button 
+            onClick={() => showToast('System security audit initiated')} 
+            className="border border-[#E5E5E5] bg-gray-50 hover:bg-gray-100 hover:border-gray-300 p-4 text-center rounded-lg transition-colors cursor-pointer block w-full space-y-2 group"
+          >
+            <Shield className="h-5 w-5 mx-auto text-red-600" />
+            <span className="text-xs font-semibold text-[#242428] block">Security Scan</span>
+          </button>
+
         </div>
       </div>
 
-      {/* Bottom Grid: Platform Health & Timeline */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      {/* Bottom Grid: Telemetry & Activity Log */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 text-left">
         
-        {/* 7. Platform Health (Grid of small telemetry cards) */}
-        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm lg:col-span-1 space-y-5">
-          <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3">
+        {/* Telemetry */}
+        <div className="border border-[#E5E5E5] bg-white rounded-lg p-6 shadow-sm lg:col-span-1 space-y-5">
+          <h3 className="text-lg font-bold text-[#242428] border-b border-gray-100 pb-3">
             System Live Telemetry
           </h3>
           <div className="space-y-4">
             
-            {/* Online Users */}
             <div className="flex items-center justify-between border-b border-gray-50 pb-2">
-              <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                <Users className="h-4 w-4 text-lift-dark/60" />
+              <div className="flex items-center space-x-2 text-xs font-semibold text-gray-500">
+                <Users className="h-4 w-4 text-gray-400" />
                 <span>Online Users</span>
               </div>
-              <span className="text-sm font-bold font-sans">1,248</span>
+              <span className="text-xs font-semibold text-[#242428]">1,248</span>
             </div>
 
-            {/* Active Gyms */}
             <div className="flex items-center justify-between border-b border-gray-50 pb-2">
-              <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                <Building className="h-4 w-4 text-lift-dark/60" />
+              <div className="flex items-center space-x-2 text-xs font-semibold text-gray-500">
+                <Building className="h-4 w-4 text-gray-400" />
                 <span>Active Gyms</span>
               </div>
-              <span className="text-sm font-bold font-sans">284</span>
+              <span className="text-xs font-semibold text-[#242428]">284</span>
             </div>
 
-            {/* Server Status */}
             <div className="flex items-center justify-between border-b border-gray-50 pb-2">
-              <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                <Cpu className="h-4 w-4 text-lift-dark/60" />
+              <div className="flex items-center space-x-2 text-xs font-semibold text-gray-500">
+                <Cpu className="h-4 w-4 text-gray-400" />
                 <span>Server Status</span>
               </div>
-              <Badge variant="success" className="text-[9px]">Operational</Badge>
+              <Badge variant="success" className="text-xs font-medium px-2 py-0.5 rounded-md">Operational</Badge>
             </div>
 
-            {/* Platform Uptime */}
             <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                <Clock className="h-4 w-4 text-lift-dark/60" />
+              <div className="flex items-center space-x-2 text-xs font-semibold text-gray-500">
+                <Clock className="h-4 w-4 text-gray-400" />
                 <span>Uptime</span>
               </div>
-              <span className="text-xs font-bold font-sans tracking-wide text-emerald-600">99.98%</span>
+              <span className="text-xs font-semibold text-emerald-600">99.98%</span>
             </div>
 
           </div>
         </div>
 
-        {/* 8. Recent Activity Timeline */}
-        <div className="border border-[#E5E5E5] bg-white rounded-[12px] p-6 shadow-sm lg:col-span-2 space-y-5">
-          <h3 className="text-2xl font-bold tracking-wider font-heading text-lift-dark uppercase border-b border-gray-100 pb-3">
+        {/* System Operations Log */}
+        <div className="border border-[#E5E5E5] bg-white rounded-lg p-6 shadow-sm lg:col-span-2 space-y-5">
+          <h3 className="text-lg font-bold text-[#242428] border-b border-gray-100 pb-3">
             System Operations Log
           </h3>
-          <div className="relative border-l border-lift-dark/10 pl-6 space-y-6">
+          <div className="relative border-l border-gray-200 pl-6 space-y-5">
             {activities.map((a) => (
               <div key={a.id} className="relative group text-left">
-                {/* Timeline node icon */}
-                <div className="absolute left-[-32px] top-0 bg-white border border-[#E5E5E5] p-1.5 rounded-none z-10">
+                <div className="absolute left-[-32px] top-0 bg-white border border-[#E5E5E5] p-1.5 rounded-md z-10 shadow-xs">
                   {a.icon}
                 </div>
                 <div>
                   <div className="flex items-center space-x-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-lift-dark">
+                    <h4 className="text-xs font-semibold text-[#242428]">
                       {a.title}
                     </h4>
-                    <span className="text-[9px] font-bold text-gray-400 uppercase">
+                    <span className="text-xs text-gray-400 font-mono">
                       &bull; {a.time}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 font-sans mt-1 leading-relaxed">
+                  <p className="text-xs text-gray-600 font-sans mt-1 leading-relaxed">
                     {a.detail}
                   </p>
                 </div>

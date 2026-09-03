@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { Button, Input } from '../../components/common';
-import { ShieldCheck, Mail, Lock } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, ArrowRight, ChevronLeft } from 'lucide-react';
+import Logo from '../../components/common/Logo';
 
 export const AdminLogin = () => {
   const { adminLogin } = useAuth();
@@ -11,14 +11,20 @@ export const AdminLogin = () => {
   // Form States
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setEmail('');
+    setPassword('');
+    setError('');
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password) {
-      setError('Please fill in all credentials.');
+      setError('Please enter your administrator credentials.');
       return;
     }
     setError('');
@@ -26,167 +32,154 @@ export const AdminLogin = () => {
     try {
       const res = await adminLogin({ email, password });
       if (res.success) {
+        setPassword('');
         navigate('/admin/dashboard');
       } else {
-        setError(res.message || 'Authentication failed. Please check credentials.');
+        setError(res.message || 'Authentication failed. Please verify credentials.');
       }
     } catch (err) {
-      setError('Authentication failed. Please check server connection.');
+      setError('Authentication server error. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex h-screen w-screen overflow-hidden bg-lift-bg text-lift-dark font-sans select-none">
+    <div className="h-screen w-screen bg-[#F9F9F9] text-[#242428] font-sans flex overflow-hidden select-none">
       
-      {/* LEFT SIDE (40%) - PLATFORM COMMAND CENTER */}
-      <div className="hidden w-[40%] flex-col justify-between bg-lift-dark text-white p-12 border-r border-lift-dark md:flex select-none h-full">
-        
-        {/* LiftLink Logo */}
-        <div className="flex items-center space-x-2.5">
-          <div className="flex h-8 w-8 items-center justify-center border border-white/20 bg-[#FF6B35] text-white rounded-[8px]">
-            <svg className="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5Z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
-          </div>
-          <span className="font-heading tracking-widest text-2xl pt-1">
-            LIFT<span className="text-white">LINK</span>
+      {/* LEFT PANEL (50%): Admin Command Wall */}
+      <div className="hidden lg:flex w-1/2 bg-[#18181B] text-white flex-col justify-between p-10 xl:p-12 h-full relative overflow-hidden shrink-0 border-r border-gray-800">
+        {/* Background Image */}
+        <div 
+          className="absolute inset-0 bg-cover bg-center opacity-[0.20] grayscale contrast-125 mix-blend-luminosity pointer-events-none"
+          style={{ backgroundImage: `url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80')` }}
+        />
+
+        {/* Top Branding (Neutral Status Badge - Issue 4 Fix) */}
+        <div className="flex items-center justify-between z-10">
+          <Link to="/">
+            <Logo size="md" textColor="text-white" />
+          </Link>
+          <span className="text-xs font-medium px-3 py-1 bg-white/10 text-gray-300 rounded-[6px] border border-white/10">
+            Admin Root Terminal
           </span>
         </div>
 
-        {/* Text Area */}
-        <div className="space-y-4 my-auto">
-          <h1 className="text-5xl font-extrabold tracking-wider leading-[1.05] font-heading">
-            PLATFORM COMMAND<br />CENTER
+        {/* Hero Editorial Block (Title Case & Balanced Size - Issues 1 & 5 Fixes) */}
+        <div className="my-auto z-10 space-y-4 text-left max-w-md">
+          <h1 className="text-2xl xl:text-3xl font-bold tracking-tight text-white/90 leading-snug font-sans">
+            Platform Command<br />
+            & Control<span className="text-[#FF6B35]">.</span>
           </h1>
-          <p className="text-sm font-light text-gray-400 leading-relaxed font-sans max-w-sm">
-            Manage users, approve gym owners, monitor trainers, resolve reports and oversee the complete LiftLink ecosystem from one secure control center.
-          </p>
-        </div>
 
-        {/* Single Premium Abstract Dashboard Illustration */}
-        <div className="w-full h-40 border border-white/10 bg-gray-900/30 flex items-center justify-center relative p-6">
-          <svg className="w-full h-full text-lift-accent/30" viewBox="0 0 200 100" fill="none">
-            {/* Minimalist Grid Nodes */}
-            <circle cx="30" cy="50" r="3" fill="#FF6B35" />
-            <circle cx="100" cy="20" r="3" fill="#FF6B35" />
-            <circle cx="100" cy="80" r="3" fill="#FF6B35" />
-            <circle cx="170" cy="50" r="3" fill="#FF6B35" />
-            
-            {/* Connecting architectural lines */}
-            <path d="M30 50 L100 20 M30 50 L100 80 M100 20 L170 50 M100 80 L170 50" stroke="rgba(255,255,255,0.1)" strokeWidth="1" />
-            
-            {/* Center Status Ring */}
-            <circle cx="100" cy="50" r="12" stroke="#FF6B35" strokeWidth="1.5" strokeDasharray="3 3" />
-            <circle cx="100" cy="50" r="6" fill="#FF6B35" />
-          </svg>
-          <div className="absolute bottom-3 left-4 text-[9px] font-bold uppercase tracking-widest text-gray-500">
-            SYSTEM NODE ARCHITECTURE
+          <p className="text-xs text-gray-400 leading-relaxed font-sans">
+            Oversee platform operations, review pending gym verification queues, verify trainer certifications, and resolve compliance reports.
+          </p>
+
+          {/* Feature Badges — Non-interactive static label indicators (Issue 5 Fix) */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs font-medium text-gray-400">
+            <span>• Security & Audits</span>
+            <span>• Verification Queue</span>
+            <span>• Live Telemetry</span>
           </div>
         </div>
 
+        {/* Footer Bar (Title Case - Issue 2 Fix) */}
+        <div className="flex items-center justify-between z-10 border-t border-white/10 pt-4 text-xs font-medium text-gray-400">
+          <span>LiftLink Platform Security</span>
+          <span>AES-256 TLS 1.3</span>
+        </div>
       </div>
 
-      {/* RIGHT SIDE (60%) - CREDENTIALS FORM */}
-      <div className="flex w-full flex-col justify-center bg-lift-bg px-6 md:w-[60%] lg:px-12 select-none h-full items-center">
+      {/* RIGHT PANEL (50%): Focal Form Container (Issues 3, 6, 7 Fixes) */}
+      <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center p-6 sm:p-10 xl:p-12 h-full overflow-hidden">
         
-        {/* Mobile Header Logo */}
-        <div className="flex items-center justify-center space-x-2 md:hidden mb-6">
-          <div className="flex h-8 w-8 items-center justify-center border border-lift-dark/20 bg-[#FF6B35] text-white rounded-[8px]">
-            <svg className="h-4.5 w-4.5 text-lift-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5Z" />
-              <path d="M2 17l10 5 10-5" />
-              <path d="M2 12l10 5 10-5" />
-            </svg>
-          </div>
-          <span className="font-heading tracking-widest text-2xl pt-1">
-            LIFT<span className="text-lift-dark">LINK</span>
-          </span>
-        </div>
-
-        {/* Credentials Card */}
-        <div className="w-full max-w-[480px] bg-white border border-[#E5E5E5] rounded-[12px] p-8 shadow-md text-left">
+        {/* Form Container Container (Tight vertical spacing - Issue 7 Fix) */}
+        <div className="w-full max-w-[380px] mx-auto space-y-5 text-left">
           
-          {/* Card Title & Subtitle */}
-          <div className="mb-6">
-            <h2 className="text-4xl font-extrabold tracking-wide text-lift-dark font-heading">
-              WELCOME BACK
+          {/* Integrated Top Navigation (Contextual Home Link - Issue 6 Fix) */}
+          <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <Link to="/" className="inline-flex items-center space-x-1 text-xs font-medium text-gray-500 hover:text-gray-900 transition-colors">
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <span>Back to home</span>
+            </Link>
+            <span className="text-[11px] font-medium text-gray-500 bg-gray-100 px-2.5 py-0.5 rounded-[6px] border border-gray-200">
+              Root Access Gateway
+            </span>
+          </div>
+
+          {/* Header (Title Case - Issue 3 Fix) */}
+          <div className="space-y-1 text-left">
+            <span className="text-xs font-semibold text-[#FF6B35] uppercase tracking-wider block">
+              Security Gateway
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900 font-heading">
+              Administrator Login
             </h2>
-            <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mt-1">
-              Administrator Access
+            <p className="text-xs font-normal text-gray-500">
+              Enter administrator security credentials to initialize root session
             </p>
           </div>
 
-          {/* Error messages */}
+          {/* Error Banner */}
           {error && (
-            <div className="mb-4 border border-red-200 bg-red-50 p-3.5 text-xs font-bold uppercase tracking-wider text-red-600 rounded-[8px]">
-              ⚠️ {error}
+            <div className="flex items-center space-x-2 bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-[8px]">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{error}</span>
             </div>
           )}
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
-            
-            {/* Email Field */}
-            <Input
-              label="Email Address"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@liftlink.com"
-              icon={<Mail className="h-4.5 w-4.5" />}
-              className="h-[52px] rounded-[12px]"
-            />
-
-            {/* Password Field */}
-            <Input
-              label="Password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              icon={<Lock className="h-4.5 w-4.5" />}
-              className="h-[52px] rounded-[12px]"
-            />
-
-            {/* Remember Me & Forgot Password */}
-            <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider">
-              <label className="flex items-center space-x-2 text-lift-dark hover:text-gray-500 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 border-2 border-lift-dark rounded-[4px] accent-lift-dark cursor-pointer"
-                />
-                <span>Remember Me</span>
-              </label>
-              <a href="#forgot" className="text-lift-dark hover:underline hover:text-gray-500">
-                Forgot Password?
-              </a>
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="space-y-1 text-left">
+              <label className="text-xs font-medium text-gray-700 block">Admin Email</label>
+              <input 
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@liftlink.com"
+                className="w-full border border-gray-200 rounded-[8px] h-10 px-3 bg-white text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900 transition-colors"
+              />
             </div>
 
-            {/* ACCESS DASHBOARD Button */}
-            <Button
+            <div className="space-y-1 text-left">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-medium text-gray-700">Password</label>
+                <Link to="/forgot-password" className="text-xs font-medium text-[#FF6B35] hover:underline">
+                  Forgot?
+                </Link>
+              </div>
+              <div className="relative">
+                <input 
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full border border-gray-200 rounded-[8px] h-10 pl-3 pr-9 bg-white text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900 transition-colors"
+                />
+                <button 
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button 
               type="submit"
-              variant="primary"
-              isLoading={loading}
-              className="w-full h-[52px] rounded-[12px] font-heading tracking-widest text-lg hover:shadow-none hover:translate-x-0 hover:translate-y-0 shadow-none border border-lift-dark mt-2"
+              disabled={loading}
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-semibold text-sm h-11 rounded-[12px] transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2 mt-2 shadow-xs"
             >
-              Access Dashboard
-            </Button>
-
+              <span>{loading ? 'Initializing session...' : 'Access Control Center'}</span>
+              {!loading && <ArrowRight className="h-4 w-4" />}
+            </button>
           </form>
-
-          {/* Security Notice */}
-          <div className="mt-5 text-center text-xs font-bold uppercase tracking-widest text-gray-400 flex items-center justify-center space-x-1.5 border-t border-gray-100 pt-4">
-            <ShieldCheck className="h-4 w-4 text-emerald-500 flex-shrink-0" />
-            <span>Enterprise Role-Based Authentication</span>
-          </div>
 
         </div>
 

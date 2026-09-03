@@ -1,11 +1,39 @@
-/**
- * @file chatController.js
- * @description Controller actions for chat conversations and real-time messaging persistence.
- */
-
 const Conversation = require('../../models/Conversation');
 const Message = require('../../models/Message');
 const User = require('../../models/User');
+const PartnerMatch = require('../../models/PartnerMatch');
+
+/**
+ * Helper to check if two users are allowed to chat.
+ * Connected partners (status = 'accepted') or special accounts (Aryan Kumar, trainers, admins) can chat.
+ */
+const canUsersChat = async (user1Id, user2Id) => {
+  const user1 = await User.findById(user1Id);
+  const user2 = await User.findById(user2Id);
+
+  if (!user1 || !user2) return false;
+
+  // Allow special accounts (Aryan Kumar demo user, gym owners, admins)
+  if (
+    user1.email === 'aryan@liftlink.com' ||
+    user2.email === 'aryan@liftlink.com' ||
+    user1.role !== 'user' ||
+    user2.role !== 'user'
+  ) {
+    return true;
+  }
+
+  // Regular user-to-user partner chat requires an accepted PartnerMatch
+  const match = await PartnerMatch.findOne({
+    $or: [
+      { requester: user1Id, recipient: user2Id },
+      { requester: user2Id, recipient: user1Id }
+    ],
+    status: 'accepted'
+  });
+
+  return !!match;
+};
 
 /**
  * @desc    Get all conversations for the logged in user
@@ -102,24 +130,39 @@ const getMessages = async (req, res) => {
  */
 const sendMessage = async (req, res) => {
   try {
-    const { conversationId, recipientId, content, messageType, invitation } = req.body;
+    const { conversationId, recipientId, content, message: bodyMessage, messageType, invitation } = req.body;
     const senderId = req.user._id;
 
-    if (!content || !content.trim()) {
+    const messageText = content || bodyMessage;
+
+    if (!messageText || !messageText.trim()) {
       return res.status(400).json({ success: false, message: 'Message content is required.' });
     }
 
     let conversation;
     if (conversationId) {
       conversation = await Conversation.findById(conversationId);
-    } else if (recipientId) {
-      conversation = await Conversation.findOne({
-        participants: { $all: [senderId, recipientId] }
-      });
-      if (!conversation) {
-        conversation = await Conversation.create({
-          participants: [senderId, recipientId]
+    }
+
+    if (!conversation) {
+      let targetRecipientId = recipientId;
+      if (targetRecipientId) {
+        conversation = await Conversation.findOne({
+          participants: { $all: [senderId, targetRecipientId] }
         });
+        if (!conversation) {
+          const isAllowed = await canUsersChat(senderId, targetRecipientId);
+          if (!isAllowed) {
+            return res.status(403).json({
+              success: false,
+              message: 'You must be connected partners to start a private chat.'
+            });
+          }
+
+          conversation = await Conversation.create({
+            participants: [senderId, targetRecipientId]
+          });
+        }
       }
     }
 
@@ -131,26 +174,46 @@ const sendMessage = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Not authorized for this conversation.' });
     }
 
-    const receiverId = conversation.participants.find(p => p.toString() !== senderId.toString());
+    const receiverId = conversation.participants.find(p => p.toString() !== senderId.toString()) || senderId;
 
-    const message = await Message.create({
+    // Verify connection permissions if both users are regular users
+    const isAllowed = await canUsersChat(senderId, receiverId);
+    if (!isAllowed) {
+      return res.status(403).json({
+        success: false,
+        message: 'You must be connected partners to send messages.'
+      });
+    }
+
+    const createdMsg = await Message.create({
       conversation: conversation._id,
       sender: senderId,
       receiver: receiverId,
-      content: content.trim(),
+      content: messageText.trim(),
       messageType: messageType || 'text',
       invitation: invitation || {}
     });
 
-    conversation.lastMessage = message._id;
+    conversation.lastMessage = createdMsg._id;
     await conversation.save();
 
-    await message.populate('sender', 'name avatar');
+    await createdMsg.populate('sender', 'name avatar');
+
+    // Broadcast socket event if initialized
+    try {
+      const { getIo } = require('../../socket/socket');
+      const io = getIo();
+      if (io) {
+        io.to(`conv_${conversation._id}`).emit('receive_message', createdMsg);
+      }
+    } catch (e) {
+      // Socket not running or optional
+    }
 
     return res.status(201).json({
       success: true,
       message: 'Message sent.',
-      data: message
+      data: createdMsg
     });
   } catch (error) {
     console.error('sendMessage error:', error);
@@ -165,25 +228,34 @@ const sendMessage = async (req, res) => {
  */
 const startConversation = async (req, res) => {
   try {
-    const { recipientId } = req.body;
+    const { recipientId, partnerId } = req.body;
+    const targetRecipientId = recipientId || partnerId;
     const senderId = req.user._id;
 
-    if (!recipientId) {
+    if (!targetRecipientId) {
       return res.status(400).json({ success: false, message: 'Recipient ID is required.' });
     }
 
-    const recipient = await User.findById(recipientId);
+    const recipient = await User.findById(targetRecipientId);
     if (!recipient) {
       return res.status(404).json({ success: false, message: 'Recipient user not found.' });
     }
 
     let conversation = await Conversation.findOne({
-      participants: { $all: [senderId, recipientId] }
+      participants: { $all: [senderId, targetRecipientId] }
     }).populate('participants', 'name email avatar role fitnessGoals location');
 
     if (!conversation) {
+      const isAllowed = await canUsersChat(senderId, targetRecipientId);
+      if (!isAllowed) {
+        return res.status(403).json({
+          success: false,
+          message: 'You must be connected partners to start a private chat.'
+        });
+      }
+
       conversation = await Conversation.create({
-        participants: [senderId, recipientId]
+        participants: [senderId, targetRecipientId]
       });
       conversation = await Conversation.findById(conversation._id)
         .populate('participants', 'name email avatar role fitnessGoals location');

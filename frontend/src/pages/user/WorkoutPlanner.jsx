@@ -204,19 +204,19 @@ export const WorkoutPlanner = () => {
       {/* HEADER SECTION */}
       <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="text-left">
-          <h2 className="text-5xl font-black tracking-tight uppercase font-heading text-[#242428] leading-none">
+          <h1 className="text-5xl font-black tracking-tight uppercase font-heading text-[#242428] leading-none">
             Workout Logger & Planner
-          </h2>
+          </h1>
           <p className="text-xs text-gray-500 font-medium tracking-wide mt-1">
             Log active workout sets, track live sessions, and manage training splits.
           </p>
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center space-x-2 text-[10px] font-heading font-bold uppercase tracking-widest w-full md:w-auto shrink-0 pb-1 md:pb-0 overflow-x-auto">
+        <div className="flex items-center space-x-2 text-xs font-heading font-bold uppercase tracking-wider w-full md:w-auto shrink-0 pb-1 md:pb-0 overflow-x-auto">
           <button 
             onClick={() => setIsManualLoggerOpen(true)}
-            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-9 px-3.5 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
+            className="flex items-center space-x-1.5 bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] h-10 px-4 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>+ Log Workout Entry</span>
@@ -224,7 +224,7 @@ export const WorkoutPlanner = () => {
 
           <button 
             onClick={() => setIsLiveTrackerOpen(true)}
-            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
+            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-10 px-4 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
           >
             <Timer className="h-4 w-4 text-[#FF6B35]" />
             <span>Live Session Tracker</span>
@@ -232,7 +232,7 @@ export const WorkoutPlanner = () => {
 
           <button 
             onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
+            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-10 px-4 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
           >
             <Dumbbell className="h-4 w-4 text-gray-400" />
             <span>Custom Routine</span>
@@ -240,7 +240,7 @@ export const WorkoutPlanner = () => {
           
           <button 
             onClick={() => setIsCalendarModalOpen(true)}
-            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-9 px-3.5 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
+            className="flex items-center space-x-1.5 border border-[#E5E5E5] hover:border-black text-[#242428] bg-white h-10 px-4 rounded-[12px] transition-colors shrink-0 shadow-sm cursor-pointer"
           >
             <Calendar className="h-4 w-4 text-gray-400" />
             <span>View Calendar</span>
@@ -254,9 +254,9 @@ export const WorkoutPlanner = () => {
         {/* TODAY'S ACTIVE WORKOUT CARD (8/12 span) */}
         <div className="lg:col-span-8 bg-white border border-[#E5E5E5] rounded-[12px] p-6 shadow-sm flex flex-col justify-between space-y-6">
           <div className="space-y-4">
-            <div className="flex justify-between items-start">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
               <div>
-                <div className="flex items-center space-x-2 text-[#FF6B35] font-mono text-[9px] font-extrabold uppercase tracking-widest">
+                <div className="flex items-center space-x-2 text-[#FF6B35] font-mono text-xs font-bold uppercase tracking-wider">
                   <Flame className="h-3.5 w-3.5 animate-pulse text-[#FF6B35]" />
                   <span>TODAY'S SCHEDULED SPLIT</span>
                 </div>
@@ -265,9 +265,18 @@ export const WorkoutPlanner = () => {
                 </h3>
               </div>
 
-              <div className="flex items-center space-x-2 text-xs font-mono text-gray-400 shrink-0">
-                <Clock className="h-4 w-4" />
-                <span>Est. 45 mins</span>
+              <div className="flex items-center space-x-3 shrink-0">
+                <div className="flex items-center space-x-1.5 text-xs font-mono text-gray-400">
+                  <Clock className="h-4 w-4" />
+                  <span>Est. 45 mins</span>
+                </div>
+                <button 
+                  onClick={() => setIsLiveTrackerOpen(true)}
+                  className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] font-heading text-xs font-bold uppercase tracking-wider h-10 px-5 rounded-[12px] transition-colors flex items-center space-x-1.5 cursor-pointer shadow-sm"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  <span>START WORKOUT SESSION</span>
+                </button>
               </div>
             </div>
 
@@ -294,7 +303,7 @@ export const WorkoutPlanner = () => {
                       <span className={`font-bold ${isDone ? 'line-through text-emerald-700' : ''}`}>{ex.name}</span>
                     </div>
 
-                    <span className="text-[10px] font-mono text-gray-400 font-bold">{ex.target}</span>
+                    <span className="text-xs font-mono text-gray-400 font-bold">{ex.target}</span>
                   </div>
                 );
               })}
@@ -302,31 +311,23 @@ export const WorkoutPlanner = () => {
           </div>
 
           <div className="pt-2 flex justify-between items-center border-t border-gray-100">
-            <span className="text-[10px] font-mono text-gray-400 font-bold">
+            <span className="text-xs font-mono text-gray-500 font-bold">
               PROGRESS: {completedExercises.length} / {todaysExercises.length} EXERCISES COMPLETED
             </span>
-
-            <button 
-              onClick={() => setIsLiveTrackerOpen(true)}
-              className="bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] font-heading text-[10px] font-bold uppercase tracking-widest h-10 px-6 rounded-[12px] transition-colors flex items-center space-x-1.5 cursor-pointer shadow-sm"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span>START WORKOUT SESSION</span>
-            </button>
           </div>
         </div>
 
         {/* AI WORKOUT RECOMMENDATION BOX (4/12 span) */}
         <div className="lg:col-span-4 bg-[#242428] text-white rounded-[12px] p-6 shadow-sm border border-[#E5E5E5] flex flex-col justify-between relative overflow-hidden">
           <div className="space-y-4 relative z-10 font-sans">
-            <div className="flex items-center space-x-2 text-[#FF6B35] font-mono text-[9px] font-extrabold uppercase tracking-widest">
+            <div className="flex items-center space-x-2 text-[#FF6B35] font-mono text-xs font-bold uppercase tracking-wider">
               <Sparkles className="h-3.5 w-3.5 animate-pulse text-[#FF6B35]" />
               <span>AI Intelligent Planner</span>
             </div>
 
-            <h4 className="text-2xl font-black uppercase font-heading tracking-tight leading-none text-white">
+            <h3 className="text-2xl font-black uppercase font-heading tracking-tight leading-none text-white">
               AI Smart Routine Generator
-            </h4>
+            </h3>
 
             <p className="text-xs text-gray-300 leading-relaxed">
               "Based on your recent push-pull splits and 7-day streak consistency, we recommend a heavy hypertrophy day."
@@ -337,16 +338,16 @@ export const WorkoutPlanner = () => {
               <div>Duration: <strong>45 Mins</strong></div>
               <div>Rest Interval: <strong>90 Secs</strong></div>
             </div>
-          </div>
 
-          <button 
-            onClick={handleGenerateAIWorkout}
-            disabled={isGeneratingAI}
-            className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-[10px] font-bold uppercase tracking-widest h-10 rounded-[12px] transition-colors mt-6 flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isGeneratingAI ? 'animate-spin' : ''}`} />
-            <span>{isGeneratingAI ? 'Generating Split...' : 'Generate New Routine'}</span>
-          </button>
+            <button 
+              onClick={handleGenerateAIWorkout}
+              disabled={isGeneratingAI}
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-heading text-xs font-bold uppercase tracking-wider h-10 rounded-[12px] transition-colors mt-4 flex items-center justify-center space-x-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isGeneratingAI ? 'animate-spin' : ''}`} />
+              <span>{isGeneratingAI ? 'Generating Split...' : 'Generate New Routine'}</span>
+            </button>
+          </div>
         </div>
 
       </div>

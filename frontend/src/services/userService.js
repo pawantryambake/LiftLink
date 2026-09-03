@@ -16,6 +16,24 @@ export const userService = {
     return api.post('/user/onboarding', data);
   },
 
+  // Progress Photos
+  async getProgressPhotos() {
+    return api.get('/user/progress-photos');
+  },
+  async uploadProgressPhoto(file) {
+    const formData = new FormData();
+    formData.append('photo', file);
+    const token = localStorage.getItem('liftlink_token');
+    const response = await fetch('/api/user/progress-photos', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    });
+    return response.json();
+  },
+
   // Workouts
   async getWorkouts(params = {}) {
     const query = new URLSearchParams(params).toString();

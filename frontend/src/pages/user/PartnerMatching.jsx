@@ -12,9 +12,11 @@ import {
   Info, 
   Filter,
   CheckCircle,
+  MessageSquare,
   X
 } from 'lucide-react';
 import partnerService from '../../services/partnerService';
+import chatService from '../../services/chatService';
 
 export const PartnerMatching = () => {
   const navigate = useNavigate();
@@ -96,6 +98,81 @@ export const PartnerMatching = () => {
     } catch (err) {
       console.error('Respond request failed:', err);
     }
+  };
+
+  const handleStartChat = async (partnerId) => {
+    try {
+      const res = await chatService.startConversation(partnerId);
+      if (res.success && res.data) {
+        navigate('/user/chat', { state: { conversationId: res.data._id, partnerId } });
+      } else {
+        navigate('/user/chat');
+      }
+    } catch (err) {
+      console.error('Failed to start chat:', err);
+      navigate('/user/chat');
+    }
+  };
+
+  const renderPartnerActionButton = (item, isLarge = false) => {
+    const sizeClasses = isLarge
+      ? 'px-6 py-3 rounded-[12px] text-xs'
+      : 'px-4 py-2 rounded-[8px] text-xs';
+
+    if (item.requestStatus === 'accepted') {
+      return (
+        <button
+          onClick={() => handleStartChat(item._id)}
+          className={`${sizeClasses} font-heading font-bold uppercase tracking-wider bg-[#FF6B35] hover:bg-[#E85C27] text-white transition-colors cursor-pointer shrink-0 flex items-center space-x-1.5`}
+        >
+          <MessageSquare className="h-3.5 w-3.5" />
+          <span>CHAT</span>
+        </button>
+      );
+    }
+
+    if (item.requestStatus === 'pending') {
+      if (item.requestDirection === 'incoming') {
+        return (
+          <button
+            onClick={() => handleRespondRequest(item.matchId, 'accepted')}
+            className={`${sizeClasses} font-heading font-bold uppercase tracking-wider bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer shrink-0`}
+          >
+            ACCEPT REQUEST
+          </button>
+        );
+      } else {
+        return (
+          <button
+            onClick={() => item.matchId && handleRespondRequest(item.matchId, 'cancelled')}
+            title="Click to cancel pending request"
+            className={`${sizeClasses} font-heading font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-300 hover:bg-amber-100 transition-colors cursor-pointer shrink-0`}
+          >
+            PENDING
+          </button>
+        );
+      }
+    }
+
+    if (item.requestStatus === 'rejected') {
+      return (
+        <button
+          onClick={() => handleSendRequest(item._id, item.name)}
+          className={`${sizeClasses} font-heading font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors cursor-pointer shrink-0`}
+        >
+          RE-CONNECT
+        </button>
+      );
+    }
+
+    return (
+      <button
+        onClick={() => handleSendRequest(item._id, item.name)}
+        className={`${sizeClasses} font-heading font-bold uppercase tracking-wider bg-[#FF6B35] hover:bg-[#E85C27] text-white transition-colors cursor-pointer shrink-0`}
+      >
+        CONNECT
+      </button>
+    );
   };
 
   const bestMatch = partners[0];
@@ -306,17 +383,7 @@ export const PartnerMatching = () => {
                         View Full Profile
                       </button>
 
-                      <button 
-                        onClick={() => handleSendRequest(bestMatch._id, bestMatch.name)}
-                        disabled={bestMatch.requestStatus !== 'none'}
-                        className={`px-6 py-3 rounded-[12px] font-heading text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                          bestMatch.requestStatus !== 'none'
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-                            : 'bg-[#FF6B35] hover:bg-[#E85C27] text-white'
-                        }`}
-                      >
-                        {bestMatch.requestStatus !== 'none' ? bestMatch.requestStatus.toUpperCase() : 'CONNECT'}
-                      </button>
+                      {renderPartnerActionButton(bestMatch, true)}
                     </div>
                   </div>
                 </div>
@@ -363,17 +430,7 @@ export const PartnerMatching = () => {
                         Profile
                       </button>
 
-                      <button 
-                        onClick={() => handleSendRequest(item._id, item.name)}
-                        disabled={item.requestStatus !== 'none'}
-                        className={`px-4 py-2 rounded-[8px] font-heading text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                          item.requestStatus !== 'none'
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-[#FF6B35] hover:bg-[#E85C27] text-white'
-                        }`}
-                      >
-                        {item.requestStatus !== 'none' ? item.requestStatus.toUpperCase() : 'CONNECT'}
-                      </button>
+                      {renderPartnerActionButton(item, false)}
                     </div>
                   </div>
                 ))}

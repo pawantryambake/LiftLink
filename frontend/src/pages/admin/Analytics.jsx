@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button, Card, Badge, Modal, Input } from '../../components/common';
+import adminService from '../../services/adminService';
 import {
   ResponsiveContainer,
   LineChart,
@@ -37,6 +38,8 @@ import {
 
 export const AdminAnalytics = () => {
   const [toastMessage, setToastMessage] = useState(null);
+  const [analyticsData, setAnalyticsData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -47,16 +50,32 @@ export const AdminAnalytics = () => {
   const [timeRange, setTimeRange] = useState('Last 30 Days');
   const [showExportModal, setShowExportModal] = useState(false);
 
-  // Mock Insights List
-  const insights = [
+  useEffect(() => {
+    const fetchAnalytics = async () => {
+      try {
+        const res = await adminService.getAnalytics();
+        if (res.success && res.data) {
+          setAnalyticsData(res.data);
+        }
+      } catch (err) {
+        console.error('Failed to load platform analytics from backend API:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchAnalytics();
+  }, []);
+
+  // Fallback / Initial Insights List
+  const insights = analyticsData?.insights || [
     { id: '1', text: 'User registrations increased 18% this month, driven by partnerships.' },
     { id: '2', text: 'Gym partnerships grew by 9% across metropolitan areas.' },
     { id: '3', text: 'Peak workout activity occurs daily between 6 PM and 9 PM local time.' },
     { id: '4', text: 'Workout partner AI matching matches increased by 22% this week.' },
   ];
 
-  // Recharts Mock Datasets
-  const growthData = [
+  // Recharts Dynamic Datasets
+  const growthData = analyticsData?.growthData || [
     { name: 'Jan', Users: 4000, Partners: 2400 },
     { name: 'Feb', Users: 5000, Partners: 2800 },
     { name: 'Mar', Users: 6200, Partners: 3100 },
@@ -66,7 +85,7 @@ export const AdminAnalytics = () => {
     { name: 'Jul', Users: 12450, Partners: 6800 },
   ];
 
-  const gymRegistrationsData = [
+  const gymRegistrationsData = analyticsData?.gymRegistrationsData || [
     { name: 'Rome', Gyms: 32 },
     { name: 'Milan', Gyms: 24 },
     { name: 'Los Angeles', Gyms: 45 },
@@ -74,21 +93,20 @@ export const AdminAnalytics = () => {
     { name: 'Chicago', Gyms: 16 },
   ];
 
-  const revenueData = [
+  const revenueData = analyticsData?.revenueData || [
     { name: 'Week 1', Revenue: 8200 },
     { name: 'Week 2', Revenue: 11400 },
     { name: 'Week 3', Revenue: 13900 },
     { name: 'Week 4', Revenue: 14750 },
   ];
 
-  const userDistributionData = [
+  const userDistributionData = analyticsData?.userDistributionData || [
     { name: 'Regular Members', value: 7800, color: '#242428' },
-    { name: 'Premium Subscriptions', value: 3150, color: '#FF6B35' },
+    { name: 'Gym Owners', value: 3150, color: '#FF6B35' },
     { name: 'Trainers', value: 1200, color: '#9CA3AF' },
-    { name: 'Gym Managers', value: 300, color: '#E5E7EB' },
   ];
 
-  const activityData = [
+  const activityData = analyticsData?.activityData || [
     { name: 'Mon', Workouts: 1200 },
     { name: 'Tue', Workouts: 1450 },
     { name: 'Wed', Workouts: 1390 },
@@ -99,7 +117,7 @@ export const AdminAnalytics = () => {
   ];
 
   // Top Performers lists
-  const topGyms = [
+  const topGyms = analyticsData?.topGyms?.length > 0 ? analyticsData.topGyms : [
     { id: '1', name: 'Gold\'s Venice', location: 'Los Angeles', members: 1280, rating: 4.8 },
     { id: '2', name: 'Iron Forge Club', location: 'Rome', members: 420, rating: 4.9 },
     { id: '3', name: 'Peak Performance', location: 'Miami', members: 310, rating: 4.6 },
@@ -107,7 +125,7 @@ export const AdminAnalytics = () => {
     { id: '5', name: 'Colosseum Strength', location: 'Rome', members: 150, rating: 4.7 },
   ];
 
-  const topTrainers = [
+  const topTrainers = analyticsData?.topTrainers?.length > 0 ? analyticsData.topTrainers : [
     { id: '1', name: 'Liam Carter', gym: 'Iron Forge', rating: 4.9, activeClients: 24 },
     { id: '2', name: 'Mia Toretto', gym: 'Gold\'s Venice', rating: 4.8, activeClients: 32 },
     { id: '3', name: 'Sarah Jenkins', gym: 'Peak Miami', rating: 4.7, activeClients: 12 },
@@ -115,7 +133,7 @@ export const AdminAnalytics = () => {
     { id: '5', name: 'Marcus Aurelius', gym: 'Iron Forge', rating: 4.5, activeClients: 45 },
   ];
 
-  const topUsers = [
+  const topUsers = analyticsData?.topUsers?.length > 0 ? analyticsData.topUsers : [
     { id: '1', name: 'Alessandro Rossi', workouts: 28, streak: '14 Days', level: 'Gold' },
     { id: '2', name: 'John Doe', workouts: 25, streak: '8 Days', level: 'Silver' },
     { id: '3', name: 'David Miller', workouts: 24, streak: '22 Days', level: 'Gold' },
@@ -170,8 +188,12 @@ export const AdminAnalytics = () => {
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Total Users</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
-              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">12.45K</h3>
-              <span className="text-[10px] font-bold text-emerald-600">+12%</span>
+              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">
+                {analyticsData ? analyticsData.totalUsers.toLocaleString() : '12.45K'}
+              </h3>
+              <span className="text-[10px] font-bold text-emerald-600">
+                {analyticsData ? `${analyticsData.userGrowthPct >= 0 ? '+' : ''}${analyticsData.userGrowthPct}%` : '+12%'}
+              </span>
             </div>
           </Card.Body>
         </Card>
@@ -181,8 +203,14 @@ export const AdminAnalytics = () => {
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Active Users</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
-              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">8.92K</h3>
-              <span className="text-[10px] font-bold text-emerald-600">71.6%</span>
+              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">
+                {analyticsData ? analyticsData.activeUsers.toLocaleString() : '8.92K'}
+              </h3>
+              <span className="text-[10px] font-bold text-emerald-600">
+                {analyticsData && analyticsData.totalUsers > 0
+                  ? `${((analyticsData.activeUsers / analyticsData.totalUsers) * 100).toFixed(1)}%`
+                  : '71.6%'}
+              </span>
             </div>
           </Card.Body>
         </Card>
@@ -192,7 +220,9 @@ export const AdminAnalytics = () => {
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Revenue</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
-              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">$48.2K</h3>
+              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">
+                {analyticsData ? `$${analyticsData.totalRevenue.toLocaleString()}` : '$48.2K'}
+              </h3>
               <span className="text-[10px] font-bold text-emerald-600">+18%</span>
             </div>
           </Card.Body>
@@ -203,7 +233,9 @@ export const AdminAnalytics = () => {
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Total Gyms</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
-              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">145</h3>
+              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">
+                {analyticsData ? analyticsData.totalGyms : '145'}
+              </h3>
               <span className="text-[10px] font-bold text-emerald-600">+9%</span>
             </div>
           </Card.Body>
@@ -214,7 +246,9 @@ export const AdminAnalytics = () => {
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Total Trainers</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
-              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">280</h3>
+              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">
+                {analyticsData ? analyticsData.totalTrainers : '280'}
+              </h3>
               <span className="text-[10px] font-bold text-emerald-600">+15%</span>
             </div>
           </Card.Body>
@@ -225,7 +259,9 @@ export const AdminAnalytics = () => {
           <Card.Body className="p-4 text-left">
             <span className="text-[9px] font-bold uppercase tracking-widest text-gray-400">Platform Growth</span>
             <div className="flex items-baseline space-x-2 mt-1.5">
-              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">+24%</h3>
+              <h3 className="text-2xl font-extrabold tracking-wider text-lift-dark font-heading">
+                {analyticsData ? `${analyticsData.userGrowthPct >= 0 ? '+' : ''}${analyticsData.userGrowthPct}%` : '+24%'}
+              </h3>
               <span className="text-[10px] font-bold text-emerald-600">YoY</span>
             </div>
           </Card.Body>

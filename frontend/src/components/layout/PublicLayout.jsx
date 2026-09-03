@@ -3,6 +3,7 @@ import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Menu, X, LogOut, ArrowRight } from 'lucide-react';
 import Button from '../common/Button';
+import Logo from '../common/Logo';
 
 export const PublicLayout = () => {
   const { user, logout } = useAuth();
@@ -22,22 +23,13 @@ export const PublicLayout = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-lift-bg text-lift-dark font-sans select-none">
+    <div className="flex min-h-screen flex-col bg-lift-bg text-lift-dark font-sans select-none overflow-x-hidden">
       {/* Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-[#E5E5E5] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-3.5 sm:px-6 py-3 sm:py-4">
           {/* Logo / Brand */}
-          <Link to="/" className="flex items-center space-x-2.5 text-2xl font-bold tracking-tight text-lift-dark">
-            <div className="flex h-9 w-9 items-center justify-center border border-[#E5E5E5] bg-lift-accent text-lift-dark rounded-[8px]">
-              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5Z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
-              </svg>
-            </div>
-            <span className="font-heading tracking-widest text-3xl pt-1">
-              LIFT<span className="text-lift-dark">LINK</span>
-            </span>
+          <Link to="/">
+            <Logo size="md" />
           </Link>
 
           {/* Desktop Nav Links */}
@@ -100,7 +92,7 @@ export const PublicLayout = () => {
 
         {/* Mobile Dropdown Nav */}
         {mobileMenuOpen && (
-          <div className="border-t border-[#E5E5E5] bg-white px-6 py-4 md:hidden">
+          <div className="border-t border-[#E5E5E5] bg-white px-4 sm:px-6 py-4 md:hidden">
             <div className="space-y-3 pb-4">
               <Link
                 to="/"
@@ -161,34 +153,25 @@ export const PublicLayout = () => {
       </header>
 
       {/* Content Container */}
-      <main className="flex-grow bg-lift-bg">
+      <main className="flex-grow bg-lift-bg overflow-x-hidden">
         <Outlet />
       </main>
 
       {/* Footer */}
       <footer className="border-t border-[#E5E5E5] bg-white text-lift-dark">
-        <div className="mx-auto max-w-7xl px-6 py-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 sm:py-10">
           {/* Top row */}
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-10 pb-8 border-b border-[#E5E5E5]">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-8 md:gap-10 pb-8 border-b border-[#E5E5E5]">
             {/* Brand */}
             <div className="space-y-3">
-              <div className="flex items-center space-x-2.5">
-                <div className="flex h-8 w-8 items-center justify-center border border-[#E5E5E5] bg-lift-accent text-lift-dark rounded-[6px]">
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 2L2 7l10 5 10-5-10-5Z" />
-                    <path d="M2 17l10 5 10-5" />
-                    <path d="M2 12l10 5 10-5" />
-                  </svg>
-                </div>
-                <span className="font-heading tracking-widest text-2xl pt-0.5">LIFT<span className="text-lift-dark">LINK</span></span>
-              </div>
+              <Logo size="md" />
               <p className="text-xs text-gray-500 max-w-[220px] leading-relaxed">
                 The all-in-one fitness platform for partners, gyms, and certified coaches.
               </p>
             </div>
 
             {/* Nav columns */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 text-xs font-bold uppercase tracking-wider">
+            <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8 text-xs font-bold uppercase tracking-wider">
               <div className="space-y-3">
                 <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-4">Platform</p>
                 <Link to="/about" className="block text-gray-600 hover:text-[#FF6B35] transition-colors">About</Link>

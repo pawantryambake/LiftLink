@@ -2,7 +2,7 @@
  * @file authMiddleware.js
  * @description JWT verification middleware.
  * Extracts and verifies Bearer token from the Authorization header.
- * Attaches the decoded user object to req.user.
+ * Attaches the decoded user object to req.user and enforces account status checks.
  */
 
 const jwt = require('jsonwebtoken');
@@ -38,6 +38,24 @@ const protect = async (req, res, next) => {
         success: false,
         message: 'Account is suspended. Contact support.',
       });
+    }
+
+    // Role-specific status checks for Gym Owners
+    if (user.role === 'gymOwner') {
+      if (user.accountStatus === 'pending') {
+        return res.status(403).json({
+          success: false,
+          message: 'Your account is awaiting admin approval.',
+          status: 'pending',
+        });
+      }
+      if (user.accountStatus === 'rejected' || user.accountStatus === 'suspended') {
+        return res.status(403).json({
+          success: false,
+          message: 'Your gym owner account has been suspended or rejected. Please contact the administrator.',
+          status: user.accountStatus,
+        });
+      }
     }
 
     req.user = user;

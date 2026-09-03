@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import api from '../../services/api';
 import { 
   Sparkles, 
   MapPin, 
@@ -40,8 +41,8 @@ export const FindTrainers = () => {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Mock trainers database
-  const trainersList = [
+  // Trainers database state
+  const [trainersList, setTrainersList] = useState([
     {
       id: 1,
       name: 'Aryan Kumar',
@@ -56,7 +57,39 @@ export const FindTrainers = () => {
       skills: ['Powerlifting', 'Hypertrophy', 'Kettlebell'],
       img: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&w=300&h=300&q=80',
       featured: true
-    },
+    }
+  ]);
+
+  useEffect(() => {
+    async function loadTrainers() {
+      try {
+        const res = await api.get('/trainers');
+        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+          const apiTrainers = res.data.map((t, idx) => ({
+            id: t._id,
+            name: t.name || t.user?.name || 'Coach',
+            experience: `${t.experienceYears || 5} Years`,
+            rating: t.rating || 4.9,
+            sessionsCompleted: t.totalSessions || 150,
+            price: `₹${t.hourlyRate || 800}`,
+            gym: t.gym?.name || 'Partner Gym',
+            specialization: 'muscle',
+            languages: 'English, Hindi',
+            online: true,
+            skills: t.specializations || ['Strength', 'Nutrition'],
+            img: t.user?.avatar || 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?auto=format&fit=crop&w=300&h=300&q=80',
+            featured: idx === 0
+          }));
+          setTrainersList(apiTrainers);
+        }
+      } catch (err) {
+        console.error('Failed to load trainers from API:', err);
+      }
+    }
+    loadTrainers();
+  }, []);
+
+  const fallbackTrainers = [
     {
       id: 2,
       name: 'Ananya Sen',

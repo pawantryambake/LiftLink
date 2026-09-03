@@ -199,14 +199,24 @@ export const PartnerProfile = () => {
               <div className="flex flex-col gap-2 font-heading text-[10px] font-bold uppercase tracking-wider w-28">
                 <button 
                   onClick={handleConnect}
-                  disabled={profileData.requestStatus !== 'none'}
-                  className={`w-full h-8.5 rounded-[12px] transition-colors cursor-pointer ${
-                    profileData.requestStatus !== 'none'
+                  disabled={profileData.requestStatus === 'accepted' || profileData.requestStatus === 'pending'}
+                  className={`w-full h-8.5 rounded-[12px] font-bold uppercase transition-colors cursor-pointer ${
+                    profileData.requestStatus === 'accepted'
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
+                      : profileData.requestStatus === 'pending'
+                      ? 'bg-amber-50 text-amber-700 border border-amber-300'
+                      : profileData.requestStatus === 'rejected'
+                      ? 'bg-rose-50 text-rose-700 border border-rose-200'
                       : 'bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35]'
                   }`}
                 >
-                  {profileData.requestStatus !== 'none' ? profileData.requestStatus.toUpperCase() : 'CONNECT'}
+                  {profileData.requestStatus === 'accepted'
+                    ? 'CONNECTED'
+                    : profileData.requestStatus === 'pending'
+                    ? 'PENDING'
+                    : profileData.requestStatus === 'rejected'
+                    ? 'RE-CONNECT'
+                    : 'CONNECT'}
                 </button>
                 <button 
                   onClick={handleStartChat}

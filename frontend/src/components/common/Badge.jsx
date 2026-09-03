@@ -12,8 +12,9 @@ export const Badge = ({
     warning: 'bg-amber-50 text-amber-700 border-amber-200',
     error: 'bg-red-50 text-red-700 border-red-200',
     info: 'bg-cyan-50 text-cyan-700 border-cyan-200',
-    neutral: 'bg-white text-lift-dark border-[#E5E5E5]',
+    neutral: 'bg-white text-[#242428] border-[#E5E5E5]',
     accent: 'bg-[#FFF4EF] text-[#FF6B35] border border-[#FF6B35]/30 font-extrabold',
+    outline: 'bg-transparent text-[#242428] border-[#E5E5E5]',
   };
 
   return (

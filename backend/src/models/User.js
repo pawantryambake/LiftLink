@@ -17,6 +17,12 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, default: '' },
     bio: { type: String, default: '' },
     isActive: { type: Boolean, default: true },
+    accountStatus: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected', 'suspended'],
+      default: 'pending',
+    },
+    gymName: { type: String, default: '' },
 
     // Fitness profile (users)
     fitnessLevel: { type: String, enum: ['beginner', 'intermediate', 'advanced', ''], default: '' },

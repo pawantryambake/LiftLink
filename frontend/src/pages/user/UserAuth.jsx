@@ -1,16 +1,8 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { 
-  Eye, 
-  EyeOff, 
-  Sparkles,
-  Users,
-  ShieldCheck,
-  Award,
-  AlertCircle
-} from 'lucide-react';
-import { Button, Input } from '../../components/common';
+import { Eye, EyeOff, AlertCircle, ArrowRight, ChevronLeft } from 'lucide-react';
+import Logo from '../../components/common/Logo';
 
 export const UserAuth = () => {
   const { login, register, logout } = useAuth();
@@ -23,23 +15,29 @@ export const UserAuth = () => {
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
 
   // Form Fields - Register
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
-  const [regPhone, setRegPhone] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [showRegPassword, setShowRegPassword] = useState(false);
-  const [showRegConfirmPassword, setShowRegConfirmPassword] = useState(false);
-  const [agreeTerms, setAgreeTerms] = useState(false);
+
+  useEffect(() => {
+    setLoginEmail('');
+    setLoginPassword('');
+    setRegName('');
+    setRegEmail('');
+    setRegPassword('');
+    setRegConfirmPassword('');
+    setErrorMessage(null);
+  }, [isLogin]);
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage(null);
     if (!loginEmail || !loginPassword) {
-      setErrorMessage("Please enter both email address and password.");
+      setErrorMessage("Please enter your email and password.");
       return;
     }
     setLoading(true);
@@ -49,12 +47,13 @@ export const UserAuth = () => {
         if (res.user.role !== 'user') {
           logout();
           const roleTitle = res.user.role === 'admin' ? 'Platform Admin' : 'Gym Owner';
-          setErrorMessage(`Access denied. Your account role is ${roleTitle}. Please use the ${roleTitle} login portal.`);
+          setErrorMessage(`Access denied. Please use the ${roleTitle} portal.`);
         } else {
+          setLoginPassword('');
           navigate('/user/dashboard');
         }
       } else {
-        setErrorMessage(res.message || "Authentication failed. Please check your credentials.");
+        setErrorMessage(res.message || "Invalid credentials. Please try again.");
       }
     } catch (err) {
       setErrorMessage("Authentication error. Please try again.");
@@ -67,21 +66,19 @@ export const UserAuth = () => {
     e.preventDefault();
     setErrorMessage(null);
     if (!regName || !regEmail || !regPassword || !regConfirmPassword) {
-      setErrorMessage("Please fill in all registration fields.");
+      setErrorMessage("Please fill in all fields.");
       return;
     }
     if (regPassword !== regConfirmPassword) {
       setErrorMessage("Passwords do not match.");
       return;
     }
-    if (!agreeTerms) {
-      setErrorMessage("Please accept terms of service.");
-      return;
-    }
     setLoading(true);
     try {
       const res = await register({ name: regName, email: regEmail, password: regPassword, role: 'user' });
       if (res.success) {
+        setRegPassword('');
+        setRegConfirmPassword('');
         navigate('/user/onboarding');
       } else {
         setErrorMessage(res.message || "Registration failed. Please try again.");
@@ -94,89 +91,85 @@ export const UserAuth = () => {
   };
 
   return (
-    <div className="flex h-screen w-screen bg-[#F9F9F9] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-white overflow-hidden">
+    <div className="h-screen w-screen bg-[#F9F9F9] text-[#242428] font-sans flex overflow-hidden select-none">
       
-      {/* LEFT COLUMN: Large Motivational Panel */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[#242428] text-white flex-col justify-center p-8 xl:p-12 relative overflow-hidden h-full">
-        
-        {/* Subtle background decoration */}
-        <div className="absolute -top-32 -left-32 w-80 h-80 border border-white/5 rounded-full pointer-events-none" />
-        
-        {/* Centered Hero content */}
-        <div className="space-y-4 text-left relative z-10 max-w-sm">
-          <div className="flex items-center space-x-1.5 text-[#FF6B35] font-mono text-[8px] font-extrabold uppercase tracking-widest">
-            <Sparkles className="h-3 w-3 animate-pulse text-[#FF6B35]" />
-            <span>AI Matching ecosystem</span>
-          </div>
+      {/* LEFT PANEL (50%): Editorial Visual Panel */}
+      <div className="hidden lg:flex w-1/2 bg-[#18181B] text-white flex-col justify-between p-10 xl:p-12 h-full relative overflow-hidden shrink-0 border-r border-gray-800">
+        {/* Background Image */}
+        <div 
+          className="absolute inset-0 bg-cover bg-center opacity-[0.20] grayscale contrast-125 mix-blend-luminosity pointer-events-none"
+          style={{ backgroundImage: `url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1200&q=80')` }}
+        />
 
-          <h2 className="text-6xl xl:text-7xl font-black tracking-tight leading-none uppercase font-heading text-white">
-            NEVER<br />
-            LIFT<br />
-            ALONE<span className="text-[#FF6B35]">.</span>
-          </h2>
+        {/* Top Branding */}
+        <div className="flex items-center justify-between z-10">
+          <Link to="/">
+            <Logo size="md" textColor="text-white" />
+          </Link>
+          <span className="text-xs font-medium px-3 py-1 bg-white/10 text-gray-300 rounded-[6px] border border-white/10">
+            User Gateway
+          </span>
+        </div>
 
-          <p className="text-[11px] text-gray-300 font-medium leading-relaxed font-sans">
-            LiftLink connects you with the right workout partner, verified gyms and certified trainers through intelligent matching.
+        {/* Hero Editorial Block */}
+        <div className="my-auto z-10 space-y-4 text-left max-w-md">
+          <h1 className="text-2xl xl:text-3xl font-bold tracking-tight text-white/90 leading-snug font-sans">
+            Train Together.<br />
+            Progress Everywhere<span className="text-[#FF6B35]">.</span>
+          </h1>
+
+          <p className="text-xs text-gray-400 leading-relaxed font-sans">
+            Connect with workout partners, discover verified local gyms, design custom routines, and track strength goals in real-time.
           </p>
 
-          {/* Smaller, compact feature chips */}
-          <div className="flex flex-col gap-2 pt-2">
-            {[
-              { text: 'AI Partner Matching', icon: <Users className="h-3 w-3 text-[#FF6B35]" /> },
-              { text: 'Verified Gym Pass', icon: <ShieldCheck className="h-3 w-3 text-emerald-400" /> },
-              { text: 'Personal Trainer Booking', icon: <Award className="h-3 w-3 text-indigo-400" /> }
-            ].map((f, i) => (
-              <div key={i} className="flex items-center space-x-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-[12px] text-[10px] font-bold text-gray-200">
-                {f.icon}
-                <span>{f.text}</span>
-              </div>
-            ))}
+          {/* Feature Badges */}
+          <div className="flex flex-wrap gap-2 pt-1">
+            <span className="text-xs font-medium px-2.5 py-1 bg-white/10 text-gray-300 rounded-[6px] border border-white/10">
+              🤝 AI Partner Matching
+            </span>
+            <span className="text-xs font-medium px-2.5 py-1 bg-white/10 text-gray-300 rounded-[6px] border border-white/10">
+              🏋️ 500+ Partner Gyms
+            </span>
           </div>
         </div>
 
+        {/* Footer Bar */}
+        <div className="flex items-center justify-between z-10 border-t border-white/10 pt-4 text-xs font-medium text-gray-400">
+          <span>LiftLink Athletics</span>
+          <span>Secure Encrypted Gateway</span>
+        </div>
       </div>
 
-      {/* RIGHT COLUMN: Vertically Centered Form Box */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-6 sm:p-12 overflow-y-auto h-full text-left">
+      {/* RIGHT PANEL (50%): Focal Form Container */}
+      <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center p-6 sm:p-10 xl:p-12 h-full overflow-hidden">
         
-        <div className="w-full max-w-md space-y-6">
+        {/* Form Container Container */}
+        <div className="w-full max-w-[380px] mx-auto space-y-5 text-left">
           
-          {/* Top Toggle Switch Header */}
-          <div className="space-y-2">
-            <div className="flex justify-between items-center">
-              <h3 className="text-3xl font-black uppercase font-heading text-[#242428] leading-none">
-                {isLogin ? 'Member Login' : 'Create Account'}
-              </h3>
-              
-              <div className="flex border border-[#E5E5E5] rounded-[12px] p-0.5 bg-gray-50 text-[9px] font-heading font-bold uppercase tracking-wider">
-                <button
-                  type="button"
-                  onClick={() => { setIsLogin(true); setErrorMessage(null); }}
-                  className={`px-3 py-1 rounded-[6px] transition-colors cursor-pointer ${
-                    isLogin ? 'bg-[#FF6B35] text-white' : 'text-gray-500 hover:text-black'
-                  }`}
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setIsLogin(false); setErrorMessage(null); }}
-                  className={`px-3 py-1 rounded-[6px] transition-colors cursor-pointer ${
-                    !isLogin ? 'bg-[#FF6B35] text-white' : 'text-gray-500 hover:text-black'
-                  }`}
-                >
-                  Register
-                </button>
-              </div>
-            </div>
-            <p className="text-xs text-gray-500 font-medium">
-              {isLogin ? 'Enter your credentials to access your LiftLink portal.' : 'Sign up today to find your ideal gym partner.'}
+          {/* Top Back Navigation (Streamlined single path - Issue 2 & 3 Fix) */}
+          <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <Link to="/" className="inline-flex items-center space-x-1 text-xs font-medium text-gray-500 hover:text-gray-900 transition-colors">
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <span>Back to home</span>
+            </Link>
+          </div>
+
+          {/* Form Header */}
+          <div className="space-y-1 text-left">
+            <span className="text-xs font-semibold text-[#FF6B35] uppercase tracking-wider block">
+              {isLogin ? 'Member Portal' : 'New Registration'}
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900 font-heading">
+              {isLogin ? 'Sign in to LiftLink' : 'Create Account'}
+            </h2>
+            <p className="text-xs font-normal text-gray-500">
+              {isLogin ? 'Enter your credentials below to access your account' : 'Enter your details below to set up your member profile'}
             </p>
           </div>
 
-          {/* Inline Error Alert */}
+          {/* Error Banner */}
           {errorMessage && (
-            <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-[12px] text-xs flex items-center space-x-2 font-medium">
+            <div className="flex items-center space-x-2 bg-red-50 border border-red-200 text-red-700 text-xs p-3 rounded-[8px]">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
@@ -184,161 +177,159 @@ export const UserAuth = () => {
 
           {/* LOGIN FORM */}
           {isLogin ? (
-            <form onSubmit={handleLoginSubmit} className="space-y-4 text-xs font-sans">
-              <div className="space-y-1">
-                <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Email Address</label>
+            <form onSubmit={handleLoginSubmit} className="space-y-3.5">
+              <div className="space-y-1 text-left">
+                <label className="text-xs font-medium text-gray-700 block">Email</label>
                 <input 
-                  type="email" 
+                  type="email"
+                  autoComplete="username"
+                  required
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className="w-full border border-[#E5E5E5] rounded-[12px] h-10 px-3 bg-white outline-none focus:border-black font-semibold"
+                  placeholder="alex@example.com"
+                  className="w-full border border-gray-200 rounded-[8px] h-10 px-3 bg-white text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900 transition-colors"
                 />
               </div>
 
-              <div className="space-y-1">
-                <div className="flex justify-between items-center">
-                  <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Password</label>
-                  <a href="#forgot" onClick={(e) => { e.preventDefault(); setErrorMessage("Password reset link sent to your registered email."); }} className="text-[9px] font-mono font-bold text-gray-500 hover:text-black">Forgot?</a>
+              <div className="space-y-1 text-left">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-medium text-gray-700">Password</label>
+                  <Link to="/forgot-password" className="text-xs font-medium text-[#FF6B35] hover:underline">
+                    Forgot?
+                  </Link>
                 </div>
-                
                 <div className="relative">
                   <input 
                     type={showLoginPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full border border-[#E5E5E5] rounded-[12px] h-10 pl-3 pr-10 bg-white outline-none focus:border-black font-semibold"
+                    className="w-full border border-gray-200 rounded-[8px] h-10 pl-3 pr-9 bg-white text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900 transition-colors"
                   />
                   <button 
                     type="button"
                     onClick={() => setShowLoginPassword(!showLoginPassword)}
-                    className="absolute right-3 top-3 text-gray-400 hover:text-black cursor-pointer"
+                    className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 cursor-pointer"
                   >
                     {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-1">
-                <label className="flex items-center space-x-2 cursor-pointer text-gray-600">
-                  <input 
-                    type="checkbox" 
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="h-4 w-4 accent-[#FF6B35] rounded cursor-pointer" 
-                  />
-                  <span>Remember me for 30 days</span>
-                </label>
-              </div>
-
+              {/* Primary submit button with consistent Title Case (Issue 4 Fix) */}
               <button 
                 type="submit"
-                className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] font-heading text-[10px] font-bold uppercase tracking-widest h-10.5 rounded-[12px] transition-colors cursor-pointer shadow-sm"
+                disabled={loading}
+                className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-semibold text-sm h-11 rounded-[12px] transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2 mt-2 shadow-xs"
               >
-                Sign In to Account
+                <span>{loading ? 'Signing in...' : 'Sign In'}</span>
+                {!loading && <ArrowRight className="h-4 w-4" />}
               </button>
             </form>
           ) : (
             /* REGISTER FORM */
-            <form onSubmit={handleRegisterSubmit} className="space-y-3.5 text-xs font-sans">
-              <div className="space-y-1">
-                <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Full Name</label>
+            <form onSubmit={handleRegisterSubmit} className="space-y-3">
+              <div className="space-y-1 text-left">
+                <label className="text-xs font-medium text-gray-700 block">Full Name</label>
                 <input 
                   type="text"
+                  autoComplete="name"
+                  required
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
-                  placeholder="Pawan Kumar"
-                  className="w-full border border-[#E5E5E5] rounded-[12px] h-9.5 px-3 bg-white outline-none focus:border-black font-semibold"
+                  placeholder="Alex Johnson"
+                  className="w-full border border-gray-200 rounded-[8px] h-9.5 px-3 bg-white text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900 transition-colors"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Email Address</label>
-                  <input 
-                    type="email"
-                    value={regEmail}
-                    onChange={(e) => setRegEmail(e.target.value)}
-                    placeholder="pawan@example.com"
-                    className="w-full border border-[#E5E5E5] rounded-[12px] h-9.5 px-3 bg-white outline-none focus:border-black font-semibold"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Phone Number</label>
-                  <input 
-                    type="tel"
-                    value={regPhone}
-                    onChange={(e) => setRegPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                    className="w-full border border-[#E5E5E5] rounded-[12px] h-9.5 px-3 bg-white outline-none focus:border-black font-semibold"
-                  />
-                </div>
+              <div className="space-y-1 text-left">
+                <label className="text-xs font-medium text-gray-700 block">Email</label>
+                <input 
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                  placeholder="alex@example.com"
+                  className="w-full border border-gray-200 rounded-[8px] h-9.5 px-3 bg-white text-sm text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900 transition-colors"
+                />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5 text-left">
                 <div className="space-y-1">
-                  <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Password</label>
+                  <label className="text-xs font-medium text-gray-700 block">Password</label>
                   <div className="relative">
                     <input 
                       type={showRegPassword ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      required
                       value={regPassword}
                       onChange={(e) => setRegPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full border border-[#E5E5E5] rounded-[12px] h-9.5 pl-3 pr-9 bg-white outline-none focus:border-black font-semibold"
+                      className="w-full border border-gray-200 rounded-[8px] h-9.5 pl-3 pr-8 bg-white text-xs text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900 transition-colors"
                     />
                     <button 
                       type="button"
                       onClick={() => setShowRegPassword(!showRegPassword)}
-                      className="absolute right-2.5 top-2.5 text-gray-400 hover:text-black cursor-pointer"
+                      className="absolute right-2.5 top-2.5 text-gray-400 hover:text-gray-600 cursor-pointer"
                     >
-                      {showRegPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      {showRegPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     </button>
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[9px] font-mono font-bold uppercase text-gray-400">Confirm Password</label>
-                  <div className="relative">
-                    <input 
-                      type={showRegConfirmPassword ? 'text' : 'password'}
-                      value={regConfirmPassword}
-                      onChange={(e) => setRegConfirmPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full border border-[#E5E5E5] rounded-[12px] h-9.5 pl-3 pr-9 bg-white outline-none focus:border-black font-semibold"
-                    />
-                    <button 
-                      type="button"
-                      onClick={() => setShowRegConfirmPassword(!showRegConfirmPassword)}
-                      className="absolute right-2.5 top-2.5 text-gray-400 hover:text-black cursor-pointer"
-                    >
-                      {showRegConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
+                  <label className="text-xs font-medium text-gray-700 block">Confirm Password</label>
+                  <input 
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    value={regConfirmPassword}
+                    onChange={(e) => setRegConfirmPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full border border-gray-200 rounded-[8px] h-9.5 px-3 bg-white text-xs text-gray-900 placeholder:text-gray-400 outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900 transition-colors"
+                  />
                 </div>
               </div>
 
-              <div className="pt-1">
-                <label className="flex items-center space-x-2 cursor-pointer text-gray-600">
-                  <input 
-                    type="checkbox"
-                    checked={agreeTerms}
-                    onChange={(e) => setAgreeTerms(e.target.checked)}
-                    className="h-4 w-4 accent-[#FF6B35] rounded cursor-pointer" 
-                  />
-                  <span>I agree to LiftLink Terms of Service & Privacy Policy</span>
-                </label>
-              </div>
-
+              {/* Primary submit button with consistent Title Case (Issue 4 Fix) */}
               <button 
                 type="submit"
-                className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] font-heading text-[10px] font-bold uppercase tracking-widest h-10.5 rounded-[12px] transition-colors cursor-pointer shadow-sm"
+                disabled={loading}
+                className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white font-semibold text-sm h-11 rounded-[12px] transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2 mt-2 shadow-xs"
               >
-                Create LiftLink Account
+                <span>{loading ? 'Creating account...' : 'Create Account'}</span>
+                {!loading && <ArrowRight className="h-4 w-4" />}
               </button>
             </form>
           )}
+
+          {/* Footer Text — Left-aligned to match form's vertical axis (Issue 1 Fix) */}
+          <div className="pt-2 text-left text-xs text-gray-500">
+            {isLogin ? (
+              <>
+                Don't have an account?{' '}
+                <button 
+                  onClick={() => setIsLogin(false)}
+                  className="text-[#FF6B35] font-bold hover:underline cursor-pointer"
+                >
+                  Create account
+                </button>
+              </>
+            ) : (
+              <>
+                Already have an account?{' '}
+                <button 
+                  onClick={() => setIsLogin(true)}
+                  className="text-[#FF6B35] font-bold hover:underline cursor-pointer"
+                >
+                  Sign in
+                </button>
+              </>
+            )}
+          </div>
 
         </div>
 

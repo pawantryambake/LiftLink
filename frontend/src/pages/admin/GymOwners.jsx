@@ -22,17 +22,57 @@ import {
   CheckCircle
 } from 'lucide-react';
 
+import adminService from '../../services/adminService';
+
 export const GymOwnerManagement = () => {
   const location = useLocation();
 
-  // Mock Data Initialization
-  const [ownersList, setOwnersList] = useState([
-    { id: '1', name: 'Marcus Aurelius', gymName: 'Iron Core Fitness', city: 'Rome', email: 'marcus@ironcore.it', phone: '+39 06 123456', status: 'Approved', regDate: '2026-01-10', logo: 'IC', license: 'BL-992384-IT', address: 'Via dei Fori Imperiali 1, Rome, Italy', docPreview: 'business_license_v1.pdf' },
-    { id: '2', name: 'Arnold Schwarzenegger', gymName: 'Gold\'s Venice', city: 'Los Angeles', email: 'arnie@goldsgym.com', phone: '+1 (310) 555-0199', status: 'Approved', regDate: '2026-03-12', logo: 'GG', license: 'BL-102948-CA', address: '360 Hampton Dr, Venice, CA 90291', docPreview: 'arnold_ca_permit.pdf' },
-    { id: '3', name: 'Serena Williams', gymName: 'Peak Performance Gym', city: 'Miami', email: 'serena@peakmiami.com', phone: '+1 (305) 555-8833', status: 'Pending', regDate: '2026-07-30', logo: 'PP', license: 'BL-887722-FL', address: '1200 Brickell Ave, Miami, FL 33131', docPreview: 'peak_performance_license.pdf' },
-    { id: '4', name: 'Tony Hawk', gymName: 'Birdhouse Skate & Gym', city: 'San Diego', email: 'tony@birdhouse.com', phone: '+1 (619) 555-7722', status: 'Suspended', regDate: '2025-08-14', logo: 'BH', license: 'BL-552299-CA', address: '4400 Carlsbad Blvd, Carlsbad, CA 92008', docPreview: 'birdhouse_skate_gym_license.pdf' },
-    { id: '5', name: 'Dwayne Johnson', gymName: 'The Iron Paradise', city: 'Miami', email: 'dwayne@ironparadise.com', phone: '+1 (305) 555-9000', status: 'Pending', regDate: '2026-07-31', logo: 'IP', license: 'BL-114400-FL', address: '800 Ocean Dr, Miami, FL 33139', docPreview: 'paradise_permit_signed.pdf' },
-  ]);
+  // Helper for consistent status display
+  const formatGymOwnerStatus = (accountStatus, isActive) => {
+    if (accountStatus === 'approved') return 'Approved';
+    if (accountStatus === 'pending') return 'Awaiting Approval';
+    if (accountStatus === 'rejected') return 'Rejected';
+    if (accountStatus === 'suspended') return 'Suspended';
+    return isActive ? 'Approved' : 'Awaiting Approval';
+  };
+
+  // Mock & Real Data State Initialization
+  const [ownersList, setOwnersList] = useState([]);
+
+  const fetchGymOwners = async () => {
+    try {
+      const res = await adminService.getGymOwners();
+      if (res && res.success && Array.isArray(res.data)) {
+        const formatted = res.data.map(o => {
+          const status = formatGymOwnerStatus(o.accountStatus, o.isActive);
+
+          return {
+            id: o._id,
+            name: o.name,
+            gymName: o.gymName || o.gym?.name || 'Partner Gym',
+            city: o.city || o.gym?.city || 'Pune',
+            email: o.email,
+            phone: o.phone || 'N/A',
+            status,
+            accountStatus: o.accountStatus || (o.isActive ? 'approved' : 'pending'),
+            isActive: typeof o.isActive !== 'undefined' ? o.isActive : o.accountStatus === 'approved',
+            regDate: o.createdAt ? new Date(o.createdAt).toISOString().split('T')[0] : '2026-01-01',
+            logo: o.name ? o.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'GO',
+            license: 'BL-VERIFIED',
+            address: o.address || 'Registered Location',
+            docPreview: 'license_document.pdf'
+          };
+        });
+        setOwnersList(formatted);
+      }
+    } catch (err) {
+      console.error('Failed to load gym owners API:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchGymOwners();
+  }, []);
 
   // UI Filter & Order States
   const [searchQuery, setSearchQuery] = useState('');
@@ -76,25 +116,53 @@ export const GymOwnerManagement = () => {
 
   // Summary Metrics calculations
   const totalOwners = ownersList.length;
-  const pendingApprovals = ownersList.filter(o => o.status === 'Pending').length;
-  const approvedOwners = ownersList.filter(o => o.status === 'Approved').length;
-  const suspendedOwners = ownersList.filter(o => o.status === 'Suspended').length;
+  const pendingApprovals = ownersList.filter(o => o.status === 'Awaiting Approval' || o.status === 'Pending' || o.accountStatus === 'pending').length;
+  const approvedOwners = ownersList.filter(o => o.status === 'Approved' || o.accountStatus === 'approved').length;
+  const suspendedOwners = ownersList.filter(o => o.status === 'Suspended' || o.accountStatus === 'suspended').length;
 
   // Real-time List Handlers
-  const handleUpdateStatus = (id, newStatus) => {
-    setOwnersList(ownersList.map(o => o.id === id ? { ...o, status: newStatus } : o));
-    if (selectedOwnerDetails?.id === id) {
-      setSelectedOwnerDetails({ ...selectedOwnerDetails, status: newStatus });
-    }
+  const handleUpdateStatus = async (id, newStatus) => {
     setActiveActionMenuId(null);
+
+    const targetStatus = (newStatus === 'Approved' || newStatus === 'approved') ? 'approved'
+      : (newStatus === 'Suspended' || newStatus === 'suspended') ? 'suspended'
+      : (newStatus === 'Rejected' || newStatus === 'rejected') ? 'rejected'
+      : 'pending';
+    const isActive = targetStatus === 'approved';
+
+    try {
+      const res = await adminService.updateGymOwnerStatus(id, { accountStatus: targetStatus, isActive });
+      if (res && res.success && res.data) {
+        const updatedUser = res.data;
+        const displayStatus = formatGymOwnerStatus(updatedUser.accountStatus, updatedUser.isActive);
+
+        setOwnersList(prev => prev.map(o => o.id === id ? {
+          ...o,
+          status: displayStatus,
+          accountStatus: updatedUser.accountStatus,
+          isActive: updatedUser.isActive,
+        } : o));
+
+        if (selectedOwnerDetails?.id === id) {
+          setSelectedOwnerDetails(prev => prev ? {
+            ...prev,
+            status: displayStatus,
+            accountStatus: updatedUser.accountStatus,
+            isActive: updatedUser.isActive,
+          } : null);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to update gym owner status in backend API:', err);
+    }
   };
 
-  const handleDeleteOwner = (id) => {
-    setOwnersList(ownersList.filter(o => o.id !== id));
+  const handleDeleteOwner = async (id) => {
+    setOwnersList(prev => prev.filter(o => o.id !== id));
     if (selectedOwnerDetails?.id === id) {
       setSelectedOwnerDetails(null);
     }
-    setSelectedOwnerIds(selectedOwnerIds.filter(oId => oId !== id));
+    setSelectedOwnerIds(prev => prev.filter(oId => oId !== id));
     setActiveActionMenuId(null);
   };
 
@@ -116,47 +184,80 @@ export const GymOwnerManagement = () => {
   };
 
   // Bulk Operators
-  const handleBulkStatusChange = (newStatus) => {
-    setOwnersList(ownersList.map(o => selectedOwnerIds.includes(o.id) ? { ...o, status: newStatus } : o));
-    setSelectedUserIds([]);
-  };
+  const handleBulkStatusChange = async (newStatus) => {
+    const targetStatus = (newStatus === 'Approved' || newStatus === 'approved') ? 'approved'
+      : (newStatus === 'Suspended' || newStatus === 'suspended') ? 'suspended'
+      : (newStatus === 'Rejected' || newStatus === 'rejected') ? 'rejected'
+      : 'pending';
+    const isActive = targetStatus === 'approved';
 
-  const handleBulkDelete = () => {
-    setOwnersList(ownersList.filter(o => !selectedOwnerIds.includes(o.id)));
+    for (const id of selectedOwnerIds) {
+      try {
+        await adminService.updateGymOwnerStatus(id, { accountStatus: targetStatus, isActive });
+      } catch (err) {}
+    }
+
+    await fetchGymOwners();
     setSelectedOwnerIds([]);
   };
 
-  // Create Owner Handler
-  const handleCreateOwner = (e) => {
+  const handleBulkDelete = () => {
+    setOwnersList(prev => prev.filter(o => !selectedOwnerIds.includes(o.id)));
+    setSelectedOwnerIds([]);
+  };
+
+  // Create Owner Handler via backend API
+  const handleCreateOwner = async (e) => {
     e.preventDefault();
     if (!newOwnerName || !newGymName || !newOwnerEmail) return;
 
-    const newOwner = {
-      id: `owner-${Math.random().toString(36).substring(2, 9)}`,
-      name: newOwnerName,
-      gymName: newGymName,
-      city: newOwnerCity || 'Unknown',
-      email: newOwnerEmail,
-      phone: newOwnerPhone || 'N/A',
-      status: 'Pending', // Awaiting validation
-      regDate: new Date().toISOString().split('T')[0],
-      logo: newGymName.split(' ').map(g => g[0]).join('').toUpperCase().substring(0, 2),
-      license: newOwnerLicense || 'BL-PENDING-US',
-      address: newOwnerAddress || 'N/A',
-      docPreview: 'uploaded_business_cert.pdf',
-    };
+    try {
+      const res = await adminService.createGymOwner({
+        name: newOwnerName,
+        gymName: newGymName,
+        city: newOwnerCity,
+        email: newOwnerEmail,
+        phone: newOwnerPhone,
+        address: newOwnerAddress,
+        license: newOwnerLicense,
+        password: 'Password123!',
+      });
 
-    setOwnersList([newOwner, ...ownersList]);
-    setShowAddModal(false);
+      if (res && res.success && res.data) {
+        const o = res.data;
+        const status = formatGymOwnerStatus(o.accountStatus, o.isActive);
+        const formatted = {
+          id: o._id,
+          name: o.name,
+          gymName: o.gymName || o.gym?.name || newGymName,
+          city: newOwnerCity || o.city || 'Pune',
+          email: o.email,
+          phone: o.phone || newOwnerPhone || 'N/A',
+          status,
+          accountStatus: o.accountStatus || 'pending',
+          isActive: o.isActive || false,
+          regDate: o.createdAt ? new Date(o.createdAt).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+          logo: o.name ? o.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'GO',
+          license: newOwnerLicense || 'BL-VERIFIED',
+          address: newOwnerAddress || 'Registered Location',
+          docPreview: 'license_document.pdf'
+        };
 
-    // Clear forms
-    setNewOwnerName('');
-    setNewGymName('');
-    setNewOwnerCity('');
-    setNewOwnerEmail('');
-    setNewOwnerPhone('');
-    setNewOwnerLicense('');
-    setNewOwnerAddress('');
+        setOwnersList(prev => [formatted, ...prev]);
+        setShowAddModal(false);
+
+        // Clear forms
+        setNewOwnerName('');
+        setNewGymName('');
+        setNewOwnerCity('');
+        setNewOwnerEmail('');
+        setNewOwnerPhone('');
+        setNewOwnerLicense('');
+        setNewOwnerAddress('');
+      }
+    } catch (err) {
+      console.error('Failed to create gym owner:', err);
+    }
   };
 
   // Extract cities for filtering dropdown
@@ -169,7 +270,7 @@ export const GymOwnerManagement = () => {
                             o.gymName.toLowerCase().includes(searchQuery.toLowerCase()) ||
                             o.email.toLowerCase().includes(searchQuery.toLowerCase());
       
-      const matchesStatus = statusFilter === 'All' || o.status === statusFilter;
+      const matchesStatus = statusFilter === 'All' || o.status === statusFilter || (statusFilter === 'Pending' && (o.status === 'Awaiting Approval' || o.status === 'Pending'));
       const matchesCity = cityFilter === 'All' || o.city === cityFilter;
 
       return matchesSearch && matchesStatus && matchesCity;
@@ -180,8 +281,8 @@ export const GymOwnerManagement = () => {
       return 0;
     });
 
-  // Pending verification sub-list (only those whose status is 'Pending')
-  const pendingAwaitingApproval = ownersList.filter(o => o.status === 'Pending');
+  // Pending verification sub-list (only those whose status is 'Pending' or 'Awaiting Approval')
+  const pendingAwaitingApproval = ownersList.filter(o => o.status === 'Pending' || o.status === 'Awaiting Approval' || o.accountStatus === 'pending');
 
   return (
     <div className="space-y-8 font-sans relative pb-12">
@@ -435,11 +536,13 @@ export const GymOwnerManagement = () => {
                       />
                     </Table.Cell>
                     {/* Gym Logo & Name */}
-                    <Table.Cell className="flex items-center space-x-3.5">
-                      <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[8px]">
-                        {owner.logo}
+                    <Table.Cell>
+                      <div className="flex items-center space-x-3.5">
+                        <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[8px]">
+                          {owner.logo}
+                        </div>
+                        <span className="font-bold text-lift-dark">{owner.gymName}</span>
                       </div>
-                      <span className="font-bold text-lift-dark">{owner.gymName}</span>
                     </Table.Cell>
                     {/* Owner Name */}
                     <Table.Cell className="font-semibold">{owner.name}</Table.Cell>
@@ -500,7 +603,7 @@ export const GymOwnerManagement = () => {
                           )}
 
                           {/* Reject */}
-                          {owner.status === 'Pending' && (
+                          {(owner.status === 'Pending' || owner.status === 'Awaiting Approval') && (
                             <button
                               onClick={() => handleUpdateStatus(owner.id, 'Rejected')}
                               className="flex w-full items-center px-4 py-2 text-xs font-bold uppercase tracking-wider text-amber-600 hover:bg-gray-50"
@@ -676,7 +779,7 @@ export const GymOwnerManagement = () => {
 
               {/* Status Action Buttons directly inside Drawer */}
               <div className="border-t border-gray-100 pt-5 mt-6 space-y-3">
-                {selectedOwnerDetails.status === 'Pending' && (
+                {(selectedOwnerDetails.status === 'Pending' || selectedOwnerDetails.status === 'Awaiting Approval') && (
                   <div className="flex gap-2.5">
                     <Button
                       variant="primary"

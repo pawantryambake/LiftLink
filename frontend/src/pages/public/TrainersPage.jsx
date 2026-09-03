@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import api from '../../services/api';
 import {
   Search,
   Star,
@@ -232,10 +233,41 @@ function TrainerCard({ trainer }) {
 }
 
 export default function TrainersPage() {
+  const [trainersData, setTrainersData] = useState(TRAINERS);
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
 
-  const filtered = TRAINERS.filter((t) => {
+  useEffect(() => {
+    async function loadTrainers() {
+      try {
+        const res = await api.get('/trainers');
+        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+          const apiTrainers = res.data.map((t) => ({
+            id: t._id,
+            name: t.name || t.user?.name || 'Coach',
+            specialization: (t.specializations && t.specializations[0]) || 'Personal Trainer',
+            category: 'strength',
+            experience: `${t.experienceYears || 5} Years`,
+            rating: t.rating || 4.9,
+            reviews: t.totalReviews || 80,
+            location: t.gym?.city || 'India',
+            price: `₹${t.hourlyRate || 1500}/session`,
+            description: t.bio || 'Certified fitness trainer dedicated to client goal achievement.',
+            tags: t.specializations || ['Strength', 'Fitness'],
+            avatar: (t.name || t.user?.name || 'TR').split(' ').map(n=>n[0]).join('').substring(0,2),
+            avatarBg: 'from-[#FC4C02] to-[#FF7A40]',
+            verified: t.isVerified || true,
+          }));
+          setTrainersData(apiTrainers);
+        }
+      } catch (err) {
+        console.error('Failed to load trainers from backend API:', err);
+      }
+    }
+    loadTrainers();
+  }, []);
+
+  const filtered = trainersData.filter((t) => {
     const matchesCategory = activeCategory === 'all' || t.category === activeCategory;
     const q = search.toLowerCase();
     const matchesSearch =
@@ -243,7 +275,7 @@ export default function TrainersPage() {
       t.name.toLowerCase().includes(q) ||
       t.specialization.toLowerCase().includes(q) ||
       t.location.toLowerCase().includes(q) ||
-      t.tags.some((tag) => tag.toLowerCase().includes(q));
+      (t.tags && t.tags.some((tag) => tag.toLowerCase().includes(q)));
     return matchesCategory && matchesSearch;
   });
 
@@ -251,13 +283,13 @@ export default function TrainersPage() {
     <div className="bg-[#F9F9F9] min-h-screen text-[#111] font-sans">
 
       {/* ── HERO ── */}
-      <section className="bg-white border-b border-[#DADADA] py-16 md:py-20">
-        <div className="max-w-5xl mx-auto px-6 text-center">
+      <section className="bg-white border-b border-[#DADADA] py-12 md:py-20">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#FC4C02] bg-[#FC4C02]/8 border border-[#FC4C02]/25 px-3 py-1 rounded-[6px] mb-5">
             <Award className="h-3 w-3" /> Certified Professionals
           </span>
           <h1
-            className="text-5xl md:text-7xl font-black uppercase tracking-tight leading-[0.95] text-[#111] mb-5"
+            className="text-4xl sm:text-5xl md:text-7xl font-black uppercase tracking-tight leading-[0.95] text-[#111] mb-5"
             style={{ fontFamily: "'Bebas Neue', sans-serif" }}
           >
             Find Your<br />
@@ -283,8 +315,8 @@ export default function TrainersPage() {
 
       {/* ── STATS BAR ── */}
       <div className="bg-white border-b border-[#DADADA]">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-8 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center gap-4 sm:gap-8 flex-wrap text-[11px] font-bold uppercase tracking-wider text-gray-500">
             <span><strong className="text-[#FC4C02] text-base font-black font-sans mr-1">1,200+</strong> Certified Trainers</span>
             <span><strong className="text-[#111] text-base font-black font-sans mr-1">98%</strong> Client Satisfaction</span>
             <span><strong className="text-[#111] text-base font-black font-sans mr-1">15+</strong> Specialisations</span>
@@ -296,7 +328,7 @@ export default function TrainersPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         {/* ── CATEGORY FILTERS ── */}
         <div className="flex flex-wrap gap-2 mb-10">
           {CATEGORIES.map((cat) => (

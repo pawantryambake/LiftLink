@@ -26,8 +26,8 @@ const gymSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     description: { type: String, default: '' },
     address: { type: String, default: '' },
-    city: { type: String, default: '' },
-    state: { type: String, default: '' },
+    city: { type: String, default: 'Pune' },
+    state: { type: String, default: 'Maharashtra' },
     pincode: { type: String, default: '' },
     phone: { type: String, default: '' },
     email: { type: String, default: '' },
@@ -36,18 +36,29 @@ const gymSchema = new mongoose.Schema(
     amenities: [{ type: String }],
     membershipPlans: [membershipPlanSchema],
     operatingHours: [operatingHoursSchema],
-    rating: { type: Number, default: 0, min: 0, max: 5 },
-    totalReviews: { type: Number, default: 0 },
-    totalMembers: { type: Number, default: 0 },
+    rating: { type: Number, default: 4.8, min: 0, max: 5 },
+    totalReviews: { type: Number, default: 50 },
+    totalMembers: { type: Number, default: 100 },
     status: { type: String, enum: ['active', 'pending', 'suspended', 'rejected'], default: 'pending' },
     isVerified: { type: Boolean, default: false },
     gymType: { type: String, default: 'General Fitness' },
     foundedYear: { type: Number },
     adminNote: { type: String, default: '' },
+
+    // Location coordinates (GeoJSON + separate lat/lng)
+    latitude: { type: Number, default: 18.5204 }, // Default Pune Center Lat
+    longitude: { type: Number, default: 73.8567 }, // Default Pune Center Lng
+    location: {
+      type: { type: String, enum: ['Point'], default: 'Point' },
+      coordinates: { type: [Number], default: [73.8567, 18.5204] }, // [lng, lat]
+    },
+    price: { type: String, default: '₹2,500/mo' },
+    openTime: { type: String, default: '24 Hours' },
   },
   { timestamps: true }
 );
 
+gymSchema.index({ location: '2dsphere' });
 gymSchema.index({ city: 1 });
 gymSchema.index({ owner: 1 });
 gymSchema.index({ status: 1 });

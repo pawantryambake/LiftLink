@@ -1,24 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Mail, Sparkles } from 'lucide-react';
+import { ArrowLeft, Mail, CheckCircle } from 'lucide-react';
 import { Button, Input } from '../../components/common';
+import authService from '../../services/authService';
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
-  const handleSubmit = (e) => {
+  // Reset form states on mount
+  useEffect(() => {
+    setEmail('');
+    setSubmitted(false);
+    setError('');
+    setSuccessMessage('');
+  }, []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     if (!email.trim()) {
-      setError("Please enter your email address.");
+      setError("Please enter your registered email address.");
       return;
     }
-    setSubmitted(true);
-  };
 
+    try {
+      setLoading(true);
+      const res = await authService.forgotPassword(email.trim());
+      if (res.success) {
+        setSubmitted(true);
+        setSuccessMessage(res.message || "If an account exists for this email, a password reset link has been sent.");
+      } else {
+        setError(res.message || "Failed to process password recovery request.");
+      }
+    } catch (err) {
+      console.error('ForgotPassword error:', err);
+      setError("Server connection error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="flex h-screen w-screen bg-[#FFFFFF] text-[#242428] font-sans selection:bg-[#FF6B35] selection:text-[#242428] overflow-hidden justify-center items-center">
@@ -39,7 +64,7 @@ export default function ForgotPasswordPage() {
             Recover Password<span className="text-[#FF6B35]">.</span>
           </h2>
           <p className="text-xs text-gray-500 font-medium leading-relaxed">
-            Enter your registered email below, and we'll transmit a secure reset code key directly to your inbox.
+            Enter your registered email below, and we'll transmit a secure reset link directly to your inbox.
           </p>
         </div>
 
@@ -51,12 +76,18 @@ export default function ForgotPasswordPage() {
 
         {submitted ? (
           <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-[12px] text-emerald-800 text-xs space-y-2">
-            <div className="font-bold flex items-center space-x-1">
-              <span>📧 Password Reset Transmitted</span>
+            <div className="font-bold flex items-center space-x-1.5 text-emerald-900">
+              <CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" />
+              <span>Password Reset Transmitted</span>
             </div>
             <p className="leading-relaxed">
-              If an account is active under <strong>{email}</strong>, you will receive a secure password recovery payload link momentarily.
+              {successMessage}
             </p>
+            <div className="pt-2">
+              <Link to="/login" className="text-[10px] font-bold uppercase tracking-wider font-heading text-[#FF6B35] hover:underline">
+                Return to login
+              </Link>
+            </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -66,6 +97,7 @@ export default function ForgotPasswordPage() {
               </label>
               <Input
                 type="email"
+                autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -76,9 +108,10 @@ export default function ForgotPasswordPage() {
 
             <Button
               type="submit"
-              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] font-heading text-xs font-bold uppercase tracking-widest h-11 rounded-[8px] transition-all duration-300"
+              disabled={loading}
+              className="w-full bg-[#FF6B35] hover:bg-[#E85C27] text-white border border-[#FF6B35] hover:border-[#E85C27] font-heading text-xs font-bold uppercase tracking-widest h-11 rounded-[8px] transition-all duration-300 disabled:opacity-50"
             >
-              Send Reset Link
+              {loading ? 'Transmitting Link...' : 'Send Reset Link'}
             </Button>
           </form>
         )}

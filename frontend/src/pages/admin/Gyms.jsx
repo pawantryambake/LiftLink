@@ -20,14 +20,50 @@ import {
   Smartphone,
 } from 'lucide-react';
 
+import adminService from '../../services/adminService';
+
 export const GymManagement = () => {
-  // Mock Data Initialization
+  // Mock & Real Data State Initialization
   const [gymsList, setGymsList] = useState([
     { id: '1', name: 'Iron Forge Club', owner: 'Marcus Aurelius', city: 'Rome', members: 420, trainers: 12, rating: 4.9, status: 'Active', logo: 'IF', bannerBg: 'bg-zinc-800', address: 'Via dei Fori Imperiali 1, Rome', email: 'contact@ironforge.it', phone: '+39 06 123456', hours: 'Mon-Sun: 24 Hours', facilities: ['Free Weights', 'Sauna', 'Olympic Racks', 'Recovery Lounge'], plans: ['Basic: $29/mo', 'Elite: $69/mo'], coords: '41.8902° N, 12.4922° E', regDate: '2026-01-10' },
     { id: '2', name: 'Gold\'s Venice', owner: 'Arnold Schwarzenegger', city: 'Los Angeles', members: 1280, trainers: 24, rating: 4.8, status: 'Active', logo: 'GV', bannerBg: 'bg-amber-800', address: '360 Hampton Dr, Venice, CA 90291', email: 'info@goldsvenice.com', phone: '+1 (310) 555-0199', hours: 'Mon-Fri: 5AM - 11PM, Sat-Sun: 7AM - 9PM', facilities: ['Powerlifting Platform', 'Outdoor Pit', 'Smoothie Bar', 'Boxing Ring'], plans: ['Standard: $49/mo', 'Gold: $89/mo'], coords: '33.9961° N, 118.4770° W', regDate: '2026-03-12' },
     { id: '3', name: 'Peak Performance Miami', owner: 'Serena Williams', city: 'Miami', members: 310, trainers: 8, rating: 4.6, status: 'Pending', logo: 'PP', bannerBg: 'bg-cyan-800', address: '1200 Brickell Ave, Miami, FL 33131', email: 'miami@peakperf.com', phone: '+1 (305) 555-8833', hours: 'Mon-Sat: 6AM - 10PM', facilities: ['Cardio Zone', 'Swimming Pool', 'Pilates Reformer', 'Tennis Courts'], plans: ['Monthly: $59/mo', 'Annual: $499/yr'], coords: '25.7589° N, 80.1918° W', regDate: '2026-07-30' },
     { id: '4', name: 'Vantage Cardio Center', owner: 'David Beckham', city: 'Chicago', members: 180, trainers: 6, rating: 4.2, status: 'Suspended', logo: 'VC', bannerBg: 'bg-rose-800', address: '440 N Michigan Ave, Chicago, IL 60611', email: 'chicago@vantagefit.com', phone: '+1 (312) 555-7722', hours: 'Mon-Fri: 6AM - 9PM, Sat: 8AM - 6PM', facilities: ['Spin Studio', 'Cardio Rigs', 'Juice Lounge'], plans: ['Basic: $19/mo', 'Full Access: $39/mo'], coords: '41.8904° N, 87.6237° W', regDate: '2025-08-14' },
   ]);
+
+  useEffect(() => {
+    const fetchGyms = async () => {
+      try {
+        const res = await adminService.getGyms();
+        if (res.success && res.data && res.data.length > 0) {
+          const formatted = res.data.map(g => ({
+            id: g._id,
+            name: g.name,
+            owner: g.owner?.name || 'Verified Owner',
+            city: g.location?.city || g.city || 'Rome',
+            members: g.activeMembersCount || 150,
+            trainers: g.trainersCount || 6,
+            rating: g.rating || 4.8,
+            status: g.isVerified ? 'Active' : g.isSuspended ? 'Suspended' : 'Pending',
+            logo: g.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2),
+            bannerBg: 'bg-zinc-800',
+            address: g.location?.address || g.address || 'Facility Address',
+            email: g.contactEmail || g.email || 'info@gym.com',
+            phone: g.contactPhone || g.phone || 'N/A',
+            hours: g.openingHours || 'Mon-Sun: 06:00 - 23:00',
+            facilities: g.amenities || ['Free Weights', 'Olympic Platform', 'Sauna'],
+            plans: ['Basic: $29/mo', 'VIP: $69/mo'],
+            coords: 'Verified Platform Node',
+            regDate: g.createdAt ? new Date(g.createdAt).toISOString().split('T')[0] : '2026-01-01'
+          }));
+          setGymsList(formatted);
+        }
+      } catch (err) {
+        console.error('Failed to load gyms API, using demo register:', err);
+      }
+    };
+    fetchGyms();
+  }, []);
 
   // UI Search & Filter States
   const [searchQuery, setSearchQuery] = useState('');
@@ -335,9 +371,11 @@ export const GymManagement = () => {
               {filteredGyms.map((gym) => (
                 <Table.Row key={gym.id}>
                   {/* Logo block */}
-                  <Table.Cell className="flex items-center space-x-3.5">
-                    <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[8px]">
-                      {gym.logo}
+                  <Table.Cell>
+                    <div className="flex items-center space-x-3.5">
+                      <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[8px]">
+                        {gym.logo}
+                      </div>
                     </div>
                   </Table.Cell>
                   {/* Gym Name */}

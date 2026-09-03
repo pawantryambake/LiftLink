@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import api from '../../services/api';
 import { 
   Sparkles, 
   MapPin, 
@@ -58,25 +59,94 @@ export const FindGyms = () => {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Mock gyms database
-  const gymsList = [
+  // Location & Gyms database state
+  const [userCoords, setUserCoords] = useState({ lat: 18.5204, lng: 73.8567 });
+  const [isUsingPuneFallback, setIsUsingPuneFallback] = useState(false);
+  const [locationLoading, setLocationLoading] = useState(true);
+
+  const [gymsList, setGymsList] = useState([
     {
       id: 1,
-      name: 'Alpha Power Fitness',
+      name: 'Alpha Power Fitness Pune',
       type: 'Premium Strength Center',
       distance: '1.2 km',
+      distanceKm: 1.2,
       rating: 4.9,
       reviewsCount: 142,
-      price: '₹2,499',
-      address: 'Plot 12, Phase 3, Okhla Industrial Area, New Delhi',
+      price: '₹2,499/mo',
+      address: 'FC Road, Shivaji Nagar, Pune',
       img: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80',
       open: true,
       openTime: '24 Hours',
       features: ['ac', 'parking', 'crossfit', 'strength', 'trainer'],
       featured: true,
-      lat: 28.5355,
-      lng: 77.2650
-    },
+      lat: 18.5204,
+      lng: 73.8567
+    }
+  ]);
+
+  useEffect(() => {
+    async function fetchNearbyGyms(lat, lng, isFallback = false) {
+      try {
+        const endpoint = `/gyms/nearby?lat=${lat}&lng=${lng}`;
+        const res = await api.get(endpoint);
+        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+          const fetchedGyms = res.data.map((g, idx) => ({
+            id: g._id,
+            name: g.name,
+            type: g.gymType || g.type || 'Fitness Center',
+            distance: `${g.distanceKm !== undefined ? g.distanceKm : (g.distance || '1.5')} km`,
+            distanceKm: g.distanceKm || 1.5,
+            rating: g.rating || 4.8,
+            reviewsCount: g.totalReviews || 120,
+            price: g.price || '₹2,500/mo',
+            address: `${g.address || ''}, ${g.city || 'Pune'}`.replace(/^,\s*/, ''),
+            img: (g.images && g.images[0]) || g.img || 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=80',
+            open: true,
+            openTime: g.openTime || '24 Hours',
+            features: g.amenities && g.amenities.length > 0 ? g.amenities : ['ac', 'parking', 'strength', 'trainer'],
+            featured: idx === 0,
+            lat: g.latitude || 18.5204,
+            lng: g.longitude || 73.8567,
+          }));
+          setGymsList(fetchedGyms);
+        }
+      } catch (err) {
+        console.error('Error loading location-aware gyms:', err);
+      } finally {
+        setLocationLoading(false);
+      }
+    }
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          setUserCoords({ lat, lng });
+          setIsUsingPuneFallback(false);
+          fetchNearbyGyms(lat, lng, false);
+        },
+        (error) => {
+          console.warn('Geolocation denied/unavailable. Using Pune fallback:', error.message);
+          const puneLat = 18.5204;
+          const puneLng = 73.8567;
+          setUserCoords({ lat: puneLat, lng: puneLng });
+          setIsUsingPuneFallback(true);
+          fetchNearbyGyms(puneLat, puneLng, true);
+        },
+        { timeout: 8000 }
+      );
+    } else {
+      const puneLat = 18.5204;
+      const puneLng = 73.8567;
+      setUserCoords({ lat: puneLat, lng: puneLng });
+      setIsUsingPuneFallback(true);
+      fetchNearbyGyms(puneLat, puneLng, true);
+    }
+  }, []);
+
+  const fallbackGyms = [
     {
       id: 2,
       name: 'Ozone Gym Station',
@@ -310,6 +380,17 @@ export const FindGyms = () => {
           </button>
 
         </div>
+
+        {/* Location status notice banner */}
+        {isUsingPuneFallback && (
+          <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-[12px] p-3 mb-4 flex items-center justify-between text-xs font-semibold">
+            <div className="flex items-center space-x-2">
+              <MapPin className="h-4 w-4 text-[#FF6B35] shrink-0" />
+              <span>Using Pune as fallback location. Allow browser location access for exact distance calculations.</span>
+            </div>
+            <span className="bg-amber-200 text-amber-900 px-2 py-0.5 rounded-[4px] text-[10px] font-mono font-bold uppercase shrink-0">Pune Fallback</span>
+          </div>
+        )}
 
         {/* Feature Amenities Tab List */}
         <div className="flex flex-wrap gap-2 text-[9px] font-heading font-bold uppercase tracking-wider border-t border-gray-100 pt-4 shrink-0">

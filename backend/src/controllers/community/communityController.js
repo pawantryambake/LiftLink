@@ -1,18 +1,21 @@
 /**
  * @file communityController.js
  * @description Controller actions for Community Feed posts, likes, and comments.
+ * Supports image uploads via Cloudinary for photo posts.
  */
 
 const CommunityPost = require('../../models/CommunityPost');
+const { uploadImage } = require('../../services/cloudinaryService');
 
 // Seed sample posts if DB empty
 const INITIAL_POSTS = [
   {
-    content: "Absolutely crushed today's hypertrophy push day. Aryan kept the spots clean and solid. PR matching was spot on!",
+    content: "Absolutely crushed today's hypertrophy push day in Pune. Aryan kept the spots clean and solid. PR matching was spot on!",
     img: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=800&q=80',
     partner: 'Aryan Kumar',
     workoutDetails: {
-      gym: 'Alpha Power Fitness',
+      gym: 'Alpha Power Fitness Pune',
       duration: '55 mins',
       calories: '420 kcal',
       activity: 'Push Day Hypertrophy'
@@ -21,8 +24,9 @@ const INITIAL_POSTS = [
   {
     content: 'Sunrise yoga restoration flow. Perfect recovery split after heavy leg splits yesterday.',
     img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80',
+    imageUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80',
     workoutDetails: {
-      gym: 'Ozone Gym, Saket',
+      gym: 'Ozone Gym Station Viman Nagar',
       duration: '60 mins',
       calories: '280 kcal',
       activity: 'Vinyasa Yoga'
@@ -67,25 +71,46 @@ const getPosts = async (req, res) => {
 };
 
 /**
- * @desc    Create a new community post
+ * @desc    Create a new community post (Text only, Photo only, or Text + Photo)
  * @route   POST /api/community/posts
  * @access  Private
  */
 const createPost = async (req, res) => {
   try {
-    const { content, img, partner, workoutDetails } = req.body;
+    let { content, img, partner, workoutDetails } = req.body;
     const authorId = req.user._id;
 
-    if (!content || !content.trim()) {
-      return res.status(400).json({ success: false, message: 'Post content is required.' });
+    let uploadedImageUrl = img || '';
+
+    // Handle file upload if present
+    if (req.file) {
+      const uploadResult = await uploadImage(req.file.buffer, 'liftlink/posts');
+      uploadedImageUrl = uploadResult.url;
+    }
+
+    const postContent = content ? content.trim() : '';
+
+    if (!postContent && !uploadedImageUrl) {
+      return res.status(400).json({ success: false, message: 'Post content or photo is required.' });
+    }
+
+    // Parse workoutDetails if passed as stringified JSON in FormData
+    let parsedWorkoutDetails = {};
+    if (workoutDetails) {
+      try {
+        parsedWorkoutDetails = typeof workoutDetails === 'string' ? JSON.parse(workoutDetails) : workoutDetails;
+      } catch (e) {
+        parsedWorkoutDetails = {};
+      }
     }
 
     const post = await CommunityPost.create({
       author: authorId,
-      content: content.trim(),
-      img: img || '',
+      content: postContent,
+      img: uploadedImageUrl,
+      imageUrl: uploadedImageUrl,
       partner: partner || '',
-      workoutDetails: workoutDetails || {}
+      workoutDetails: parsedWorkoutDetails
     });
 
     await post.populate('author', 'name email avatar role');
@@ -97,7 +122,7 @@ const createPost = async (req, res) => {
     });
   } catch (error) {
     console.error('createPost error:', error);
-    return res.status(500).json({ success: false, message: 'Server error.', error: error.message });
+    return res.status(500).json({ success: false, message: 'Server error creating post.', error: error.message });
   }
 };
 
@@ -120,10 +145,25 @@ const updatePost = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Not authorized to edit this post.' });
     }
 
-    const { content, img, workoutDetails } = req.body;
+    let { content, img, workoutDetails } = req.body;
+
+    if (req.file) {
+      const uploadResult = await uploadImage(req.file.buffer, 'liftlink/posts');
+      post.img = uploadResult.url;
+      post.imageUrl = uploadResult.url;
+    } else if (img !== undefined) {
+      post.img = img;
+      post.imageUrl = img;
+    }
+
     if (content !== undefined) post.content = content.trim();
-    if (img !== undefined) post.img = img;
-    if (workoutDetails !== undefined) post.workoutDetails = workoutDetails;
+    if (workoutDetails !== undefined) {
+      try {
+        post.workoutDetails = typeof workoutDetails === 'string' ? JSON.parse(workoutDetails) : workoutDetails;
+      } catch (e) {
+        post.workoutDetails = workoutDetails;
+      }
+    }
 
     await post.save();
     await post.populate('author', 'name email avatar role');
@@ -132,7 +172,7 @@ const updatePost = async (req, res) => {
     return res.status(200).json({ success: true, message: 'Post updated.', data: post });
   } catch (error) {
     console.error('updatePost error:', error);
-    return res.status(500).json({ success: false, message: 'Server error.', error: error.message });
+    return res.status(500).json({ success: false, message: 'Server error updating post.', error: error.message });
   }
 };
 
@@ -159,7 +199,7 @@ const deletePost = async (req, res) => {
     return res.status(200).json({ success: true, message: 'Post deleted.' });
   } catch (error) {
     console.error('deletePost error:', error);
-    return res.status(500).json({ success: false, message: 'Server error.', error: error.message });
+    return res.status(500).json({ success: false, message: 'Server error deleting post.', error: error.message });
   }
 };
 
@@ -197,7 +237,7 @@ const likePost = async (req, res) => {
     });
   } catch (error) {
     console.error('likePost error:', error);
-    return res.status(500).json({ success: false, message: 'Server error.', error: error.message });
+    return res.status(500).json({ success: false, message: 'Server error liking post.', error: error.message });
   }
 };
 
@@ -234,7 +274,7 @@ const addComment = async (req, res) => {
     });
   } catch (error) {
     console.error('addComment error:', error);
-    return res.status(500).json({ success: false, message: 'Server error.', error: error.message });
+    return res.status(500).json({ success: false, message: 'Server error adding comment.', error: error.message });
   }
 };
 

@@ -14,8 +14,10 @@ import {
   X
 } from 'lucide-react';
 import challengeService from '../../services/challengeService';
+import { useAuth } from '../../context/AuthContext';
 
 export const Challenges = () => {
+  const { user: currentUser } = useAuth();
   // State variables for challenges from API
   const [challenges, setChallenges] = useState([]);
   const [userChallenges, setUserChallenges] = useState([]);
@@ -82,7 +84,7 @@ export const Challenges = () => {
     { rank: 1, name: 'Aryan Kumar', points: 3820, workouts: 45, badge: '🥇 Power Legend' },
     { rank: 2, name: 'Neha Sharma', points: 3450, workouts: 38, badge: '🔥 Consistent' },
     { rank: 3, name: 'Kabir Sen', points: 3100, workouts: 34, badge: '💪 Force' },
-    { rank: 4, name: 'Pawan Kumar (You)', points: 2450, workouts: 28, badge: '⚡ Rising Star', isCurrentUser: true },
+    { rank: 4, name: `${currentUser?.name || 'You'} (You)`, points: 2450, workouts: 28, badge: '⚡ Rising Star', isCurrentUser: true },
     { rank: 5, name: 'Priya Verma', points: 2200, workouts: 22, badge: '🧘 Yogi' },
     { rank: 6, name: 'Rohan Mehta', points: 1980, workouts: 18, badge: '🦾 Builder' }
   ];

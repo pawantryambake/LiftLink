@@ -49,27 +49,37 @@ const getPartnerMatches = async (req, res) => {
 
     const { goal, distance, time, gender } = req.query;
 
-    // Find other users with role = 'user'
-    const potentialUsers = await User.find({
-      _id: { $ne: userId },
-      role: 'user',
-      isActive: true
-    }).select('-password').limit(20);
-
-    // Get existing requests to tag status
+    // Get existing requests to tag status and ensure partners with active requests are included
     const existingMatches = await PartnerMatch.find({
       $or: [{ requester: userId }, { recipient: userId }]
     });
 
     const matchesMap = new Map();
     existingMatches.forEach(m => {
-      const otherId = m.requester.toString() === userId.toString()
+      const isRequester = m.requester.toString() === userId.toString();
+      const otherId = isRequester
         ? m.recipient.toString()
         : m.requester.toString();
-      matchesMap.set(otherId, { status: m.status, matchId: m._id });
+      matchesMap.set(otherId, {
+        status: m.status,
+        matchId: m._id,
+        direction: isRequester ? 'outgoing' : 'incoming'
+      });
     });
 
-    const results = potentialUsers.map(otherUser => {
+    // Find other users with role = 'user'
+    const potentialUsers = await User.find({
+      _id: { $ne: userId },
+      role: 'user',
+      isActive: true
+    }).select('-password').sort({ createdAt: -1 });
+
+    // Include partners with active request records first, then add top recommendations
+    const activePartnerUsers = potentialUsers.filter(u => matchesMap.has(u._id.toString()));
+    const otherUsers = potentialUsers.filter(u => !matchesMap.has(u._id.toString())).slice(0, 25);
+    const combinedUsers = [...activePartnerUsers, ...otherUsers];
+
+    const results = combinedUsers.map(otherUser => {
       const matchScore = calculateMatchScore(currentUser, otherUser);
       const existing = matchesMap.get(otherUser._id.toString());
       return {
@@ -85,12 +95,17 @@ const getPartnerMatches = async (req, res) => {
         age: otherUser.age || 24,
         matchScore,
         requestStatus: existing ? existing.status : 'none',
+        requestDirection: existing ? existing.direction : null,
         matchId: existing ? existing.matchId : null
       };
     });
 
-    // Sort by highest match score
-    results.sort((a, b) => b.matchScore - a.matchScore);
+    // Sort active request matches first, then highest match score
+    results.sort((a, b) => {
+      if (a.requestStatus !== 'none' && b.requestStatus === 'none') return -1;
+      if (a.requestStatus === 'none' && b.requestStatus !== 'none') return 1;
+      return b.matchScore - a.matchScore;
+    });
 
     return res.status(200).json({
       success: true,
@@ -127,12 +142,15 @@ const getPartnerProfile = async (req, res) => {
       ]
     });
 
+    const isRequester = existingMatch && existingMatch.requester.toString() === req.user._id.toString();
+
     return res.status(200).json({
       success: true,
       data: {
         ...partner.toObject(),
         matchScore,
         requestStatus: existingMatch ? existingMatch.status : 'none',
+        requestDirection: existingMatch ? (isRequester ? 'outgoing' : 'incoming') : null,
         matchId: existingMatch ? existingMatch._id : null
       }
     });
@@ -234,10 +252,10 @@ const sendMatchRequest = async (req, res) => {
 const respondToRequest = async (req, res) => {
   try {
     const { id: requestId } = req.params;
-    const { status } = req.body; // 'accepted' or 'rejected'
+    const { status } = req.body; // 'accepted', 'rejected', or 'cancelled'
 
-    if (!['accepted', 'rejected'].includes(status)) {
-      return res.status(400).json({ success: false, message: "Status must be 'accepted' or 'rejected'." });
+    if (!['accepted', 'rejected', 'cancelled'].includes(status)) {
+      return res.status(400).json({ success: false, message: "Status must be 'accepted', 'rejected', or 'cancelled'." });
     }
 
     const match = await PartnerMatch.findById(requestId);
@@ -247,6 +265,15 @@ const respondToRequest = async (req, res) => {
 
     if (match.recipient.toString() !== req.user._id.toString() && match.requester.toString() !== req.user._id.toString()) {
       return res.status(403).json({ success: false, message: 'Not authorized for this request.' });
+    }
+
+    if (status === 'cancelled') {
+      await PartnerMatch.findByIdAndDelete(requestId);
+      return res.status(200).json({
+        success: true,
+        message: 'Partner request cancelled.',
+        data: null
+      });
     }
 
     match.status = status;

@@ -23,8 +23,10 @@ import {
   FileText,
 } from 'lucide-react';
 
+import adminService from '../../services/adminService';
+
 export const TrainerManagement = () => {
-  // Mock Data Initialization
+  // Mock & Real Data State Initialization
   const [trainersList, setTrainersList] = useState([
     { id: '1', name: 'Liam Carter', gymName: 'Iron Forge Club', specialization: 'Strength & Conditioning', experience: 8, rating: 4.9, status: 'Verified', logo: 'LC', email: 'liam@carterfit.com', phone: '+39 06 991122', certs: ['NASM-CPT', 'USA-W Weightlifting L1'], expertise: ['Olympic Lifts', 'Powerlifting', 'Core Stability'], clients: 24, regDate: '2026-01-12' },
     { id: '2', name: 'Mia Toretto', gymName: 'Gold\'s Venice', specialization: 'CrossFit & Calisthenics', experience: 6, rating: 4.8, status: 'Verified', logo: 'MT', email: 'mia@toretto.fit', phone: '+1 (310) 555-8844', certs: ['CrossFit Level 2 Coach', 'FMS Level 1 Mobility'], expertise: ['Gymnastics Strength', 'Cardio Conditioning'], clients: 32, regDate: '2026-03-20' },
@@ -32,6 +34,36 @@ export const TrainerManagement = () => {
     { id: '4', name: 'Marcus Aurelius', gymName: 'Iron Forge Club', specialization: 'Weight Loss & Hypertrophy', experience: 12, rating: 4.5, status: 'Suspended', logo: 'MA', email: 'marcus@aureliusfit.it', phone: '+39 06 887766', certs: ['ACE-CPT', 'FNS Nutritionist Certificate'], expertise: ['Body Recomposition', 'Meal Prep Strategies'], clients: 45, regDate: '2025-08-10' },
     { id: '5', name: 'Clara Oswald', gymName: 'Gold\'s Venice', specialization: 'Pilates & Barre Strength', experience: 5, rating: 4.9, status: 'Pending', logo: 'CO', email: 'clara@oswaldfit.com', phone: '+1 (310) 555-9080', certs: ['PMA Certified Pilates Coach', 'Barre Method Certificate'], expertise: ['Reformer Pilates', 'Muscular Endurance'], clients: 15, regDate: '2026-07-31' },
   ]);
+
+  useEffect(() => {
+    const fetchTrainers = async () => {
+      try {
+        const res = await adminService.getTrainers();
+        if (res.success && res.data && res.data.length > 0) {
+          const formatted = res.data.map(t => ({
+            id: t._id,
+            name: t.name,
+            gymName: t.gym?.name || 'Verified Gym Network',
+            specialization: t.specialization || 'Fitness & Conditioning',
+            experience: t.experienceYears || 5,
+            rating: t.rating || 4.9,
+            status: t.isVerified ? 'Verified' : t.isSuspended ? 'Suspended' : 'Pending',
+            logo: t.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2),
+            email: t.email,
+            phone: t.phone || 'N/A',
+            certs: t.certifications || ['NASM-CPT', 'CPR/AED'],
+            expertise: t.specializations || ['Strength Training', 'Bodybuilding'],
+            clients: t.clientsCount || 18,
+            regDate: t.createdAt ? new Date(t.createdAt).toISOString().split('T')[0] : '2026-01-01'
+          }));
+          setTrainersList(formatted);
+        }
+      } catch (err) {
+        console.error('Failed to load trainers API, using demo register:', err);
+      }
+    };
+    fetchTrainers();
+  }, []);
 
   // UI Search & Filter States
   const [searchQuery, setSearchQuery] = useState('');
@@ -468,13 +500,15 @@ export const TrainerManagement = () => {
                       />
                     </Table.Cell>
                     {/* Profile Initials + Email Info */}
-                    <Table.Cell className="flex items-center space-x-3.5">
-                      <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[8px]">
-                        {trainer.logo}
-                      </div>
-                      <div>
-                        <p className="font-bold text-lift-dark">{trainer.name}</p>
-                        <p className="text-xs text-gray-400 font-light mt-0.5">{trainer.email}</p>
+                    <Table.Cell>
+                      <div className="flex items-center space-x-3.5">
+                        <div className="flex h-9 w-9 items-center justify-center font-heading font-extrabold text-sm border border-[#FF6B35]/20 bg-[#FF6B35] text-white rounded-[8px]">
+                          {trainer.logo}
+                        </div>
+                        <div>
+                          <p className="font-bold text-lift-dark">{trainer.name}</p>
+                          <p className="text-xs text-gray-400 font-light mt-0.5">{trainer.email}</p>
+                        </div>
                       </div>
                     </Table.Cell>
                     {/* Assigned Gym */}
