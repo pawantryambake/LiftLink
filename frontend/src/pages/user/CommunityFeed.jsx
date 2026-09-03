@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import communityService from '../../services/communityService';
 import { useAuth } from '../../context/AuthContext';
+import { buildUrl } from '../../services/api';
 
 export const CommunityFeed = () => {
   const { user: currentUser } = useAuth();
@@ -101,7 +102,7 @@ export const CommunityFeed = () => {
       if (selectedImageFile) formData.append('image', selectedImageFile);
 
       const token = localStorage.getItem('liftlink_token');
-      const res = await fetch('/api/community/posts', {
+      const res = await fetch(buildUrl('/community/posts'), {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,

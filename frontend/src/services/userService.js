@@ -2,7 +2,7 @@
  * @file userService.js
  * @description User module API service — profile, workouts, memberships, notifications.
  */
-import api from './api';
+import api, { buildUrl } from './api';
 
 export const userService = {
   // Profile
@@ -24,7 +24,7 @@ export const userService = {
     const formData = new FormData();
     formData.append('photo', file);
     const token = localStorage.getItem('liftlink_token');
-    const response = await fetch('/api/user/progress-photos', {
+    const response = await fetch(buildUrl('/user/progress-photos'), {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,

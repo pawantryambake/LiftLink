@@ -7,12 +7,31 @@ const { Server } = require('socket.io');
 const Message = require('../models/Message');
 const Conversation = require('../models/Conversation');
 
+const defaultAllowedOrigins = [
+  'https://liftlink-snowy.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:3000',
+];
+
+const getAllowedOrigins = () => {
+  const origins = [...defaultAllowedOrigins];
+  if (process.env.CLIENT_URL) {
+    process.env.CLIENT_URL.split(',').forEach((url) => {
+      const clean = url.trim().replace(/\/+$/, '');
+      if (clean && !origins.includes(clean)) {
+        origins.push(clean);
+      }
+    });
+  }
+  return origins;
+};
+
 let io;
 
 const initSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: process.env.CLIENT_URL || 'http://localhost:5173',
+      origin: getAllowedOrigins(),
       methods: ['GET', 'POST'],
       credentials: true
     }

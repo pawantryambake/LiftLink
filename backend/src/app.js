@@ -12,8 +12,27 @@ const errorMiddleware = require('./middleware/errorMiddleware');
 const app = express();
 
 // ─── CORS ────────────────────────────────────────────────────────
+const defaultAllowedOrigins = [
+  'https://liftlink-snowy.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:3000',
+];
+
+const getAllowedOrigins = () => {
+  const origins = [...defaultAllowedOrigins];
+  if (process.env.CLIENT_URL) {
+    process.env.CLIENT_URL.split(',').forEach((url) => {
+      const clean = url.trim().replace(/\/+$/, '');
+      if (clean && !origins.includes(clean)) {
+        origins.push(clean);
+      }
+    });
+  }
+  return origins;
+};
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: getAllowedOrigins(),
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],

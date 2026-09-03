@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import userService from '../../services/userService';
+import { buildUrl } from '../../services/api';
 
 export const UserProfile = () => {
   const { user: authUser, updateUser } = useAuth();
@@ -100,7 +101,7 @@ export const UserProfile = () => {
       formData.append('photo', file);
 
       const token = localStorage.getItem('liftlink_token');
-      const res = await fetch('/api/user/profile/photo', {
+      const res = await fetch(buildUrl('/user/profile/photo'), {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
